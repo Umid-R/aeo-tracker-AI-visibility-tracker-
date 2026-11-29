@@ -4,7 +4,7 @@ on:
   schedule:
     # 09:23 UTC = 18:23 Korea time, after the Gemini free-tier quota resets (~17:00 KST).
     # (Off the hour on purpose: GitHub delays jobs scheduled at :00 the most.)
-    - cron: "23 9 * * *"
+      - cron: "41 9 * * *"
   workflow_dispatch: {}   # adds a "Run workflow" button for manual runs
 
 permissions:
