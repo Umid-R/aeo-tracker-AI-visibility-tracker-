@@ -12,7 +12,7 @@ import psycopg
 import yaml
 from dotenv import load_dotenv
 
-from providers import PROVIDERS
+from providers import API_KEY_ENV, PROVIDERS
 
 MAX_RETRIES = 3
 
@@ -36,7 +36,10 @@ def is_daily_quota_error(err: Exception) -> bool:
     Gemini puts the quota id in the message, e.g. '...RequestsPerDay...'.
     """
     msg = str(err)
-    return "RESOURCE_EXHAUSTED" in msg and "PerDay" in msg
+    if "RESOURCE_EXHAUSTED" in msg and "PerDay" in msg:  # Gemini free tier
+        return True
+    # Paid APIs: out of credit / spending limit hit. Retrying won't help until you top up.
+    return "insufficient_quota" in msg or "credit balance is too low" in msg
 
 
 def call_with_retry(fn, model_name, question):
@@ -69,6 +72,10 @@ def main():
     with psycopg.connect(os.environ["DATABASE_URL"], autocommit=True) as conn:
         for model in cfg["models"]:
             ask = PROVIDERS[model["provider"]]
+            key_env = API_KEY_ENV[model["provider"]]
+            if not os.environ.get(key_env):
+                print(f"[SKIP] {model['name']}: {key_env} not set")
+                continue
             for q in cfg["questions"]:
                 if conn.execute(EXISTS_SQL, (today, model["name"], q["id"])).fetchone():
                     skipped += 1

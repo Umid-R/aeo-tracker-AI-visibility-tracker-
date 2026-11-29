@@ -2,3 +2,5 @@ google-genai
 psycopg[binary]
 pyyaml
 python-dotenv
+openai
+anthropic
