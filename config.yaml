@@ -9,9 +9,9 @@ models:
     price_in: 0              # $ per 1M input tokens (free tier = 0)
     price_out: 0             # $ per 1M output tokens
   - provider: openai
-    name: gpt-5-mini
-    price_in: 0.25
-    price_out: 2.00
+    name: gpt-6-luna         # cheapest current GPT model
+    price_in: 0.10
+    price_out: 0.50
   - provider: claude
     name: claude-haiku-5-5
     price_in: 0.10

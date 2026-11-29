@@ -33,7 +33,7 @@ GROUP BY r.id ORDER BY r.id
 
 
 def model_label(model: str) -> str:
-    """'gemini-3.6-flash' -> 'Gemini 3.6 Flash', 'gpt-5-mini' -> 'GPT 5 Mini'."""
+    """'gemini-3.6-flash' -> 'Gemini 3.6 Flash', 'gpt-6-luna' -> 'GPT 6 Luna'."""
     words = model.replace("_", "-").split("-")
     return " ".join(w.upper() if w.lower() in ("gpt", "ai") else w.capitalize() for w in words)
 
