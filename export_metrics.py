@@ -33,9 +33,15 @@ GROUP BY r.id ORDER BY r.id
 
 
 def model_label(model: str) -> str:
-    """'gemini-3.6-flash' -> 'Gemini 3.6 Flash', 'gpt-6-luna' -> 'GPT 6 Luna'."""
-    words = model.replace("_", "-").split("-")
-    return " ".join(w.upper() if w.lower() in ("gpt", "ai") else w.capitalize() for w in words)
+    """'gemini-3.6-flash' -> 'Gemini 3.6 Flash', 'gpt-6-luna' -> 'GPT 6 Luna',
+    'claude-haiku-5-5' -> 'Claude Haiku 5.5' (consecutive numbers are a version)."""
+    words = []
+    for w in model.replace("_", "-").split("-"):
+        if words and w.isdigit() and words[-1].replace(".", "").isdigit():
+            words[-1] += "." + w
+        else:
+            words.append(w.upper() if w.lower() in ("gpt", "ai") else w.capitalize())
+    return " ".join(words)
 
 
 def compute(rows):
