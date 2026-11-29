@@ -15,9 +15,12 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     env:
+      G    env:
       GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+      OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+      ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
       DATABASE_URL: ${{ secrets.DATABASE_URL }}
-      TZ: Asia/Seoul          # so run_date is the Korean date
+      TZ: Asia/Seoul
     steps:
       - uses: actions/checkout@v4
 
