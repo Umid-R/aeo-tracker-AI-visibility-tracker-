@@ -1,6 +1,8 @@
 """Export dashboard data: mention rate per AI model and brand, start period vs latest period.
 
 mention rate = answers that mention the brand / all answers   (in that period, for that model)
+avg order    = where the brand appears among the chains named in an answer (1 = first),
+               averaged over the answers that mention it
 
 To compare periods fairly, only questions answered in BOTH periods are counted.
 (e.g. if day 1 only got q01-q07 because of quota, both periods use q01-q07.)
@@ -66,18 +68,30 @@ def compute(rows):
         end = [a for a in end if a["question_id"] in common]
 
         def rates(group):
-            counts = defaultdict(int)
-            for a in group:
-                for b in set(a["brands"]):
-                    counts[b] += 1
-            return {b: 100 * c / len(group) for b, c in counts.items()} if group else {}
+            """-> ({brand: mention rate %}, {brand: avg order}) for a group of answers.
 
-        rs, re_ = rates(start), rates(end)
+            order = position of the brand among the chains named in one answer (1 = named first),
+            averaged over the answers that mention it.
+            """
+            counts, order_sum = defaultdict(int), defaultdict(int)
+            for a in group:
+                named = list(dict.fromkeys(a["brands"]))      # brands already sorted by position
+                for i, b in enumerate(named, start=1):
+                    counts[b] += 1
+                    order_sum[b] += i
+            if not group:
+                return {}, {}
+            return ({b: 100 * c / len(group) for b, c in counts.items()},
+                    {b: order_sum[b] / c for b, c in counts.items()})
+
+        (rs, os_), (re_, oe) = rates(start), rates(end)
         brands = []
         for b in set(rs) | set(re_):
             s, e = rs.get(b, 0.0), re_.get(b, 0.0)
             brands.append({"brand": b, "start": round(s, 1), "end": round(e, 1),
-                           "change": round(e - s, 1)})
+                           "change": round(e - s, 1),
+                           "order_start": round(os_[b], 1) if b in os_ else None,
+                           "order_end": round(oe[b], 1) if b in oe else None})
         brands.sort(key=lambda x: (-x["end"], -x["start"], x["brand"]))
 
         models[model] = {

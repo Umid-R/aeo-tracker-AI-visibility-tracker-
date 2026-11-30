@@ -59,6 +59,33 @@
   .foot { margin-top: 14px; font-size: 12px; color: var(--faint); line-height: 1.6; }
   .foot b { color: var(--muted); font-weight: 600; }
   .empty { padding: 60px 0; text-align: center; color: var(--muted); }
+  .card + .card { margin-top: 18px; }
+  .rank-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+  .rank-head h2 { font-size: 20px; font-weight: 800; letter-spacing: -.01em; margin: 0; }
+  .rank-head .period { font-size: 13px; color: var(--faint); font-weight: 600; }
+  .rank-sub { font-size: 13px; color: var(--muted); margin: 6px 0 14px; }
+  table.rank { width: 100%; border-collapse: collapse; font-size: 14px; }
+  .rank th { text-align: left; font-size: 12px; font-weight: 600; color: var(--faint); padding: 0 10px 10px;
+             border-bottom: 1px solid var(--grid); white-space: nowrap; }
+  .rank th.num, .rank td.num { text-align: right; }
+  .rank td { padding: 11px 10px; border-bottom: 1px solid var(--grid-soft); vertical-align: middle; }
+  .rank tbody tr:hover { background: #f6f7f5; }
+  .rank .pos { color: var(--faint); font-weight: 700; width: 44px; }
+  .rank .who { display: flex; align-items: center; gap: 10px; font-weight: 700; }
+  .rank .badge { width: 30px; height: 30px; border-radius: 50%; flex: none; display: grid; place-items: center;
+                 font-size: 11px; font-weight: 800; color: #fff; overflow: hidden; background: #fff;
+                 border: 1px solid #efeadf; }
+  .rank .badge img { width: 100%; height: 100%; object-fit: contain; }
+  .rank .badge.model img { width: 70%; height: 70%; }
+  .rank .vis { display: flex; align-items: center; justify-content: flex-end; gap: 10px; font-weight: 700; }
+  .rank .bar { width: 90px; height: 6px; border-radius: 3px; background: var(--grid-soft); overflow: hidden; flex: none; }
+  .rank .bar i { display: block; height: 100%; border-radius: 3px; }
+  .rank .chg { font-weight: 700; white-space: nowrap; }
+  .rank .chg.up { color: var(--up); } .rank .chg.down { color: var(--down); } .rank .chg.flat { color: var(--flat); }
+  .rank .dim { color: var(--faint); font-weight: 500; }
+  .more { margin-top: 12px; border: 1px solid #dcdfdb; background: #fff; border-radius: 10px; font: inherit;
+          font-size: 13px; font-weight: 600; color: var(--ink); padding: 7px 14px; cursor: pointer; }
+  @media (max-width: 640px) { .rank .bar { display: none; } .rank th, .rank td { padding-left: 6px; padding-right: 6px; } }
   @media (max-width: 640px) { .card { padding: 20px 16px 16px; } }
 </style>
 </head>
@@ -91,6 +118,24 @@
     <div class="note" id="note" hidden></div>
 
     <div class="foot" id="foot"></div>
+  </div>
+
+  <div class="card" id="rank-card">
+    <div class="rank-head">
+      <h2 id="rank-title">Brand ranking</h2>
+      <span class="period" id="rank-period"></span>
+    </div>
+    <p class="rank-sub" id="rank-sub"></p>
+    <table class="rank">
+      <thead><tr>
+        <th>Rank</th><th id="rank-col">Coffee chain</th>
+        <th class="num">Visibility</th>
+        <th class="num" title="Where it appears among the chains named in an answer (1 = named first). Lower is better.">Avg. order ⓘ</th>
+        <th class="num">Change</th>
+      </tr></thead>
+      <tbody id="rank-body"></tbody>
+    </table>
+    <button class="more" id="rank-more" type="button" hidden></button>
   </div>
 </div>
 
@@ -127,7 +172,7 @@ function modelLogo(m) {
 }
 const FALLBACK = ["#7f77dd", "#1d9e75", "#d85a30", "#d4537e", "#378add", "#639922", "#ba7517", "#5f5e5a"];
 
-const state = { view: "model", model: null, top: 5, brand: null, data: null };
+const state = { view: "model", model: null, top: 5, brand: null, data: null, rankAll: false };
 
 const $ = (id) => document.getElementById(id);
 const el = (name, attrs = {}, parent) => {
@@ -286,6 +331,40 @@ function drawChart(series, periodStart, periodEnd) {
   }
 }
 
+function renderTable(rows, opts) {
+  // rows: [{name, end, change, order, color, logo, roundLogo, badge}], sorted best first
+  $("rank-title").textContent = opts.title;
+  $("rank-col").textContent = opts.col;
+  $("rank-period").textContent = opts.period;
+  $("rank-sub").textContent = opts.sub;
+  const limit = 10, showAll = state.rankAll || rows.length <= limit;
+  const body = $("rank-body"); body.innerHTML = "";
+  let rank = 0, prev = null;
+  rows.forEach((r, i) => {
+    if (r.end !== prev) { rank = i + 1; prev = r.end; }       // ties share a rank (1, 1, 3)
+    if (!showAll && i >= limit) return;
+    const tr = document.createElement("tr");
+    const badge = r.logo
+      ? `<span class="badge${r.roundLogo ? "" : " model"}"><img src="${r.logo}" alt=""></span>`
+      : `<span class="badge" style="background:${r.color};border-color:${r.color}">${r.badge}</span>`;
+    const ch = r.change;
+    const [cls, arrow] = ch > 0.05 ? ["up", "↑"] : ch < -0.05 ? ["down", "↓"] : ["flat", "–"];
+    const chText = cls === "flat" ? "0.0pp" : `${arrow} ${Math.abs(ch).toFixed(1)}pp`;
+    tr.innerHTML =
+      `<td class="pos">${rank}</td>` +
+      `<td><div class="who">${badge}<span class="nm"></span></div></td>` +
+      `<td class="num"><div class="vis"><span class="bar"><i style="width:${r.end}%;background:${r.color}"></i></span>${pct(r.end)}</div></td>` +
+      `<td class="num">${r.order == null ? '<span class="dim">–</span>' : r.order.toFixed(1)}</td>` +
+      `<td class="num"><span class="chg ${cls}">${opts.noChange || r.days < 2 ? '<span class="dim">–</span>' : chText}</span></td>`;
+    tr.querySelector(".nm").textContent = r.name;     // names as text, never as HTML
+    body.appendChild(tr);
+  });
+  const more = $("rank-more");
+  more.hidden = rows.length <= limit;
+  more.textContent = state.rankAll ? "Show top 10" : `View all ${rows.length}`;
+  more.onclick = () => { state.rankAll = !state.rankAll; render(); };
+}
+
 function renderModelView() {
   const m = state.data.models[state.model];
   const all = m.brands.map((b) => ({ name: b.brand, start: b.start, end: b.end, change: b.change,
@@ -297,6 +376,12 @@ function renderModelView() {
     `Share of ${m.label} answers that mention each coffee chain · ` +
     `${m.questions_compared} questions compared · ${fmtPeriod(m.start)} vs ${fmtPeriod(m.end)}`;
   drawChart(series, m.start, m.end);
+  renderTable(m.brands.map((b) => ({
+      name: b.brand, end: b.end, change: b.change, order: b.order_end, color: brandColor(b.brand),
+      logo: brandLogo(b.brand), roundLogo: true, badge: initials(b.brand) })), {
+    title: "Brand ranking", col: "Coffee chain", period: fmtPeriod(m.end), noChange: m.days < 2,
+    sub: `All coffee chains in ${m.label} answers · Visibility = share of answers that mention it · ` +
+         `Change vs ${fmtPeriod(m.start)}` });
   const note = $("note");
   if (m.days < 2) { note.hidden = false; note.textContent = "Only one day of data so far: change appears from day 2."; }
   else note.hidden = true;
@@ -308,9 +393,10 @@ function renderBrandView() {
   const series = [];
   let ref = null;
   for (const [key, m] of models) {
-    const b = m.brands.find((x) => x.brand === brand);
-    if (!b) continue;
-    series.push({ name: m.label, start: b.start, end: b.end, change: b.change, color: modelColor(key), badge: m.label[0].toUpperCase(), logo: modelLogo(key) });
+    // a model that never named this chain in the compared periods shows as 0%, not missing
+    const b = m.brands.find((x) => x.brand === brand) || { start: 0, end: 0, change: 0, order_end: null };
+    series.push({ name: m.label, start: b.start, end: b.end, change: b.change, color: modelColor(key), badge: m.label[0].toUpperCase(), logo: modelLogo(key),
+                  order: b.order_end, days: m.days });
     ref = ref || m;
   }
   series.sort((a, b) => b.end - a.end);
@@ -319,6 +405,10 @@ function renderBrandView() {
     ? `Share of answers that mention ${brand}, per AI model · ${fmtPeriod(ref.start)} vs ${fmtPeriod(ref.end)}`
     : "";
   drawChart(series, ref ? ref.start : { from: "", to: "" }, ref ? ref.end : { from: "", to: "" });
+  renderTable(series.map((s) => ({ ...s, roundLogo: false })), {
+    title: "AI model ranking", col: "AI model", period: ref ? fmtPeriod(ref.end) : "",
+    noChange: series.every((s) => s.days < 2),
+    sub: `How often each AI model mentions ${brand} · Change = latest vs start period, per model` });
   const note = $("note");
   if (models.length < 2) {
     note.hidden = false;
