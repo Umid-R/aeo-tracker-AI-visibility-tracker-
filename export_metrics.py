@@ -3,6 +3,8 @@
 mention rate = answers that mention the brand / all answers   (in that period, for that model)
 avg order    = where the brand appears among the chains named in an answer (1 = first),
                averaged over the answers that mention it
+daily        = mention rate per brand for each single day (for the trend chart); days with
+               fewer answers (quota cut-offs) are noisier, the dashboard marks them as partial
 
 To compare periods fairly, only questions answered in BOTH periods are counted.
 (e.g. if day 1 only got q01-q07 because of quota, both periods use q01-q07.)
@@ -94,8 +96,19 @@ def compute(rows):
                            "order_end": round(oe[b], 1) if b in oe else None})
         brands.sort(key=lambda x: (-x["end"], -x["start"], x["brand"]))
 
+        # daily series for the trend chart: mention rate per brand on each day
+        per_day = defaultdict(list)
+        for a in answers:
+            per_day[a["run_date"]].append(a)
+        day_counts = [len(per_day[d]) for d in dates]
+        daily_rates = defaultdict(lambda: [0.0] * len(dates))
+        for i, d in enumerate(dates):
+            for b, r in rates(per_day[d])[0].items():
+                daily_rates[b][i] = round(r, 1)
+
         models[model] = {
             "label": model_label(model),
+            "daily": {"dates": dates, "answers": day_counts, "rates": dict(daily_rates)},
             "start": {"from": start_dates[0], "to": start_dates[-1], "answers": len(start)},
             "end": {"from": end_dates[0], "to": end_dates[-1], "answers": len(end)},
             "questions_compared": len(common),

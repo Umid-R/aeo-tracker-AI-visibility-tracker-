@@ -42,7 +42,15 @@
        margin: 22px 0 8px; }
   h1 .mark { background: linear-gradient(transparent 58%, var(--mark, #ffe28a) 58%); padding: 0 2px; }
   .sub { color: var(--muted); font-size: 15px; margin: 0 0 6px; }
-  .chart { width: 100%; margin-top: 8px; }
+  .chart { width: 100%; margin-top: 8px; position: relative; }
+  .tip { position: absolute; pointer-events: none; background: #fff; border-radius: 12px; padding: 10px 12px;
+         min-width: 190px; box-shadow: 0 8px 28px -10px rgba(20,30,25,.35), 0 0 0 1px rgba(0,0,0,.05); font-size: 13px; z-index: 2; }
+  .tip-h { font-weight: 800; font-size: 14px; }
+  .tip-sub { color: var(--faint); font-size: 12px; margin: 1px 0 6px; }
+  .tip-row { display: flex; align-items: center; gap: 8px; padding: 2px 0; }
+  .tip-row i { width: 9px; height: 9px; border-radius: 50%; flex: none; }
+  .tip-row span { flex: 1; color: var(--muted); }
+  .tip-row b { font-weight: 700; }
   .chart svg { width: 100%; height: auto; display: block; overflow: visible; }
   .chips { display: inline-flex; gap: 8px; flex-wrap: wrap; }
   .chip { display: inline-flex; align-items: center; gap: 8px; border: 1px solid #dcdfdb; background: #fff;
@@ -111,6 +119,14 @@
     <div class="controls" id="controls-brand" hidden>
       <label class="control">Coffee chain <select id="sel-brand"></select></label>
     </div>
+    <div class="controls">
+      <div class="control">Chart
+        <div class="seg" id="seg-chart">
+          <button type="button" data-v="trend">Daily trend</button>
+          <button type="button" data-v="slope">Start vs latest</button>
+        </div>
+      </div>
+    </div>
 
     <h1 id="headline"></h1>
     <p class="sub" id="subtitle"></p>
@@ -172,7 +188,7 @@ function modelLogo(m) {
 }
 const FALLBACK = ["#7f77dd", "#1d9e75", "#d85a30", "#d4537e", "#378add", "#639922", "#ba7517", "#5f5e5a"];
 
-const state = { view: "model", model: null, top: 5, brand: null, data: null, rankAll: false };
+const state = { view: "model", model: null, top: 5, brand: null, data: null, rankAll: false, chart: "trend" };
 
 const $ = (id) => document.getElementById(id);
 const el = (name, attrs = {}, parent) => {
@@ -297,11 +313,15 @@ function drawChart(series, periodStart, periodEnd) {
     el("circle", { cx: x1, cy: yE(s), r: 8, fill: s.color, stroke: "#fff", "stroke-width": 2 }, svg);
   }
 
-  // end labels (right): badge, name, big %, change pill
-  const endLabels = spread(series.map((s) => ({ s, y: y(s.end) })), labelGap, top + 6, H - bottom - 24);
+  drawEndLabels(svg, series, yE, (s) => s.end, x1, lx, labelGap, top, H - bottom);
+}
+
+// Right-side labels: badge (logo or initials), name, big %, change pill, joined to the line end.
+function drawEndLabels(svg, series, yEnd, endVal, x1, lx, labelGap, lo, hi, xEnd = () => x1) {
+  const endLabels = spread(series.map((s) => ({ s, y: yEnd(s) })), labelGap, lo + 6, hi - 24);
   for (const L of endLabels) {
-    const s = L.s, by = L.y;
-    el("path", { d: `M ${x1 + 10} ${yE(s)} C ${x1 + 50} ${yE(s)}, ${lx - 70} ${by}, ${lx - 34} ${by}`,
+    const s = L.s, by = L.y, ye = yEnd(s), xe = xEnd(s);
+    el("path", { d: `M ${xe + 10} ${ye} C ${xe + 50} ${ye}, ${lx - 70} ${by}, ${lx - 34} ${by}`,
                  fill: "none", stroke: s.color, "stroke-width": 2, "stroke-dasharray": "2 5",
                  "stroke-linecap": "round" }, svg);
     el("circle", { cx: lx, cy: by, r: 30, fill: "#fff", stroke: "#efeadf", "stroke-width": 2 }, svg);
@@ -317,9 +337,9 @@ function drawChart(series, periodStart, periodEnd) {
                            fill: "#fff", "letter-spacing": "0.02em" });
     }
     text(svg, s.name, { x: lx + 46, y: by - 9, "font-size": 18, "font-weight": 700 });
-    const big = text(svg, pct(s.end), { x: lx + 46, y: by + 24, "font-size": 30, "font-weight": 800,
-                                        fill: textShade(s.color) });
-    const ch = s.change ?? (s.end - s.start);
+    text(svg, pct(endVal(s)), { x: lx + 46, y: by + 24, "font-size": 30, "font-weight": 800,
+                                fill: textShade(s.color) });
+    const ch = s.change ?? 0;
     const [fg, bg, arrow] = ch > 0.05 ? ["var(--up)", "var(--up-bg)", "▲"]
                           : ch < -0.05 ? ["var(--down)", "var(--down-bg)", "▼"]
                           : ["var(--flat)", "var(--flat-bg)", "■"];
@@ -329,6 +349,123 @@ function drawChart(series, periodStart, periodEnd) {
     text(svg, label, { x: px + pw / 2, y: by + 21, "text-anchor": "middle", "font-size": 13,
                        "font-weight": 700, fill: fg });
   }
+}
+
+// Smooth line through points without overshooting (monotone cubic, Fritsch-Carlson).
+function smoothPath(pts) {
+  if (pts.length === 1) return `M ${pts[0][0]} ${pts[0][1]}`;
+  const n = pts.length, dx = [], m = [], t = [];
+  for (let i = 0; i < n - 1; i++) { dx[i] = pts[i + 1][0] - pts[i][0]; m[i] = (pts[i + 1][1] - pts[i][1]) / dx[i]; }
+  t[0] = m[0]; t[n - 1] = m[n - 2];
+  for (let i = 1; i < n - 1; i++) t[i] = m[i - 1] * m[i] <= 0 ? 0 : (m[i - 1] + m[i]) / 2;
+  for (let i = 0; i < n - 1; i++) {
+    if (m[i] === 0) { t[i] = t[i + 1] = 0; continue; }
+    const a = t[i] / m[i], b = t[i + 1] / m[i], h = a * a + b * b;
+    if (h > 9) { const k = 3 / Math.sqrt(h); t[i] = k * a * m[i]; t[i + 1] = k * b * m[i]; }
+  }
+  let d = `M ${pts[0][0]} ${pts[0][1]}`;
+  for (let i = 0; i < n - 1; i++) {
+    const [x0, y0] = pts[i], [x1, y1] = pts[i + 1], h = dx[i] / 3;
+    d += ` C ${x0 + h} ${y0 + t[i] * h}, ${x1 - h} ${y1 - t[i + 1] * h}, ${x1} ${y1}`;
+  }
+  return d;
+}
+
+// Daily trend: one line per series over days. s.values[i] is the rate on dates[i] (null = no data);
+// s.partial[i] marks days with fewer answers than usual (hollow dot, noisier).
+function drawTrend(series, dates, info) {
+  uniqueBadges(series);
+  const box = $("chart"); box.innerHTML = "";
+  if (!series.length || !dates.length) { box.innerHTML = '<div class="empty">No data yet.</div>'; return; }
+
+  const W = 1000, labelGap = 76, top = 40, bottom = 70;
+  const H = Math.max(460, top + bottom + 30 + series.length * labelGap);
+  const x0 = 70, x1 = 600, lx = 690;
+  const vals = series.flatMap((s) => s.values.filter((v) => v != null));
+  let lo = Math.floor(Math.min(...vals) / 10) * 10, hi = Math.ceil(Math.max(...vals) / 10) * 10;
+  if (hi - lo < 20) { hi = Math.min(100, hi + 10); lo = Math.max(0, hi - 20 < lo ? hi - 20 : lo); }
+  lo = Math.max(0, lo); hi = Math.min(100, Math.max(hi, lo + 10));
+  const y = (v) => top + (hi - v) / (hi - lo) * (H - top - bottom);
+  const x = (i) => dates.length === 1 ? (x0 + x1) / 2 : x0 + i * (x1 - x0) / (dates.length - 1);
+
+  const svg = el("svg", { viewBox: `0 0 ${W} ${H}`, role: "img",
+    "aria-label": "Line chart of daily mention rate per series" }, box);
+  const defs = el("defs", {}, svg);
+  const glow = el("filter", { id: "glow", x: "-20%", y: "-50%", width: "140%", height: "200%" }, defs);
+  el("feGaussianBlur", { stdDeviation: 5 }, glow);
+
+  // grid: 5% minor, 10% major
+  for (let v = lo; v <= hi; v += 5) {
+    const major = v % 10 === 0;
+    el("line", { x1: x0 - 20, x2: x1 + 20, y1: y(v), y2: y(v), stroke: major ? "var(--grid)" : "var(--grid-soft)",
+                 "stroke-width": 1, "stroke-dasharray": major ? "" : "3 4" }, svg);
+    if (major) text(svg, `${v}%`, { x: x0 - 30, y: y(v) + 4, "text-anchor": "end", "font-size": 13, fill: "var(--faint)", "font-weight": 500 });
+  }
+  // day ticks (thinned when there are many days)
+  const every = Math.max(1, Math.ceil(dates.length / 8));
+  dates.forEach((d, i) => {
+    el("line", { x1: x(i), x2: x(i), y1: top - 6, y2: H - bottom + 4, stroke: "var(--grid-soft)", "stroke-width": 1 }, svg);
+    if (i % every === 0 || i === dates.length - 1)
+      text(svg, fmtDate(d), { x: x(i), y: H - 30, "text-anchor": "middle", "font-size": 15,
+                              "font-weight": i === dates.length - 1 ? 800 : 600,
+                              fill: i === dates.length - 1 ? "var(--ink)" : "var(--muted)" });
+  });
+
+  // lines: glow + solid, leader drawn last (on top)
+  const lastY = new Map();
+  [...series].reverse().forEach((s) => {
+    const pts = s.values.map((v, i) => (v == null ? null : [x(i), y(v)])).filter(Boolean);
+    if (!pts.length) return;
+    const d = smoothPath(pts);
+    el("path", { d, fill: "none", stroke: s.color, "stroke-width": 9, opacity: 0.18, filter: "url(#glow)",
+                 "stroke-linecap": "round", "stroke-linejoin": "round" }, svg);
+    el("path", { d, fill: "none", stroke: s.color, "stroke-width": 4, "stroke-linecap": "round",
+                 "stroke-linejoin": "round" }, svg);
+    s.values.forEach((v, i) => {
+      if (v == null) return;
+      const part = s.partial && s.partial[i];
+      el("circle", { cx: x(i), cy: y(v), r: part ? 5 : 4.5, fill: part ? "#fff" : s.color,
+                     stroke: part ? s.color : "#fff", "stroke-width": part ? 2.5 : 1.5 }, svg);
+    });
+    lastY.set(s, pts[pts.length - 1]);
+  });
+  // latest point marker
+  for (const s of series) if (lastY.has(s)) {
+    const [lxp, lyp] = lastY.get(s);
+    el("circle", { cx: lxp, cy: lyp, r: 7, fill: s.color, stroke: "#fff", "stroke-width": 2 }, svg);
+  }
+
+  drawEndLabels(svg, series.filter((s) => lastY.has(s)), (s) => lastY.get(s)[1], (s) => s.latest, x1, lx,
+                labelGap, top, H - bottom, (s) => lastY.get(s)[0]);
+
+  // hover: guide line + tooltip with every series' value that day
+  const guide = el("line", { y1: top - 6, y2: H - bottom + 4, stroke: "var(--ink)", "stroke-width": 1,
+                             "stroke-dasharray": "3 3", opacity: 0 }, svg);
+  const hit = el("rect", { x: x0 - 20, y: top - 10, width: x1 - x0 + 40, height: H - top - bottom + 20,
+                           fill: "transparent" }, svg);
+  const tip = document.createElement("div"); tip.className = "tip"; tip.hidden = true; box.appendChild(tip);
+  const show = (evt) => {
+    const r = svg.getBoundingClientRect(), vx = (evt.clientX - r.left) * W / r.width;
+    const i = dates.length === 1 ? 0 : Math.max(0, Math.min(dates.length - 1, Math.round((vx - x0) / ((x1 - x0) / (dates.length - 1)))));
+    guide.setAttribute("x1", x(i)); guide.setAttribute("x2", x(i)); guide.setAttribute("opacity", 0.35);
+    const rows = series.filter((s) => s.values[i] != null).sort((a, b) => b.values[i] - a.values[i]);
+    tip.innerHTML = "";
+    const h = document.createElement("div"); h.className = "tip-h"; h.textContent = fmtDate(dates[i]);
+    const sub = document.createElement("div"); sub.className = "tip-sub"; sub.textContent = info(i);
+    tip.append(h, sub);
+    for (const s of rows) {
+      const row = document.createElement("div"); row.className = "tip-row";
+      const dot = document.createElement("i"); dot.style.background = s.color;
+      const nm = document.createElement("span"); nm.textContent = s.name + (s.partial && s.partial[i] ? " (partial day)" : "");
+      const v = document.createElement("b"); v.textContent = pct(s.values[i]);
+      row.append(dot, nm, v); tip.appendChild(row);
+    }
+    tip.hidden = false;
+    const px = x(i) * r.width / W, left = px > r.width * 0.45 ? px - tip.offsetWidth - 14 : px + 14;
+    tip.style.left = `${Math.max(0, left)}px`; tip.style.top = `${Math.max(0, (evt.clientY - r.top) - 20)}px`;
+  };
+  hit.addEventListener("mousemove", show);
+  hit.addEventListener("mouseleave", () => { tip.hidden = true; guide.setAttribute("opacity", 0); });
 }
 
 function renderTable(rows, opts) {
@@ -372,10 +509,23 @@ function renderModelView() {
                                      logo: brandLogo(b.brand), roundLogo: true }));
   const series = state.top === "All" ? all : all.slice(0, state.top);
   $("headline").textContent = `Coffee chains in ${m.label} answers`;
-  $("subtitle").textContent =
-    `Share of ${m.label} answers that mention each coffee chain · ` +
-    `${m.questions_compared} questions compared · ${fmtPeriod(m.start)} vs ${fmtPeriod(m.end)}`;
-  drawChart(series, m.start, m.end);
+  if (state.chart === "trend" && m.daily) {
+    const dl = m.daily, full = Math.max(...dl.answers);
+    const lines = series.map((s) => {
+      const values = dl.rates[s.name] || dl.dates.map(() => 0);
+      return { ...s, values, partial: dl.answers.map((n) => n < 0.8 * full),
+               latest: values[values.length - 1], change: values[values.length - 1] - values[0] };
+    });
+    $("subtitle").textContent =
+      `Share of ${m.label} answers that mention each coffee chain, per day · ` +
+      `${fmtDate(dl.dates[0])}–${fmtDate(dl.dates[dl.dates.length - 1])} · change = latest day vs first day`;
+    drawTrend(lines, dl.dates, (i) => `${dl.answers[i]} answers${dl.answers[i] < 0.8 * full ? " · partial day (quota)" : ""}`);
+  } else {
+    $("subtitle").textContent =
+      `Share of ${m.label} answers that mention each coffee chain · ` +
+      `${m.questions_compared} questions compared · ${fmtPeriod(m.start)} vs ${fmtPeriod(m.end)}`;
+    drawChart(series, m.start, m.end);
+  }
   renderTable(m.brands.map((b) => ({
       name: b.brand, end: b.end, change: b.change, order: b.order_end, color: brandColor(b.brand),
       logo: brandLogo(b.brand), roundLogo: true, badge: initials(b.brand) })), {
@@ -396,15 +546,33 @@ function renderBrandView() {
     // a model that never named this chain in the compared periods shows as 0%, not missing
     const b = m.brands.find((x) => x.brand === brand) || { start: 0, end: 0, change: 0, order_end: null };
     series.push({ name: m.label, start: b.start, end: b.end, change: b.change, color: modelColor(key), badge: m.label[0].toUpperCase(), logo: modelLogo(key),
-                  order: b.order_end, days: m.days });
+                  order: b.order_end, days: m.days, model: m });
     ref = ref || m;
   }
   series.sort((a, b) => b.end - a.end);
   $("headline").textContent = `${brand} across AI models`;
-  $("subtitle").textContent = ref
-    ? `Share of answers that mention ${brand}, per AI model · ${fmtPeriod(ref.start)} vs ${fmtPeriod(ref.end)}`
-    : "";
-  drawChart(series, ref ? ref.start : { from: "", to: "" }, ref ? ref.end : { from: "", to: "" });
+  if (state.chart === "trend") {
+    const dates = [...new Set(models.flatMap(([, m]) => (m.daily ? m.daily.dates : [])))].sort();
+    const lines = series.map((s) => {
+      const dl = s.model.daily, full = Math.max(...dl.answers);
+      const values = dates.map((d) => { const i = dl.dates.indexOf(d); return i < 0 ? null : (dl.rates[brand] ? dl.rates[brand][i] : 0); });
+      const partial = dates.map((d) => { const i = dl.dates.indexOf(d); return i >= 0 && dl.answers[i] < 0.8 * full; });
+      const known = values.filter((v) => v != null);
+      return { ...s, values, partial, latest: known[known.length - 1], change: known[known.length - 1] - known[0] };
+    });
+    $("subtitle").textContent = dates.length
+      ? `Share of answers that mention ${brand}, per AI model, per day · ${fmtDate(dates[0])}–${fmtDate(dates[dates.length - 1])} · change = latest day vs first day`
+      : "";
+    drawTrend(lines, dates, (i) => {
+      const n = lines.filter((s) => s.values[i] != null).length;
+      return `${n} of ${lines.length} AI models had data this day`;
+    });
+  } else {
+    $("subtitle").textContent = ref
+      ? `Share of answers that mention ${brand}, per AI model · ${fmtPeriod(ref.start)} vs ${fmtPeriod(ref.end)}`
+      : "";
+    drawChart(series, ref ? ref.start : { from: "", to: "" }, ref ? ref.end : { from: "", to: "" });
+  }
   renderTable(series.map((s) => ({ ...s, roundLogo: false })), {
     title: "AI model ranking", col: "AI model", period: ref ? fmtPeriod(ref.end) : "",
     noChange: series.every((s) => s.days < 2),
@@ -423,6 +591,7 @@ function render() {
   $("tab-brand").setAttribute("aria-selected", state.view === "brand");
   $("fig").textContent = state.view === "model" ? "FIGURE 1" : "FIGURE 2";
   for (const b of $("seg-top").children) b.setAttribute("aria-pressed", String(b.dataset.v) === String(state.top));
+  for (const b of $("seg-chart").children) b.setAttribute("aria-pressed", String(b.dataset.v === state.chart));
   for (const c of $("model-chips").children) c.setAttribute("aria-pressed", String(c.dataset.model === state.model));
   state.view === "model" ? renderModelView() : renderBrandView();
 }
@@ -462,6 +631,7 @@ function setup(data) {
     b.onclick = () => { state.top = v; render(); }; $("seg-top").appendChild(b);
   }
   $("sel-brand").onchange = (e) => { state.brand = e.target.value; render(); };
+  for (const b of $("seg-chart").children) b.onclick = () => { state.chart = b.dataset.v; render(); };
   $("tab-model").onclick = () => { state.view = "model"; render(); };
   $("tab-brand").onclick = () => { state.view = "brand"; render(); };
 
