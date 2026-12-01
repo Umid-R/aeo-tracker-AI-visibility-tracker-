@@ -1,52 +1,66 @@
 """One function per AI provider.
 
 Every function has the same contract:
-    input:  model_name (str), question (str)
+    input:  model_name (str), question (str), api_key (str, optional)
     output: (answer_text, input_tokens, output_tokens)
 
 run.py only knows this contract, so adding a provider = add one function + one dict entry.
+
+Several keys per provider: set KEY, KEY_2, KEY_3, ... (e.g. GEMINI_API_KEY, GEMINI_API_KEY_2).
+run.py splits the questions between them; see api_keys().
 """
 import os
 
 from google import genai
 
-_gemini_client = None
+# provider -> base env var holding its API key (run.py skips a model with no key)
+API_KEY_ENV = {
+    "gemini": "GEMINI_API_KEY",
+    "openai": "OPENAI_API_KEY",
+    "claude": "ANTHROPIC_API_KEY",
+}
 
 
-def _gemini():
-    global _gemini_client
-    if _gemini_client is None:
-        _gemini_client = genai.Client(api_key=os.environ["GEMINI_API_KEY"])
-    return _gemini_client
+def api_keys(provider: str) -> list[str]:
+    """All keys set for a provider: BASE, BASE_2, BASE_3, ... BASE_9 (empty ones ignored)."""
+    base = API_KEY_ENV[provider]
+    names = [base] + [f"{base}_{i}" for i in range(2, 10)]
+    return [os.environ[n] for n in names if os.environ.get(n)]
 
 
-def ask_gemini(model_name: str, question: str):
-    resp = _gemini().models.generate_content(model=model_name, contents=question)
+_clients = {}  # (provider, api_key) -> client, so each key gets its own client
+
+
+def _client(provider: str, api_key: str | None, make):
+    api_key = api_key or os.environ[API_KEY_ENV[provider]]
+    if (provider, api_key) not in _clients:
+        _clients[(provider, api_key)] = make(api_key)
+    return _clients[(provider, api_key)]
+
+
+def _gemini(api_key: str | None = None):
+    return _client("gemini", api_key, lambda k: genai.Client(api_key=k))
+
+
+def ask_gemini(model_name: str, question: str, api_key: str | None = None):
+    resp = _gemini(api_key).models.generate_content(model=model_name, contents=question)
     usage = resp.usage_metadata
     return resp.text, usage.prompt_token_count, usage.candidates_token_count
 
 
-_openai_client = None
-
-
-def ask_openai(model_name: str, question: str):
-    global _openai_client
-    if _openai_client is None:
+def ask_openai(model_name: str, question: str, api_key: str | None = None):
+    def make(k):
         from openai import OpenAI  # imported here so Gemini-only runs don't need the package
-        _openai_client = OpenAI(api_key=os.environ["OPENAI_API_KEY"])
-    resp = _openai_client.responses.create(model=model_name, input=question)
+        return OpenAI(api_key=k)
+    resp = _client("openai", api_key, make).responses.create(model=model_name, input=question)
     return resp.output_text, resp.usage.input_tokens, resp.usage.output_tokens
 
 
-_claude_client = None
-
-
-def ask_claude(model_name: str, question: str):
-    global _claude_client
-    if _claude_client is None:
+def ask_claude(model_name: str, question: str, api_key: str | None = None):
+    def make(k):
         import anthropic
-        _claude_client = anthropic.Anthropic(api_key=os.environ["ANTHROPIC_API_KEY"])
-    resp = _claude_client.messages.create(
+        return anthropic.Anthropic(api_key=k)
+    resp = _client("claude", api_key, make).messages.create(
         model=model_name,
         max_tokens=2000,
         messages=[{"role": "user", "content": question}],
@@ -60,11 +74,4 @@ PROVIDERS = {
     "gemini": ask_gemini,
     "openai": ask_openai,
     "claude": ask_claude,
-}
-
-# provider -> env var holding its API key (run.py skips a model whose key is missing)
-API_KEY_ENV = {
-    "gemini": "GEMINI_API_KEY",
-    "openai": "OPENAI_API_KEY",
-    "claude": "ANTHROPIC_API_KEY",
 }
