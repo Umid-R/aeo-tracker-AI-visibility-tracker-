@@ -5,7 +5,8 @@ Safe to re-run on the same day: existing (date, model, question) rows are skippe
 
 Several API keys for one provider (GEMINI_API_KEY, GEMINI_API_KEY_2, ...): the questions are
 split between them in turn (q01 -> key 1, q02 -> key 2, ...). When a key's daily quota runs out,
-its questions move to the keys that still work. The model stops only when every key is out.
+its questions move to the keys that still work; a key that is rejected (403, invalid) is dropped
+the same way. The model stops only when every key is out.
 """
 import datetime
 import os
@@ -46,6 +47,15 @@ def is_daily_quota_error(err: Exception) -> bool:
     return "insufficient_quota" in msg or "credit balance is too low" in msg
 
 
+def is_bad_key_error(err: Exception) -> bool:
+    """True when this key can't be used at all (blocked project, invalid key, API not enabled).
+
+    Retrying with the same key is pointless; another key may still work.
+    """
+    msg = str(err)
+    return "PERMISSION_DENIED" in msg or "API_KEY_INVALID" in msg or "API key not valid" in msg
+
+
 def call_with_retry(fn, model_name, question, api_key):
     """Retry temporary errors (503 overload, per-minute 429) with waits: 5s, 10s.
 
@@ -56,7 +66,7 @@ def call_with_retry(fn, model_name, question, api_key):
             return fn(model_name, question, api_key), None, False
         except Exception as e:  # noqa: BLE001 - we want to log any API failure
             error = f"{type(e).__name__}: {e}"
-            if is_daily_quota_error(e):
+            if is_daily_quota_error(e) or is_bad_key_error(e):
                 return None, error, True
             if attempt == MAX_RETRIES - 1:
                 return None, error, False
@@ -77,7 +87,9 @@ def ask_with_keys(ask, model_name, question, keys, alive, start):
         if not quota_exhausted:
             return result, error, False, k + 1
         alive.discard(k)
-        print(f"[KEY]  {model_name}: key {k + 1} is out of quota for today"
+        why = "was rejected (blocked or invalid)" if "PERMISSION_DENIED" in (error or "") or "API_KEY_INVALID" in (error or "") \
+            or "API key not valid" in (error or "") else "is out of quota for today"
+        print(f"[KEY]  {model_name}: key {k + 1} {why}"
               f"{' -> trying the next key' if alive else ''}")
     return None, error, True, None
 
