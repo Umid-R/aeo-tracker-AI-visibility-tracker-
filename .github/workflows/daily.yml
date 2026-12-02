@@ -50,5 +50,5 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add dashboard/data/metrics.json
+          git add dashboard/data/metrics.json dashboard/data/answers.json
           git diff --staged --quiet || (git commit -m "Update dashboard data" && git push)
