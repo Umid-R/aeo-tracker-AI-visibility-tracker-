@@ -94,6 +94,35 @@
   .more { margin-top: 12px; border: 1px solid #dcdfdb; background: #fff; border-radius: 10px; font: inherit;
           font-size: 13px; font-weight: 600; color: var(--ink); padding: 7px 14px; cursor: pointer; }
   @media (max-width: 640px) { .rank .bar { display: none; } .rank th, .rank td { padding-left: 6px; padding-right: 6px; } }
+  .rank tbody tr.clickable { cursor: pointer; }
+  /* answer browser */
+  .ans-controls { display: flex; flex-wrap: wrap; gap: 10px 18px; align-items: center; margin: 4px 0 10px; }
+  .ans-count { font-size: 13px; color: var(--muted); margin: 0 0 10px; }
+  .ans { border-top: 1px solid var(--grid-soft); }
+  .ans:last-of-type { border-bottom: 1px solid var(--grid-soft); }
+  .ans summary { list-style: none; cursor: pointer; display: flex; align-items: center; gap: 12px; padding: 13px 4px; }
+  .ans summary::-webkit-details-marker { display: none; }
+  .ans summary:hover { background: #f6f7f5; }
+  .ans .m { width: 28px; height: 28px; border-radius: 50%; border: 1px solid #efeadf; background: #fff; flex: none;
+            display: grid; place-items: center; }
+  .ans .m img { width: 64%; height: 64%; object-fit: contain; }
+  .ans .q { flex: 1; font-weight: 600; font-size: 14px; min-width: 0; }
+  .ans .q small { display: block; font-weight: 500; color: var(--faint); font-size: 12px; margin-top: 1px; }
+  .ans .pos { font-size: 12px; font-weight: 700; color: var(--muted); background: var(--grid-soft); border-radius: 999px;
+              padding: 4px 10px; white-space: nowrap; }
+  .ans .chev { color: var(--faint); transition: transform .15s; flex: none; }
+  .ans[open] .chev { transform: rotate(90deg); }
+  .ans-body { padding: 4px 4px 18px 44px; }
+  .ans-brands { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+  .ans-brands span { font-size: 12px; font-weight: 600; border-radius: 999px; padding: 3px 9px; background: var(--grid-soft); color: var(--muted); }
+  .ans-brands span.sel { background: #fff4c2; color: var(--ink); }
+  .ans-text { font-size: 14px; line-height: 1.65; color: #2a2f2c; max-width: 76ch; }
+  .ans-text h4 { font-size: 15px; margin: 14px 0 4px; }
+  .ans-text p { margin: 0 0 8px; }
+  .ans-text .li { padding-left: 16px; text-indent: -12px; margin: 0 0 4px; }
+  .ans-text mark { background: transparent; border-bottom: 2px solid #c9cdc8; color: inherit; padding: 0 1px; }
+  .ans-text mark.sel { background: #fff0a8; border-bottom-color: #e3b800; font-weight: 600; }
+  @media (max-width: 640px) { .ans-body { padding-left: 4px; } .ans .pos { display: none; } }
   @media (max-width: 640px) { .card { padding: 20px 16px 16px; } }
 </style>
 </head>
@@ -153,6 +182,21 @@
     </table>
     <button class="more" id="rank-more" type="button" hidden></button>
   </div>
+
+  <div class="card" id="ans-card" hidden>
+    <div class="rank-head">
+      <h2>What the AIs actually said</h2>
+      <span class="period" id="ans-date"></span>
+    </div>
+    <p class="rank-sub">The full answers behind the numbers. Pick a coffee chain to see every answer that names it, highlighted.</p>
+    <div class="ans-controls">
+      <label class="control">Coffee chain <select id="ans-brand"></select></label>
+      <div class="control">AI model <div class="seg" id="ans-model"></div></div>
+    </div>
+    <p class="ans-count" id="ans-count"></p>
+    <div id="ans-list"></div>
+    <button class="more" id="ans-more" type="button" hidden></button>
+  </div>
 </div>
 
 <script>
@@ -188,7 +232,8 @@ function modelLogo(m) {
 }
 const FALLBACK = ["#7f77dd", "#1d9e75", "#d85a30", "#d4537e", "#378add", "#639922", "#ba7517", "#5f5e5a"];
 
-const state = { view: "model", model: null, top: 5, brand: null, data: null, rankAll: false, chart: "trend" };
+const state = { view: "model", model: null, top: 5, brand: null, data: null, rankAll: false, chart: "trend",
+                answers: null, ansBrand: "", ansModel: "", ansLimit: 10 };
 
 const $ = (id) => document.getElementById(id);
 const el = (name, attrs = {}, parent) => {
@@ -494,12 +539,128 @@ function renderTable(rows, opts) {
       `<td class="num">${r.order == null ? '<span class="dim">–</span>' : r.order.toFixed(1)}</td>` +
       `<td class="num"><span class="chg ${cls}">${opts.noChange || r.days < 2 ? '<span class="dim">–</span>' : chText}</span></td>`;
     tr.querySelector(".nm").textContent = r.name;     // names as text, never as HTML
+    if (opts.onRow && state.answers) { tr.className = "clickable"; tr.title = "See the answers"; tr.onclick = () => opts.onRow(r); }
     body.appendChild(tr);
   });
   const more = $("rank-more");
   more.hidden = rows.length <= limit;
   more.textContent = state.rankAll ? "Show top 10" : `View all ${rows.length}`;
   more.onclick = () => { state.rankAll = !state.rankAll; render(); };
+}
+
+// ---------- answer browser ----------
+function escapeHtml(s) {
+  return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+}
+// Small, safe markdown: escape everything first, then add headings, bullets, bold.
+function renderMarkdown(src) {
+  const out = []; let para = [];
+  const flush = () => { if (para.length) { out.push(`<p>${para.join("<br>")}</p>`); para = []; } };
+  for (let line of escapeHtml(src || "").split("\n")) {
+    line = line.trimEnd();
+    if (!line.trim()) { flush(); continue; }
+    if (/^\s*\|?\s*:?-{3,}/.test(line)) continue;                          // table separator row
+    if (line.trim().startsWith("|")) line = line.trim().replace(/^\||\|$/g, "").split("|").map((c) => c.trim()).join(" · ");
+    line = line.replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>");
+    const h = line.match(/^\s*#{1,6}\s+(.*)/);
+    const li = line.match(/^\s*(?:[-*•]|\d+[.)])\s+(.*)/);
+    if (h) { flush(); out.push(`<h4>${h[1]}</h4>`); }
+    else if (li) { flush(); out.push(`<div class="li">• ${li[1]}</div>`); }
+    else para.push(line.replace(/(^|\s)\*(\S.*?)\*(?=\s|$)/g, "$1<em>$2</em>"));
+  }
+  flush();
+  return out.join("");
+}
+// Wrap every brand alias in <mark>; the selected brand gets class "sel". Text outside tags only.
+function highlight(html, aliases, selected) {
+  const toBrand = new Map(); const parts = [];
+  for (const [brand, list] of Object.entries(aliases))
+    for (const a of list) { toBrand.set(a.toLowerCase(), brand); parts.push(a); }
+  if (!parts.length) return html;
+  parts.sort((a, b) => b.length - a.length);
+  const esc = (s) => escapeHtml(s).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  const alt = parts.map((a) => (/^[\x00-\x7F]+$/.test(a) ? `(?<![A-Za-z0-9])${esc(a)}(?![A-Za-z0-9])` : esc(a))).join("|");
+  const re = new RegExp(alt, "gi");
+  return html.split(/(<[^>]+>)/).map((seg) => seg.startsWith("<") ? seg : seg.replace(re, (m) => {
+    const brand = toBrand.get(m.toLowerCase().replace(/&amp;/g, "&").replace(/&quot;/g, '"'));
+    return `<mark class="${brand === selected ? "sel" : ""}" title="${escapeHtml(brand || "")}">${m}</mark>`;
+  })).join("");
+}
+
+function setupAnswers(ans) {
+  if (!ans || !ans.answers || !ans.answers.length) return;
+  state.answers = ans;
+  $("ans-card").hidden = false;
+  $("ans-date").textContent = fmtDate(ans.date);
+  // chains, most-named first
+  const counts = new Map();
+  for (const a of ans.answers) for (const b of a.brands) counts.set(b, (counts.get(b) || 0) + 1);
+  const sel = $("ans-brand");
+  sel.appendChild(Object.assign(document.createElement("option"), { value: "", textContent: "All answers" }));
+  for (const [b, n] of [...counts].sort((x, y) => y[1] - x[1]))
+    sel.appendChild(Object.assign(document.createElement("option"), { value: b, textContent: `${b} (${n})` }));
+  sel.onchange = (e) => { state.ansBrand = e.target.value; state.ansLimit = 10; renderAnswers(); };
+  const seg = $("ans-model");
+  const rankOf = (k) => { const i = MODEL_LINEUP.findIndex((e) => k.toLowerCase().includes(e.key)); return i < 0 ? 99 : i; };
+  const models = [...new Map(ans.answers.map((a) => [a.model, a.label]))].sort((x, y) => rankOf(x[0]) - rankOf(y[0]));
+  for (const [key, label] of [["", "All"], ...models]) {
+    const b = document.createElement("button"); b.type = "button"; b.dataset.v = key;
+    b.textContent = key ? (MODEL_LINEUP.find((e) => key.toLowerCase().includes(e.key)) || { name: label }).name : label;
+    b.title = label;
+    b.onclick = () => { state.ansModel = key; state.ansLimit = 10; renderAnswers(); };
+    seg.appendChild(b);
+  }
+  $("ans-more").onclick = () => { state.ansLimit += 10; renderAnswers(); };
+  renderAnswers();
+}
+
+function renderAnswers() {
+  const ans = state.answers; if (!ans) return;
+  if (state.ansBrand && ![...$("ans-brand").options].some((o) => o.value === state.ansBrand)) state.ansBrand = "";
+  $("ans-brand").value = state.ansBrand;
+  for (const b of $("ans-model").children) b.setAttribute("aria-pressed", String(b.dataset.v === state.ansModel));
+  const pool = ans.answers.filter((a) => !state.ansModel || a.model === state.ansModel);
+  const hits = pool.filter((a) => !state.ansBrand || a.brands.includes(state.ansBrand));
+  const who = state.ansModel ? pool[0] ? pool[0].label : "" : "all AI models";
+  $("ans-count").textContent = state.ansBrand
+    ? `${hits.length} of ${pool.length} answers from ${who} name ${state.ansBrand}`
+    : `${pool.length} answers from ${who}`;
+  const list = $("ans-list"); list.innerHTML = "";
+  for (const a of hits.slice(0, state.ansLimit)) {
+    const d = document.createElement("details"); d.className = "ans";
+    const s = document.createElement("summary");
+    const logo = modelLogo(a.model);
+    s.innerHTML = `<span class="m">${logo ? `<img src="${logo}" alt="">` : ""}</span>` +
+      `<span class="q"></span><span class="pos"></span>` +
+      `<svg class="chev" width="16" height="16" viewBox="0 0 16 16"><path d="M6 3l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>`;
+    const q = s.querySelector(".q"); q.textContent = a.question;
+    q.appendChild(Object.assign(document.createElement("small"), { textContent: `${a.label} · ${a.question_id.toUpperCase()}` }));
+    const i = state.ansBrand ? a.brands.indexOf(state.ansBrand) : -1;
+    s.querySelector(".pos").textContent = i >= 0 ? `named #${i + 1} of ${a.brands.length}` : `${a.brands.length} chains named`;
+    const body = document.createElement("div"); body.className = "ans-body";
+    const chips = document.createElement("div"); chips.className = "ans-brands";
+    for (const b of a.brands) {
+      const c = document.createElement("span"); c.textContent = b; if (b === state.ansBrand) c.className = "sel"; chips.appendChild(c);
+    }
+    const t = document.createElement("div"); t.className = "ans-text";
+    d.addEventListener("toggle", () => {        // render the long text only when opened
+      if (d.open && !t.innerHTML) t.innerHTML = highlight(renderMarkdown(a.text), ans.aliases, state.ansBrand);
+    });
+    body.append(chips, t); d.append(s, body); list.appendChild(d);
+  }
+  if (!hits.length) list.innerHTML = '<div class="empty" style="padding:30px 0">No answers match these filters.</div>';
+  const more = $("ans-more");
+  more.hidden = hits.length <= state.ansLimit;
+  more.textContent = `Show more (${hits.length - state.ansLimit} left)`;
+}
+
+// Jump from the ranking table / views to the answers for that chain or model
+function showAnswersFor({ brand, model }) {
+  if (!state.answers) return;
+  if (brand !== undefined) state.ansBrand = brand;
+  if (model !== undefined) state.ansModel = model;
+  state.ansLimit = 10; renderAnswers();
+  $("ans-card").scrollIntoView({ behavior: "smooth", block: "start" });
 }
 
 function renderModelView() {
@@ -530,6 +691,7 @@ function renderModelView() {
       name: b.brand, end: b.end, change: b.change, order: b.order_end, color: brandColor(b.brand),
       logo: brandLogo(b.brand), roundLogo: true, badge: initials(b.brand) })), {
     title: "Brand ranking", col: "Coffee chain", period: fmtPeriod(m.end), noChange: m.days < 2,
+    onRow: (r) => showAnswersFor({ brand: r.name, model: state.model }),
     sub: `All coffee chains in ${m.label} answers · Visibility = share of answers that mention it · ` +
          `Change vs ${fmtPeriod(m.start)}` });
   const note = $("note");
@@ -575,6 +737,7 @@ function renderBrandView() {
   }
   renderTable(series.map((s) => ({ ...s, roundLogo: false })), {
     title: "AI model ranking", col: "AI model", period: ref ? fmtPeriod(ref.end) : "",
+    onRow: (r) => showAnswersFor({ brand, model: models.find(([, m]) => m === r.model)?.[0] || "" }),
     noChange: series.every((s) => s.days < 2),
     sub: `How often each AI model mentions ${brand} · Change = latest vs start period, per model` });
   const note = $("note");
@@ -607,7 +770,7 @@ function setup(data) {
     if (logo) { const img = document.createElement("img"); img.src = logo; img.alt = ""; c.appendChild(img); }
     c.append(name);
     if (dataKey) { c.dataset.model = dataKey; c.title = data.models[dataKey].label;
-                   c.onclick = () => { state.model = dataKey; render(); }; }
+                   c.onclick = () => { state.model = dataKey; state.ansModel = dataKey; render(); renderAnswers(); }; }
     else { c.disabled = true; const t = document.createElement("span"); t.className = "soon"; t.textContent = "soon";
            c.appendChild(t); c.title = `${name}: data collection not started yet`; }
     chips.appendChild(c);
@@ -630,7 +793,7 @@ function setup(data) {
     const b = document.createElement("button"); b.textContent = v; b.dataset.v = v;
     b.onclick = () => { state.top = v; render(); }; $("seg-top").appendChild(b);
   }
-  $("sel-brand").onchange = (e) => { state.brand = e.target.value; render(); };
+  $("sel-brand").onchange = (e) => { state.brand = e.target.value; state.ansBrand = e.target.value; render(); renderAnswers(); };
   for (const b of $("seg-chart").children) b.onclick = () => { state.chart = b.dataset.v; render(); };
   $("tab-model").onclick = () => { state.view = "model"; render(); };
   $("tab-brand").onclick = () => { state.view = "brand"; render(); };
@@ -651,7 +814,10 @@ function setup(data) {
 fetch("data/metrics.json", { cache: "no-store" })
   .then((r) => r.json())
   .then(setup)
-  .catch(() => { $("chart").innerHTML = '<div class="empty">Could not load data/metrics.json</div>'; });
+  .then(() => fetch("data/answers.json", { cache: "no-store" }))
+  .then((r) => (r.ok ? r.json() : null))
+  .then((ans) => { setupAnswers(ans); render(); })
+  .catch(() => { if (!state.data) $("chart").innerHTML = '<div class="empty">Could not load data/metrics.json</div>'; });
 </script>
 </body>
 </html>

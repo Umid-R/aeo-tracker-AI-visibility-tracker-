@@ -16,6 +16,8 @@ Brands come from extraction v1 (approved brands.yaml list, 100% precision on lab
 
 Usage:  python export_metrics.py                  # reads DB, writes dashboard/data/metrics.json
         python export_metrics.py --rows rows.json # build from an exported rows file instead
+
+Also writes dashboard/data/answers.json: the full answers of the latest day (for the answer browser).
 """
 import argparse
 import datetime
@@ -25,6 +27,17 @@ from collections import defaultdict
 
 EXTRACTOR = "v1_string"
 OUT = os.path.join("dashboard", "data", "metrics.json")
+ANSWERS_OUT = os.path.join("dashboard", "data", "answers.json")   # latest day's full answers
+
+ANSWERS_SQL = """
+SELECT r.run_date::text, r.model, r.question_id, r.question, r.answer_text,
+       COALESCE(json_agg(m.brand ORDER BY m.position) FILTER (WHERE m.brand IS NOT NULL), '[]')
+FROM raw_answers r
+LEFT JOIN mentions m ON m.answer_id = r.id AND m.extractor = %s
+WHERE r.error IS NULL AND r.answer_text IS NOT NULL
+  AND r.run_date = (SELECT max(run_date) FROM raw_answers WHERE error IS NULL AND answer_text IS NOT NULL)
+GROUP BY r.id ORDER BY r.model, r.question_id
+"""
 
 ROWS_SQL = """
 SELECT r.id, r.run_date::text, r.model, r.question_id,
@@ -135,6 +148,23 @@ def fetch_rows():
     return [{"run_date": d, "model": m, "question_id": q, "brands": b} for _, d, m, q, b in out]
 
 
+def fetch_answers():
+    """Latest day's answers with their brands, plus the aliases of those brands (for highlighting)."""
+    import psycopg
+    import yaml
+    with psycopg.connect(os.environ["DATABASE_URL"]) as conn:
+        out = conn.execute(ANSWERS_SQL, (EXTRACTOR,)).fetchall()
+    with open("brands.yaml", encoding="utf-8") as f:
+        aliases = yaml.safe_load(f)
+    answers = [{"model": m, "label": model_label(m), "question_id": q, "question": question,
+                "text": text, "brands": list(dict.fromkeys(brands))}
+               for _, m, q, question, text, brands in out]
+    named = {b for a in answers for b in a["brands"]}
+    return {"date": out[0][0] if out else None,
+            "aliases": {b: aliases.get(b, [b]) for b in sorted(named)},
+            "answers": answers}
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--rows", help="JSON file with rows instead of reading the DB")
@@ -149,6 +179,12 @@ def main():
         print(f"{d['label']}: {d['start']['from']} vs {d['end']['to']}, "
               f"{d['questions_compared']} questions compared | top: {top}")
     print(f"wrote {OUT}")
+
+    if not args.rows:   # full answer texts only come from the DB
+        ans = fetch_answers()
+        with open(ANSWERS_OUT, "w", encoding="utf-8") as f:
+            json.dump(ans, f, ensure_ascii=False)
+        print(f"wrote {ANSWERS_OUT}: {len(ans['answers'])} answers from {ans['date']}")
 
 
 if __name__ == "__main__":
