@@ -10,6 +10,7 @@ the same way. The model stops only when every key is out.
 """
 import datetime
 import os
+import sys
 import time
 import uuid
 
@@ -95,6 +96,8 @@ def ask_with_keys(ask, model_name, question, keys, alive, start):
 
 
 def main():
+    # Print each line right away; otherwise GitHub Actions shows nothing until the run ends
+    sys.stdout.reconfigure(line_buffering=True)
     load_dotenv()
     with open("config.yaml", encoding="utf-8") as f:
         cfg = yaml.safe_load(f)

@@ -12,6 +12,11 @@ run.py splits the questions between them; see api_keys().
 import os
 
 from google import genai
+from google.genai import types
+
+# Max seconds to wait for one answer. Without this a stuck connection waits forever
+# (happened on 2026-12-03: the run sat 30 min on the first Gemini call).
+TIMEOUT_S = 120
 
 # provider -> base env var holding its API key (run.py skips a model with no key)
 API_KEY_ENV = {
@@ -39,7 +44,8 @@ def _client(provider: str, api_key: str | None, make):
 
 
 def _gemini(api_key: str | None = None):
-    return _client("gemini", api_key, lambda k: genai.Client(api_key=k))
+    return _client("gemini", api_key, lambda k: genai.Client(
+        api_key=k, http_options=types.HttpOptions(timeout=TIMEOUT_S * 1000)))   # milliseconds
 
 
 def ask_gemini(model_name: str, question: str, api_key: str | None = None):
@@ -51,7 +57,7 @@ def ask_gemini(model_name: str, question: str, api_key: str | None = None):
 def ask_openai(model_name: str, question: str, api_key: str | None = None):
     def make(k):
         from openai import OpenAI  # imported here so Gemini-only runs don't need the package
-        return OpenAI(api_key=k)
+        return OpenAI(api_key=k, timeout=TIMEOUT_S, max_retries=0)   # run.py does the retries
     resp = _client("openai", api_key, make).responses.create(model=model_name, input=question)
     return resp.output_text, resp.usage.input_tokens, resp.usage.output_tokens
 
@@ -59,7 +65,7 @@ def ask_openai(model_name: str, question: str, api_key: str | None = None):
 def ask_claude(model_name: str, question: str, api_key: str | None = None):
     def make(k):
         import anthropic
-        return anthropic.Anthropic(api_key=k)
+        return anthropic.Anthropic(api_key=k, timeout=TIMEOUT_S, max_retries=0)
     resp = _client("claude", api_key, make).messages.create(
         model=model_name,
         max_tokens=2000,
