@@ -11,6 +11,7 @@ CREATE TABLE IF NOT EXISTS raw_answers (
   output_tokens INT,
   cost_usd      NUMERIC(10, 6),
   error         TEXT,
+  served_model  TEXT,           -- version that actually answered (fallback), e.g. gemini-3.8-flash
   created_at    TIMESTAMPTZ DEFAULT now(),
   UNIQUE (run_date, model, question_id)
 );
