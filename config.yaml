@@ -19,6 +19,7 @@ models:
 
 # Seconds to wait between API calls (free tier has low rate limits)
 sleep_between_calls: 4
+overload_retry_wait: 120   # seconds to wait before re-asking questions that hit a 503/504 overload
 
 questions:
   - id: q01

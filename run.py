@@ -7,6 +7,10 @@ Several API keys for one provider (GEMINI_API_KEY, GEMINI_API_KEY_2, ...): the q
 split between them in turn (q01 -> key 1, q02 -> key 2, ...). When a key's daily quota runs out,
 its questions move to the keys that still work; a key that is rejected (403, invalid) is dropped
 the same way. The model stops only when every key is out.
+
+Overloads (503 / 504 / timeouts) are not retried right away: retrying an overloaded provider
+mostly fails again and still uses up free quota. Those questions are asked once more at the end,
+after `overload_retry_wait` seconds, on a different key.
 """
 import datetime
 import os
@@ -57,47 +61,65 @@ def is_bad_key_error(err: Exception) -> bool:
     return "PERMISSION_DENIED" in msg or "API_KEY_INVALID" in msg or "API key not valid" in msg
 
 
-def call_with_retry(fn, model_name, question, api_key):
-    """Retry temporary errors (503 overload, per-minute 429) with waits: 5s, 10s.
+def is_overload_error(err: Exception) -> bool:
+    """True when the provider is overloaded / too slow right now (503, 504, 500, 529, our timeout).
 
-    Returns (result, error_text, quota_exhausted).
+    Retrying right away almost always fails again and still uses up daily quota,
+    so these questions are put aside and retried once at the end of the model's run.
+    """
+    msg, kind = str(err), type(err).__name__
+    return ("UNAVAILABLE" in msg or "DEADLINE_EXCEEDED" in msg or "503" in msg or "504" in msg
+            or "500 INTERNAL" in msg or "overloaded" in msg.lower() or "Timeout" in kind)
+
+
+def call_with_retry(fn, model_name, question, api_key):
+    """Call once; retry only short-lived errors (e.g. per-minute 429) with waits 5s, 10s.
+
+    Returns (result, error_text, kind) with kind one of:
+      "ok"        - got an answer
+      "key_out"   - this key is out of daily quota or rejected: try another key
+      "overload"  - provider busy (503/504/timeout): no retry now, try again at the end
+      "error"     - anything else, after MAX_RETRIES tries
     """
     for attempt in range(MAX_RETRIES):
         try:
-            return fn(model_name, question, api_key), None, False
+            return fn(model_name, question, api_key), None, "ok"
         except Exception as e:  # noqa: BLE001 - we want to log any API failure
             error = f"{type(e).__name__}: {e}"
             if is_daily_quota_error(e) or is_bad_key_error(e):
-                return None, error, True
+                return None, error, "key_out"
+            if is_overload_error(e):
+                return None, error, "overload"
             if attempt == MAX_RETRIES - 1:
-                return None, error, False
+                return None, error, "error"
             time.sleep(5 * 2 ** attempt)
 
 
 def ask_with_keys(ask, model_name, question, keys, alive, start):
     """Ask one question, starting with key number `start` and moving on to the next key that
-    still has quota. Keys that run out are removed from `alive` (shared across questions).
+    still works. Keys that run out or get rejected are removed from `alive` (shared across questions).
 
-    Returns (result, error, all_keys_out, key_number).
+    Returns (result, error, kind, key_number); kind "all_out" when no key is left.
     """
     error = None
     for k in [(start + i) % len(keys) for i in range(len(keys))]:
         if k not in alive:
             continue
-        result, error, quota_exhausted = call_with_retry(ask, model_name, question, keys[k])
-        if not quota_exhausted:
-            return result, error, False, k + 1
+        result, error, kind = call_with_retry(ask, model_name, question, keys[k])
+        if kind != "key_out":
+            return result, error, kind, k + 1
         alive.discard(k)
-        why = "was rejected (blocked or invalid)" if "PERMISSION_DENIED" in (error or "") or "API_KEY_INVALID" in (error or "") \
-            or "API key not valid" in (error or "") else "is out of quota for today"
+        why = ("was rejected (blocked or invalid)" if is_bad_key_error(Exception(error))
+               else "is out of quota for today")
         print(f"[KEY]  {model_name}: key {k + 1} {why}"
               f"{' -> trying the next key' if alive else ''}")
-    return None, error, True, None
+    return None, error, "all_out", None
 
 
 def main():
     # Print each line right away; otherwise GitHub Actions shows nothing until the run ends
-    sys.stdout.reconfigure(line_buffering=True)
+    if hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(line_buffering=True)
     load_dotenv()
     with open("config.yaml", encoding="utf-8") as f:
         cfg = yaml.safe_load(f)
@@ -105,9 +127,26 @@ def main():
     today = datetime.date.today()
     run_id = f"{today}-{uuid.uuid4().hex[:6]}"
     pause = cfg.get("sleep_between_calls", 0)
-    ok = failed = skipped = 0
+    retry_wait = cfg.get("overload_retry_wait", 120)
+    counts = {"ok": 0, "failed": 0, "skipped": 0}
 
     with psycopg.connect(os.environ["DATABASE_URL"], autocommit=True) as conn:
+
+        def save(model, q, result, error):
+            if result:
+                text, tin, tout = result
+                cost = ((tin or 0) * model["price_in"] + (tout or 0) * model["price_out"]) / 1_000_000
+            else:
+                text = tin = tout = cost = None
+            # A failed row is replaced if a later run the same day succeeds
+            if error is None:
+                conn.execute("DELETE FROM raw_answers WHERE run_date=%s AND model=%s AND question_id=%s",
+                             (today, model["name"], q["id"]))
+            conn.execute(INSERT_SQL, (run_id, today, model["name"], q["id"], q["text"],
+                                      text, tin, tout, cost, error))
+            counts["ok" if error is None else "failed"] += 1
+            return tout
+
         for model in cfg["models"]:
             ask = PROVIDERS[model["provider"]]
             keys = api_keys(model["provider"])
@@ -117,44 +156,57 @@ def main():
             if len(keys) > 1:
                 print(f"[KEYS] {model['name']}: {len(keys)} keys, questions split between them")
             alive = set(range(len(keys)))
+            tag = lambda n: f" key {n}" if len(keys) > 1 and n else ""  # noqa: E731
 
+            todo = []
             for i, q in enumerate(cfg["questions"]):
                 if conn.execute(EXISTS_SQL, (today, model["name"], q["id"])).fetchone():
-                    skipped += 1
-                    continue
-
-                result, error, all_out, key_no = ask_with_keys(
-                    ask, model["name"], q["text"], keys, alive, start=i % len(keys))
-                if result:
-                    text, tin, tout = result
-                    cost = ((tin or 0) * model["price_in"] + (tout or 0) * model["price_out"]) / 1_000_000
+                    counts["skipped"] += 1
                 else:
-                    text = tin = tout = cost = None
+                    todo.append((i, q))
 
-                # A failed row is replaced if a later run the same day succeeds
-                if error is None:
-                    conn.execute(
-                        "DELETE FROM raw_answers WHERE run_date=%s AND model=%s AND question_id=%s",
-                        (today, model["name"], q["id"]),
-                    )
-                conn.execute(INSERT_SQL, (run_id, today, model["name"], q["id"], q["text"],
-                                          text, tin, tout, cost, error))
-
-                tag = f" key {key_no}" if len(keys) > 1 and key_no else ""
-                if all_out:
-                    failed += 1
-                    print(f"[STOP] {model['name']}: daily quota used up on every key at {q['id']}. "
+            # pass 1: every question once; overloaded ones are put aside
+            later, stopped = [], False
+            for i, q in todo:
+                result, error, kind, key_no = ask_with_keys(ask, model["name"], q["text"], keys, alive, i % len(keys))
+                if kind == "ok":
+                    print(f"[ok]   {model['name']} {q['id']}{tag(key_no)} ({save(model, q, result, None)} tokens)")
+                elif kind == "overload":
+                    later.append((i, q))
+                    print(f"[BUSY] {model['name']} {q['id']}{tag(key_no)}: provider overloaded, will retry at the end")
+                elif kind == "all_out":
+                    save(model, q, None, error)
+                    print(f"[STOP] {model['name']}: every key is out of quota at {q['id']}. "
                           f"Skipping its remaining questions; re-run after the quota resets.")
-                    break  # move on to the next model
-                if error:
-                    failed += 1
-                    print(f"[FAIL] {model['name']} {q['id']}{tag}: {error}")
+                    stopped = True
+                    break
                 else:
-                    ok += 1
-                    print(f"[ok]   {model['name']} {q['id']}{tag} ({tout} tokens)")
+                    save(model, q, None, error)
+                    print(f"[FAIL] {model['name']} {q['id']}{tag(key_no)}: {error}")
                 time.sleep(pause)
 
-    print(f"\nrun {run_id}: {ok} ok, {failed} failed, {skipped} already done today")
+            # pass 2: one more try for the overloaded ones, after a pause, on a different key
+            if later and not stopped:
+                print(f"[WAIT] {model['name']}: {len(later)} questions hit an overload; "
+                      f"retrying them once in {retry_wait}s")
+                time.sleep(retry_wait)
+                for i, q in later:
+                    result, error, kind, key_no = ask_with_keys(ask, model["name"], q["text"], keys, alive,
+                                                                (i + 1) % len(keys))
+                    if kind == "ok":
+                        print(f"[ok]   {model['name']} {q['id']}{tag(key_no)} on retry "
+                              f"({save(model, q, result, None)} tokens)")
+                    else:
+                        save(model, q, None, error)
+                        print(f"[FAIL] {model['name']} {q['id']}{tag(key_no)} on retry: {error}")
+                        if kind == "all_out":
+                            print(f"[STOP] {model['name']}: every key is out of quota.")
+                            break
+                    time.sleep(pause)
+
+    print(f"\nrun {run_id}: {counts['ok']} ok, {counts['failed']} failed, "
+          f"{counts['skipped']} already done today")
+
 
 if __name__ == "__main__":
     main()
