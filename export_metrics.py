@@ -3,6 +3,7 @@
 mention rate = answers that mention the brand / all answers   (in that period, for that model)
 avg order    = where the brand appears among the chains named in an answer (1 = first),
                averaged over the answers that mention it
+recent       = last 7 days: mention rate per question (heatmap) and English vs Korean questions
 daily        = mention rate per brand for each single day (for the trend chart); days with
                fewer answers (quota cut-offs) are noisier, the dashboard marks them as partial
 
@@ -61,8 +62,20 @@ def model_label(model: str) -> str:
     return " ".join(words)
 
 
+def load_questions():
+    """Questions from config.yaml with their language ('ko' if the text has Hangul, else 'en')."""
+    import re
+    import yaml
+    with open("config.yaml", encoding="utf-8") as f:
+        qs = yaml.safe_load(f)["questions"]
+    return [{"id": q["id"], "text": q["text"],
+             "lang": "ko" if re.search(r"[\uac00-\ud7a3]", q["text"]) else "en"} for q in qs]
+
+
 def compute(rows):
     """rows: [{'run_date', 'model', 'question_id', 'brands': [...]}] -> dashboard dict."""
+    questions = load_questions()
+    lang_of = {q["id"]: q["lang"] for q in questions}
     by_model = defaultdict(list)
     for r in rows:
         by_model[r["model"]].append(r)
@@ -119,8 +132,26 @@ def compute(rows):
             for b, r in rates(per_day[d])[0].items():
                 daily_rates[b][i] = round(r, 1)
 
+        # last 7 days, for the question heatmap and the English vs Korean split
+        recent_dates = dates[-7:]
+        recent = [a for a in answers if a["run_date"] in recent_dates]
+        by_q = defaultdict(list)
+        for a in recent:
+            by_q[a["question_id"]].append(a)
+        en = [a for a in recent if lang_of.get(a["question_id"]) == "en"]
+        ko = [a for a in recent if lang_of.get(a["question_id"]) == "ko"]
+        r_en, r_ko = rates(en)[0], rates(ko)[0]
+
         models[model] = {
             "label": model_label(model),
+            "recent": {
+                "from": recent_dates[0], "to": recent_dates[-1], "days": len(recent_dates),
+                "answers": len(recent), "en_answers": len(en), "ko_answers": len(ko),
+                "lang": {b: {"en": round(r_en.get(b, 0.0), 1), "ko": round(r_ko.get(b, 0.0), 1)}
+                         for b in set(r_en) | set(r_ko)},
+                "by_question": {q: {"answers": len(g), "rates": {b: round(r, 1) for b, r in rates(g)[0].items()}}
+                                for q, g in by_q.items()},
+            },
             "daily": {"dates": dates, "answers": day_counts, "rates": dict(daily_rates)},
             "start": {"from": start_dates[0], "to": start_dates[-1], "answers": len(start)},
             "end": {"from": end_dates[0], "to": end_dates[-1], "answers": len(end)},
@@ -135,6 +166,7 @@ def compute(rows):
         "metric": "mention_rate",
         "extractor": EXTRACTOR,
         "category": "Coffee & cafe chains in Korea",
+        "questions": questions,
         "models": models,
     }
 

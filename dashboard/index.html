@@ -95,6 +95,71 @@
           font-size: 13px; font-weight: 600; color: var(--ink); padding: 7px 14px; cursor: pointer; }
   @media (max-width: 640px) { .rank .bar { display: none; } .rank th, .rank td { padding-left: 6px; padding-right: 6px; } }
   .rank tbody tr.clickable { cursor: pointer; }
+  /* insight cards */
+  .insights { display: grid; grid-template-columns: repeat(var(--n, 4), 1fr); gap: 14px; margin-bottom: 18px; }
+  .insights:empty { display: none; }
+  .ins { background: var(--card); border-radius: 16px; padding: 16px 18px; text-align: left; border: 0; font: inherit;
+         color: inherit; cursor: pointer; display: flex; flex-direction: column; gap: 6px; }
+  .ins:hover { box-shadow: 0 0 0 1px #dcdfdb inset; }
+  .ins .k { font-size: 12px; font-weight: 600; color: var(--faint); }
+  .ins .s { font-size: 16px; font-weight: 700; line-height: 1.3; letter-spacing: -.005em; }
+  .ins .s em { font-style: normal; }
+  .ins .d { font-size: 12px; color: var(--muted); margin-top: auto; }
+  @media (max-width: 900px) { .insights { grid-template-columns: repeat(2, 1fr); } }
+  @media (max-width: 520px) { .insights { grid-template-columns: 1fr; } }
+  /* heatmap */
+  .hm-wrap { overflow-x: auto; }
+  table.hm { border-collapse: separate; border-spacing: 3px; font-size: 13px; min-width: 640px; width: 100%; }
+  .hm th { font-size: 12px; font-weight: 600; color: var(--muted); padding: 4px 2px 8px; vertical-align: bottom; }
+  .hm th.qh { text-align: left; }
+  .hm th .hb { display: flex; flex-direction: column; align-items: center; gap: 5px; }
+  .hm th .hb img, .hm th .hb i { width: 24px; height: 24px; border-radius: 50%; object-fit: contain; background: #fff;
+                                 border: 1px solid #efeadf; display: grid; place-items: center; font-style: normal;
+                                 font-size: 9px; font-weight: 800; color: #fff; }
+  .hm th .hb span { max-width: 72px; line-height: 1.15; text-align: center; }
+  .hm td.q { color: var(--ink); padding: 6px 10px 6px 0; max-width: 300px; line-height: 1.3;
+             position: sticky; left: 0; background: var(--card); z-index: 1; }
+  .hm th.qh { position: sticky; left: 0; background: var(--card); z-index: 1; }
+  @media (max-width: 640px) { table.hm { min-width: 0; } .hm td.q { max-width: 130px; min-width: 130px; font-size: 12px; }
+                              .hm td.c { min-width: 44px; } .hm th .hb span { max-width: 52px; font-size: 11px; } }
+  .hm td.q .lang { font-size: 10px; font-weight: 700; color: var(--muted); background: var(--grid-soft); border-radius: 4px;
+                   padding: 1px 4px; margin-left: 6px; vertical-align: 1px; }
+  .hm td.c { text-align: center; border-radius: 6px; font-weight: 700; font-size: 12px; height: 30px; min-width: 52px; }
+  .hm-legend { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--muted); margin-top: 10px; }
+  .hm-legend i { width: 120px; height: 8px; border-radius: 4px; background: linear-gradient(90deg, #f1f3ef, #1f6b4f); }
+  /* language dumbbells */
+  .db-row { display: grid; grid-template-columns: 190px 1fr 150px; align-items: center; gap: 14px; padding: 9px 0;
+            border-bottom: 1px solid var(--grid-soft); font-size: 14px; }
+  .db-row .who { display: flex; align-items: center; gap: 10px; font-weight: 700; min-width: 0; }
+  .db-row .who img, .db-row .who i { width: 26px; height: 26px; border-radius: 50%; object-fit: contain; flex: none;
+           background: #fff; border: 1px solid #efeadf; display: grid; place-items: center; font-style: normal;
+           font-size: 10px; font-weight: 800; color: #fff; }
+  .db-track { position: relative; height: 22px; }
+  .db-track::before { content: ""; position: absolute; left: 0; right: 0; top: 10px; height: 2px; background: var(--grid-soft); }
+  .db-track .ln { position: absolute; top: 9px; height: 4px; border-radius: 2px; opacity: .35; }
+  .db-track .dot { position: absolute; top: 4px; width: 14px; height: 14px; border-radius: 50%; margin-left: -7px; }
+  .db-track .dot.en { background: #fff; border: 2.5px solid #8a918c; }
+  .db-vals { font-size: 13px; color: var(--muted); text-align: right; white-space: nowrap; }
+  .db-vals b { color: var(--ink); }
+  .db-key { display: flex; gap: 16px; font-size: 12px; color: var(--muted); margin: 0 0 6px; align-items: center; }
+  .db-key span { display: inline-flex; align-items: center; gap: 6px; }
+  .db-key i { width: 11px; height: 11px; border-radius: 50%; display: inline-block; }
+  @media (max-width: 640px) { .db-row { grid-template-columns: 120px 1fr; } .db-vals { grid-column: 2; text-align: left; } }
+  /* disagreement */
+  .dg-row { display: grid; grid-template-columns: 190px 1fr 110px; gap: 14px; align-items: center; padding: 10px 0;
+            border-bottom: 1px solid var(--grid-soft); cursor: pointer; }
+  .dg-row:hover { background: #f6f7f5; }
+  .dg-row .who { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 14px; }
+  .dg-row .who img, .dg-row .who i { width: 26px; height: 26px; border-radius: 50%; object-fit: contain; flex: none; background: #fff;
+           border: 1px solid #efeadf; display: grid; place-items: center; font-style: normal; font-size: 10px; font-weight: 800; color: #fff; }
+  .dg-bars { display: grid; gap: 4px; }
+  .dg-bar { display: grid; grid-template-columns: 18px 1fr 46px; gap: 8px; align-items: center; font-size: 12px; }
+  .dg-bar img { width: 16px; height: 16px; object-fit: contain; }
+  .dg-bar .t { height: 7px; border-radius: 4px; background: var(--grid-soft); overflow: hidden; }
+  .dg-bar .t i { display: block; height: 100%; border-radius: 4px; }
+  .dg-bar b { text-align: right; font-weight: 700; }
+  .dg-gap { text-align: right; font-size: 13px; color: var(--muted); } .dg-gap b { display: block; font-size: 18px; color: var(--ink); }
+  @media (max-width: 640px) { .dg-row { grid-template-columns: 1fr; } .dg-gap { text-align: left; } }
   /* answer browser */
   .ans-controls { display: flex; flex-wrap: wrap; gap: 10px 18px; align-items: center; margin: 4px 0 10px; }
   .ans-count { font-size: 13px; color: var(--muted); margin: 0 0 10px; }
@@ -128,6 +193,7 @@
 </head>
 <body>
 <div class="wrap">
+  <div class="insights" id="insights" aria-label="Key findings"></div>
   <div class="card">
     <div class="top">
       <span class="pill">AI visibility · Coffee chains in Korea</span>
@@ -181,6 +247,27 @@
       <tbody id="rank-body"></tbody>
     </table>
     <button class="more" id="rank-more" type="button" hidden></button>
+  </div>
+
+  <div class="card" id="hm-card" hidden>
+    <div class="rank-head"><h2 id="hm-title">Which questions bring up which chain</h2><span class="period" id="hm-period"></span></div>
+    <p class="rank-sub" id="hm-sub"></p>
+    <div class="hm-wrap"><table class="hm" id="hm"></table></div>
+    <div class="hm-legend">0% <i></i> 100% of answers to that question</div>
+  </div>
+
+  <div class="card" id="lang-card" hidden>
+    <div class="rank-head"><h2>English vs Korean questions</h2><span class="period" id="lang-period"></span></div>
+    <p class="rank-sub" id="lang-sub"></p>
+    <div class="db-key"><span><i style="background:#fff;border:2.5px solid #8a918c"></i>Asked in English (hollow)</span>
+      <span><i id="lang-ko-dot"></i>Asked in Korean (filled)</span></div>
+    <div id="lang-rows"></div>
+  </div>
+
+  <div class="card" id="dg-card" hidden>
+    <div class="rank-head"><h2>Where the AIs disagree</h2><span class="period" id="dg-period"></span></div>
+    <p class="rank-sub">Chains whose visibility depends most on which AI you ask (latest period). Click one to see it across AI models.</p>
+    <div id="dg-rows"></div>
   </div>
 
   <div class="card" id="ans-card" hidden>
@@ -548,6 +635,183 @@ function renderTable(rows, opts) {
   more.onclick = () => { state.rankAll = !state.rankAll; render(); };
 }
 
+// ---------- insights, heatmap, language split, disagreement ----------
+function logoOrInitials(name, isModel) {
+  const logo = isModel ? modelLogo(name) : brandLogo(name);
+  if (logo) return Object.assign(document.createElement("img"), { src: logo, alt: "" });
+  const i = document.createElement("i"); i.style.background = isModel ? modelColor(name) : brandColor(name);
+  i.textContent = initials(isModel ? state.data.models[name].label : name); return i;
+}
+const modelEntries = () => Object.entries(state.data.models);
+const goBrand = (brand) => { state.view = "brand"; state.brand = brand; $("sel-brand").value = brand;
+                             render(); window.scrollTo({ top: $("tab-brand").getBoundingClientRect().top + scrollY - 80, behavior: "smooth" }); };
+const goModel = (key) => { state.view = "model"; state.model = key; render();
+                           window.scrollTo({ top: $("tab-model").getBoundingClientRect().top + scrollY - 80, behavior: "smooth" }); };
+
+function renderInsights() {
+  const box = $("insights"); box.innerHTML = "";
+  const ms = modelEntries(); if (!ms.length) return;
+  const cards = [];
+  // 1) most visible chain overall: mean latest visibility across AIs
+  const all = new Map();
+  for (const [, m] of ms) for (const b of m.brands) all.set(b.brand, (all.get(b.brand) || 0) + b.end / ms.length);
+  const top = [...all].sort((a, b) => b[1] - a[1])[0];
+  if (top) cards.push({ k: "Most visible chain", s: `${top[0]} appears in ${pct(top[1])} of AI answers`,
+                        d: `average across ${ms.length} AI models, latest period`, go: () => goBrand(top[0]) });
+  // 2) biggest move (models with 2+ days)
+  let mv = null;
+  for (const [k, m] of ms) if (m.days >= 2) for (const b of m.brands)
+    if (Math.max(b.start, b.end) >= 15 && (!mv || Math.abs(b.change) > Math.abs(mv.b.change))) mv = { k, m, b };
+  if (mv) cards.push({ k: mv.b.change >= 0 ? "Biggest rise" : "Biggest drop",
+                       s: `${mv.b.brand} ${mv.b.change >= 0 ? "+" : "−"}${Math.abs(mv.b.change).toFixed(1)} pts on ${mv.m.label}`,
+                       d: `${fmtPeriod(mv.m.start)} → ${fmtPeriod(mv.m.end)}`, go: () => goBrand(mv.b.brand) });
+  // 3) biggest disagreement between AIs
+  const dg = disagreements()[0];
+  if (dg) cards.push({ k: "AIs disagree most on", s: `${dg.brand}: ${dg.hi.label} ${pct(dg.hi.v)} vs ${dg.lo.label} ${pct(dg.lo.v)}`,
+                       d: `${dg.gap.toFixed(0)} points apart`, go: () => goBrand(dg.brand) });
+  // 4) biggest English vs Korean gap
+  let lg = null;
+  for (const [k, m] of ms) {
+    const r = m.recent; if (!r || r.ko_answers < 10 || r.en_answers < 10) continue;   // too few answers = noise
+    for (const [b, v] of Object.entries(r.lang)) {
+      const gap = v.ko - v.en;
+      if (Math.max(v.ko, v.en) >= 30 && (!lg || Math.abs(gap) > Math.abs(lg.gap))) lg = { b, v, gap, m };
+    }
+  }
+  if (lg) cards.push({ k: "Language gap", s: `${lg.b}: ${pct(lg.v.ko)} in Korean answers vs ${pct(lg.v.en)} in English`,
+                       d: `${lg.m.label}, last ${lg.m.recent.days} day${lg.m.recent.days > 1 ? "s" : ""}`, go: () => goBrand(lg.b) });
+  box.style.setProperty("--n", Math.max(1, cards.length));
+  for (const c of cards) {
+    const el = document.createElement("button"); el.className = "ins"; el.type = "button";
+    for (const [cls, t] of [["k", c.k], ["s", c.s], ["d", c.d]])
+      el.appendChild(Object.assign(document.createElement("span"), { className: cls, textContent: t }));
+    el.onclick = c.go; box.appendChild(el);
+  }
+}
+
+function disagreements() {
+  const ms = modelEntries(); if (ms.length < 2) return [];
+  const brands = new Set(ms.flatMap(([, m]) => m.brands.map((b) => b.brand)));
+  const out = [];
+  for (const brand of brands) {
+    const vals = ms.map(([k, m]) => ({ k, label: m.label, v: (m.brands.find((b) => b.brand === brand) || { end: 0 }).end }));
+    const hi = vals.reduce((a, b) => (b.v > a.v ? b : a)), lo = vals.reduce((a, b) => (b.v < a.v ? b : a));
+    if (hi.v >= 20) out.push({ brand, vals, hi, lo, gap: hi.v - lo.v });
+  }
+  return out.sort((a, b) => b.gap - a.gap);
+}
+
+function renderDisagree() {
+  const rows = disagreements().slice(0, 6);
+  $("dg-card").hidden = !rows.length; if (!rows.length) return;
+  const box = $("dg-rows"); box.innerHTML = "";
+  const ends = modelEntries().map(([, m]) => m.end.to).sort();
+  $("dg-period").textContent = ends.length ? `up to ${fmtDate(ends[ends.length - 1])}` : "";
+  for (const r of rows) {
+    const row = document.createElement("div"); row.className = "dg-row"; row.title = `See ${r.brand} across AI models`;
+    const who = document.createElement("div"); who.className = "who";
+    who.append(logoOrInitials(r.brand, false), Object.assign(document.createElement("span"), { textContent: r.brand }));
+    const bars = document.createElement("div"); bars.className = "dg-bars";
+    for (const v of r.vals) {
+      const b = document.createElement("div"); b.className = "dg-bar"; b.title = v.label;
+      const logo = modelLogo(v.k);
+      b.innerHTML = `${logo ? `<img src="${logo}" alt="">` : "<span></span>"}<span class="t"><i style="width:${v.v}%;background:${modelColor(v.k)}"></i></span><b>${pct(v.v)}</b>`;
+      bars.appendChild(b);
+    }
+    const gap = document.createElement("div"); gap.className = "dg-gap";
+    gap.innerHTML = `<b>${r.gap.toFixed(0)} pts</b>apart`;
+    row.append(who, bars, gap); row.onclick = () => goBrand(r.brand); box.appendChild(row);
+  }
+}
+
+function heatColor(v) {     // 0..100 -> light grey to deep green; dark text on light cells
+  const t = Math.max(0, Math.min(1, v / 100));
+  const mix = (a, b) => Math.round(a + (b - a) * t);
+  return { bg: `rgb(${mix(241, 31)}, ${mix(243, 107)}, ${mix(239, 79)})`, fg: t > 0.55 ? "#fff" : "var(--ink)" };
+}
+
+function renderHeatmap() {
+  const qs = state.data.questions; const card = $("hm-card");
+  if (!qs) { card.hidden = true; return; }
+  let cols, cell, sub, period;
+  if (state.view === "model") {
+    const m = state.data.models[state.model]; const r = m && m.recent;
+    if (!r) { card.hidden = true; return; }
+    cols = m.brands.filter((b) => b.end > 0).slice(0, 8).map((b) => ({ name: b.brand, isModel: false }));
+    cell = (q) => { const x = r.by_question[q.id]; return x ? (x.rates[cell.col] || 0) : null; };
+    sub = `Share of ${m.label} answers to each question that name the chain · top ${cols.length} chains`;
+    period = `last ${r.days} day${r.days > 1 ? "s" : ""}`;
+  } else {
+    const ms = modelEntries().filter(([, m]) => m.recent);
+    cols = ms.map(([k]) => ({ name: k, isModel: true }));
+    cell = (q) => { const r = state.data.models[cell.col].recent.by_question[q.id]; return r ? (r.rates[state.brand] || 0) : null; };
+    sub = `How often each AI names ${state.brand} for each question`;
+    const days = Math.max(...ms.map(([, m]) => m.recent.days)); period = `last ${days} day${days > 1 ? "s" : ""}`;
+  }
+  card.hidden = !cols.length; if (!cols.length) return;
+  $("hm-sub").textContent = sub; $("hm-period").textContent = period;
+  const t = $("hm"); t.innerHTML = "";
+  const head = t.insertRow(); const h0 = document.createElement("th"); h0.className = "qh"; h0.textContent = "Question"; head.appendChild(h0);
+  for (const c of cols) {
+    const th = document.createElement("th"); const hb = document.createElement("div"); hb.className = "hb";
+    hb.append(logoOrInitials(c.name, c.isModel),
+              Object.assign(document.createElement("span"), { textContent: c.isModel ? state.data.models[c.name].label : c.name }));
+    th.appendChild(hb); head.appendChild(th);
+  }
+  for (const q of qs) {
+    const tr = t.insertRow(); const tq = tr.insertCell(); tq.className = "q"; tq.textContent = q.text;
+    if (q.lang === "ko") tq.appendChild(Object.assign(document.createElement("span"), { className: "lang", textContent: "KO" }));
+    for (const c of cols) {
+      cell.col = c.name; const v = cell(q); const td = tr.insertCell(); td.className = "c";
+      if (v == null) { td.textContent = "–"; td.style.color = "var(--faint)"; continue; }
+      const col = heatColor(v); td.style.background = col.bg; td.style.color = col.fg;
+      td.textContent = v ? `${Math.round(v)}%` : "";
+      td.title = `${c.isModel ? state.data.models[c.name].label : c.name} · ${q.text}: ${pct(v)}`;
+    }
+  }
+}
+
+function renderLang() {
+  const card = $("lang-card"); const box = $("lang-rows"); box.innerHTML = "";
+  let rows = [], sub = "", period = "", koColor = "#1f6b4f";
+  if (state.view === "model") {
+    const m = state.data.models[state.model]; const r = m && m.recent;
+    if (!r || !r.ko_answers || !r.en_answers) { card.hidden = true; return; }
+    rows = m.brands.filter((b) => b.end > 0).slice(0, 8).map((b) => ({ name: b.brand, isModel: false, color: brandColor(b.brand),
+              en: (r.lang[b.brand] || {}).en || 0, ko: (r.lang[b.brand] || {}).ko || 0 }));
+    sub = `Same topics asked in English (${r.en_answers} answers) and Korean (${r.ko_answers} answers) to ${m.label}. ` +
+          `Korean has fewer questions, so its numbers move more.`;
+    period = `last ${r.days} day${r.days > 1 ? "s" : ""}`;
+  } else {
+    const ms = modelEntries().filter(([, m]) => m.recent && m.recent.ko_answers && m.recent.en_answers);
+    rows = ms.map(([k, m]) => ({ name: k, isModel: true, color: modelColor(k),
+              en: (m.recent.lang[state.brand] || {}).en || 0, ko: (m.recent.lang[state.brand] || {}).ko || 0 }));
+    sub = `How often each AI names ${state.brand} when asked in English vs in Korean.`;
+    const dd = ms.length ? Math.max(...ms.map(([, m]) => m.recent.days)) : 0;
+    period = dd ? `last ${dd} day${dd > 1 ? "s" : ""}` : "";
+    koColor = brandColor(state.brand);
+  }
+  card.hidden = !rows.length; if (!rows.length) return;
+  $("lang-sub").textContent = sub; $("lang-period").textContent = period;
+  $("lang-ko-dot").style.background = state.view === "model" ? "var(--ink)" : koColor;
+  for (const r of rows) {
+    const row = document.createElement("div"); row.className = "db-row";
+    const who = document.createElement("div"); who.className = "who";
+    who.append(logoOrInitials(r.name, r.isModel),
+               Object.assign(document.createElement("span"), { textContent: r.isModel ? state.data.models[r.name].label : r.name }));
+    const tr = document.createElement("div"); tr.className = "db-track";
+    const lo = Math.min(r.en, r.ko), hi = Math.max(r.en, r.ko);
+    tr.innerHTML = `<span class="ln" style="left:${lo}%;width:${hi - lo}%;background:${r.color}"></span>` +
+                   `<span class="dot en" style="left:${r.en}%"></span>` +
+                   `<span class="dot" style="left:${r.ko}%;background:${r.color}"></span>`;
+    const vals = document.createElement("div"); vals.className = "db-vals";
+    const d = r.ko - r.en;
+    vals.innerHTML = `EN <b>${pct(r.en)}</b> · KO <b>${pct(r.ko)}</b>`;
+    vals.title = `${d >= 0 ? "+" : ""}${d.toFixed(1)} pts in Korean`;
+    row.append(who, tr, vals); box.appendChild(row);
+  }
+}
+
 // ---------- answer browser ----------
 function modelLabel(m) {   // 'gemini-3.8-flash' -> 'Gemini 3.8 Flash' (same rule as export_metrics.model_label)
   const out = [];
@@ -766,6 +1030,7 @@ function render() {
   for (const b of $("seg-chart").children) b.setAttribute("aria-pressed", String(b.dataset.v === state.chart));
   for (const c of $("model-chips").children) c.setAttribute("aria-pressed", String(c.dataset.model === state.model));
   state.view === "model" ? renderModelView() : renderBrandView();
+  renderHeatmap(); renderLang();
 }
 
 function setup(data) {
@@ -817,6 +1082,7 @@ function setup(data) {
     "100% precision, 95.6% recall on hand-labeled answers). API answers can differ from what app users see. ",
     document.createElement("br"),
     `Updated ${updated} KST · Colors identify brands; logos are trademarks of their respective owners, used for identification only; no affiliation.`);
+  renderInsights(); renderDisagree();
   render();
 }
 
