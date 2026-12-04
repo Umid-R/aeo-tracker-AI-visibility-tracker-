@@ -549,6 +549,14 @@ function renderTable(rows, opts) {
 }
 
 // ---------- answer browser ----------
+function modelLabel(m) {   // 'gemini-3.8-flash' -> 'Gemini 3.8 Flash' (same rule as export_metrics.model_label)
+  const out = [];
+  for (const w of m.replace(/_/g, "-").split("-")) {
+    if (out.length && /^\d+$/.test(w) && /^[\d.]+$/.test(out[out.length - 1])) out[out.length - 1] += "." + w;
+    else out.push(/^(gpt|ai)$/i.test(w) ? w.toUpperCase() : w.charAt(0).toUpperCase() + w.slice(1));
+  }
+  return out.join(" ");
+}
 function escapeHtml(s) {
   return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 }
@@ -634,7 +642,8 @@ function renderAnswers() {
       `<span class="q"></span><span class="pos"></span>` +
       `<svg class="chev" width="16" height="16" viewBox="0 0 16 16"><path d="M6 3l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>`;
     const q = s.querySelector(".q"); q.textContent = a.question;
-    q.appendChild(Object.assign(document.createElement("small"), { textContent: `${a.label} · ${a.question_id.toUpperCase()}` }));
+    const ver = a.served ? ` (answered by ${modelLabel(a.served)})` : "";
+    q.appendChild(Object.assign(document.createElement("small"), { textContent: `${a.label}${ver} · ${a.question_id.toUpperCase()}` }));
     const i = state.ansBrand ? a.brands.indexOf(state.ansBrand) : -1;
     s.querySelector(".pos").textContent = i >= 0 ? `named #${i + 1} of ${a.brands.length}` : `${a.brands.length} chains named`;
     const body = document.createElement("div"); body.className = "ans-body";

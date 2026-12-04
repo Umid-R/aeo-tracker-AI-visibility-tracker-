@@ -30,7 +30,7 @@ OUT = os.path.join("dashboard", "data", "metrics.json")
 ANSWERS_OUT = os.path.join("dashboard", "data", "answers.json")   # latest day's full answers
 
 ANSWERS_SQL = """
-SELECT r.run_date::text, r.model, r.question_id, r.question, r.answer_text,
+SELECT r.run_date::text, r.model, r.question_id, r.question, r.answer_text, r.served_model,
        COALESCE(json_agg(m.brand ORDER BY m.position) FILTER (WHERE m.brand IS NOT NULL), '[]')
 FROM raw_answers r
 LEFT JOIN mentions m ON m.answer_id = r.id AND m.extractor = %s
@@ -157,8 +157,9 @@ def fetch_answers():
     with open("brands.yaml", encoding="utf-8") as f:
         aliases = yaml.safe_load(f)
     answers = [{"model": m, "label": model_label(m), "question_id": q, "question": question,
+                "served": served if served and served != m else None,   # version that answered (fallback)
                 "text": text, "brands": list(dict.fromkeys(brands))}
-               for _, m, q, question, text, brands in out]
+               for _, m, q, question, text, served, brands in out]
     named = {b for a in answers for b in a["brands"]}
     return {"date": out[0][0] if out else None,
             "aliases": {b: aliases.get(b, [b]) for b in sorted(named)},

@@ -8,6 +8,11 @@ split between them in turn (q01 -> key 1, q02 -> key 2, ...). When a key's daily
 its questions move to the keys that still work; a key that is rejected (403, invalid) is dropped
 the same way. The model stops only when every key is out.
 
+Version fallback (config `fallback:`, e.g. gemini-3.8-flash -> 3.7 -> 3.6): each question tries every
+version on a key before moving to the next key. Answers are stored under the model's family name
+(e.g. gemini-flash) with the version that actually answered in `served_model`. Free quota is per key
+per version, so fallback also gives more daily room.
+
 Overloads (503 / 504 / timeouts) are not retried right away: retrying an overloaded provider
 mostly fails again and still uses up free quota. Those questions are asked once more at the end,
 after `overload_retry_wait` seconds, on a different key.
@@ -28,8 +33,8 @@ MAX_RETRIES = 3
 
 INSERT_SQL = """
     INSERT INTO raw_answers (run_id, run_date, model, question_id, question,
-                             answer_text, input_tokens, output_tokens, cost_usd, error)
-    VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
+                             answer_text, input_tokens, output_tokens, cost_usd, error, served_model)
+    VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
     ON CONFLICT (run_date, model, question_id) DO NOTHING
 """
 
@@ -95,25 +100,46 @@ def call_with_retry(fn, model_name, question, api_key):
             time.sleep(5 * 2 ** attempt)
 
 
-def ask_with_keys(ask, model_name, question, keys, alive, start):
-    """Ask one question, starting with key number `start` and moving on to the next key that
-    still works. Keys that run out or get rejected are removed from `alive` (shared across questions).
+def ask_with_fallback(ask, display, question, keys, versions, state, start):
+    """Ask one question. For each key (starting at `start`), try each model version in order
+    (e.g. 3.8 -> 3.7 -> 3.6); on overload or quota for that version, try the next version,
+    then the next key.
 
-    Returns (result, error, kind, key_number); kind "all_out" when no key is left.
+    `state` is shared across questions of one model: {"bad_keys": set(), "dead": set((key, version))}.
+    A version out of daily quota on a key is "dead" for the rest of the run (free quota is per
+    key per model); a rejected key (403 / invalid) is skipped entirely.
+
+    Returns (result, error, kind, key_number, version_used):
+      kind "ok" | "overload" (try again later) | "error" | "all_out" (every key x version out of quota)
     """
-    error = None
+    last_error, saw_overload, saw_error = None, False, False
     for k in [(start + i) % len(keys) for i in range(len(keys))]:
-        if k not in alive:
+        if k in state["bad_keys"]:
             continue
-        result, error, kind = call_with_retry(ask, model_name, question, keys[k])
-        if kind != "key_out":
-            return result, error, kind, k + 1
-        alive.discard(k)
-        why = ("was rejected (blocked or invalid)" if is_bad_key_error(Exception(error))
-               else "is out of quota for today")
-        print(f"[KEY]  {model_name}: key {k + 1} {why}"
-              f"{' -> trying the next key' if alive else ''}")
-    return None, error, "all_out", None
+        for v in versions:
+            if (k, v) in state["dead"]:
+                continue
+            result, error, kind = call_with_retry(ask, v, question, keys[k])
+            if kind == "ok":
+                return result, None, "ok", k + 1, v
+            last_error = error
+            if kind == "key_out":
+                if is_bad_key_error(Exception(error)):
+                    state["bad_keys"].add(k)
+                    print(f"[KEY]  {display}: key {k + 1} was rejected (blocked or invalid), skipping it")
+                    break                                   # next key
+                state["dead"].add((k, v))
+                print(f"[KEY]  {display}: key {k + 1} is out of today's quota for {v}")
+            elif kind == "overload":
+                saw_overload = True
+                print(f"[BUSY] {display}: {v} on key {k + 1} overloaded -> trying the next option")
+            else:
+                saw_error = True
+    usable = [(k, v) for k in range(len(keys)) if k not in state["bad_keys"]
+              for v in versions if (k, v) not in state["dead"]]
+    if not usable:
+        return None, last_error, "all_out", None, None
+    return None, last_error, ("overload" if saw_overload else "error" if saw_error else "all_out"), None, None
 
 
 def main():
@@ -132,7 +158,7 @@ def main():
 
     with psycopg.connect(os.environ["DATABASE_URL"], autocommit=True) as conn:
 
-        def save(model, q, result, error):
+        def save(model, q, result, error, served=None):
             if result:
                 text, tin, tout = result
                 cost = ((tin or 0) * model["price_in"] + (tout or 0) * model["price_out"]) / 1_000_000
@@ -143,7 +169,7 @@ def main():
                 conn.execute("DELETE FROM raw_answers WHERE run_date=%s AND model=%s AND question_id=%s",
                              (today, model["name"], q["id"]))
             conn.execute(INSERT_SQL, (run_id, today, model["name"], q["id"], q["text"],
-                                      text, tin, tout, cost, error))
+                                      text, tin, tout, cost, error, served))
             counts["ok" if error is None else "failed"] += 1
             return tout
 
@@ -153,10 +179,16 @@ def main():
             if not keys:
                 print(f"[SKIP] {model['name']}: {API_KEY_ENV[model['provider']]} not set")
                 continue
-            if len(keys) > 1:
-                print(f"[KEYS] {model['name']}: {len(keys)} keys, questions split between them")
-            alive = set(range(len(keys)))
-            tag = lambda n: f" key {n}" if len(keys) > 1 and n else ""  # noqa: E731
+            # versions to try in order; a model without `fallback` just uses its own name
+            versions = model.get("fallback") or [model["name"]]
+            if len(keys) > 1 or len(versions) > 1:
+                print(f"[KEYS] {model['name']}: {len(keys)} key(s) x {len(versions)} version(s) "
+                      f"({' -> '.join(versions)})")
+            state = {"bad_keys": set(), "dead": set()}
+
+            def tag(n, v):
+                parts = ([f"key {n}"] if len(keys) > 1 and n else []) + ([v] if len(versions) > 1 and v else [])
+                return f" ({', '.join(parts)})" if parts else ""
 
             todo = []
             for i, q in enumerate(cfg["questions"]):
@@ -165,24 +197,34 @@ def main():
                 else:
                     todo.append((i, q))
 
-            # pass 1: every question once; overloaded ones are put aside
-            later, stopped = [], False
-            for i, q in todo:
-                result, error, kind, key_no = ask_with_keys(ask, model["name"], q["text"], keys, alive, i % len(keys))
+            # pass 1: every question once; overloaded ones are put aside.
+            # Brake: 2 questions in a row overloaded on every option = provider is down right now,
+            # so stop hammering it and leave the rest for the end pass / the next run.
+            later, stopped, busy_streak = [], False, 0
+            for n, (i, q) in enumerate(todo):
+                if busy_streak >= 2:
+                    rest = todo[n:]
+                    later.extend(rest)
+                    print(f"[PAUSE] {model['name']}: provider looks down; leaving {len(rest)} more questions for later")
+                    break
+                result, error, kind, key_no, used = ask_with_fallback(
+                    ask, model["name"], q["text"], keys, versions, state, i % len(keys))
+                busy_streak = busy_streak + 1 if kind == "overload" else 0
                 if kind == "ok":
-                    print(f"[ok]   {model['name']} {q['id']}{tag(key_no)} ({save(model, q, result, None)} tokens)")
+                    print(f"[ok]   {model['name']} {q['id']}{tag(key_no, used)} "
+                          f"({save(model, q, result, None, used)} tokens)")
                 elif kind == "overload":
                     later.append((i, q))
-                    print(f"[BUSY] {model['name']} {q['id']}{tag(key_no)}: provider overloaded, will retry at the end")
+                    print(f"[LATER] {model['name']} {q['id']}: every option overloaded, will retry at the end")
                 elif kind == "all_out":
                     save(model, q, None, error)
-                    print(f"[STOP] {model['name']}: every key is out of quota at {q['id']}. "
-                          f"Skipping its remaining questions; re-run after the quota resets.")
+                    print(f"[STOP] {model['name']}: every key and version is out of quota at {q['id']}. "
+                          f"Skipping its remaining questions; the next run picks them up.")
                     stopped = True
                     break
                 else:
                     save(model, q, None, error)
-                    print(f"[FAIL] {model['name']} {q['id']}{tag(key_no)}: {error}")
+                    print(f"[FAIL] {model['name']} {q['id']}: {error}")
                 time.sleep(pause)
 
             # pass 2: one more try for the overloaded ones, after a pause, on a different key
@@ -190,15 +232,22 @@ def main():
                 print(f"[WAIT] {model['name']}: {len(later)} questions hit an overload; "
                       f"retrying them once in {retry_wait}s")
                 time.sleep(retry_wait)
-                for i, q in later:
-                    result, error, kind, key_no = ask_with_keys(ask, model["name"], q["text"], keys, alive,
-                                                                (i + 1) % len(keys))
+                busy_streak = 0
+                for n, (i, q) in enumerate(later):
+                    if busy_streak >= 2:              # still down: record the rest, the next run retries them
+                        for _, q2 in later[n:]:
+                            save(model, q2, None, f"Overloaded: {model['name']} unavailable on every key/version")
+                        print(f"[PAUSE] {model['name']}: still overloaded; {len(later) - n} questions left for the next run")
+                        break
+                    result, error, kind, key_no, used = ask_with_fallback(
+                        ask, model["name"], q["text"], keys, versions, state, (i + 1) % len(keys))
+                    busy_streak = busy_streak + 1 if kind == "overload" else 0
                     if kind == "ok":
-                        print(f"[ok]   {model['name']} {q['id']}{tag(key_no)} on retry "
-                              f"({save(model, q, result, None)} tokens)")
+                        print(f"[ok]   {model['name']} {q['id']}{tag(key_no, used)} on retry "
+                              f"({save(model, q, result, None, used)} tokens)")
                     else:
                         save(model, q, None, error)
-                        print(f"[FAIL] {model['name']} {q['id']}{tag(key_no)} on retry: {error}")
+                        print(f"[FAIL] {model['name']} {q['id']} on retry (the next run tries again): {error}")
                         if kind == "all_out":
                             print(f"[STOP] {model['name']}: every key is out of quota.")
                             break
