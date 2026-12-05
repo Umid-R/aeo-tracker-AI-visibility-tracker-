@@ -217,7 +217,9 @@
     <div class="controls">
       <div class="control">Chart
         <div class="seg" id="seg-chart">
-          <button type="button" data-v="trend">Daily trend</button>
+          <button type="button" data-v="day">Daily</button>
+          <button type="button" data-v="week">Weekly</button>
+          <button type="button" data-v="month">Monthly</button>
           <button type="button" data-v="slope">Start vs latest</button>
         </div>
       </div>
@@ -319,7 +321,7 @@ function modelLogo(m) {
 }
 const FALLBACK = ["#7f77dd", "#1d9e75", "#d85a30", "#d4537e", "#378add", "#639922", "#ba7517", "#5f5e5a"];
 
-const state = { view: "model", model: null, top: 5, brand: null, data: null, rankAll: false, chart: "trend",
+const state = { view: "model", model: null, top: 5, brand: null, data: null, rankAll: false, chart: "day",
                 answers: null, ansBrand: "", ansModel: "", ansLimit: 10 };
 
 const $ = (id) => document.getElementById(id);
@@ -356,6 +358,55 @@ function fmtDate(d) {
 }
 function fmtPeriod(p) { return p.from === p.to ? fmtDate(p.from) : `${fmtDate(p.from)}–${fmtDate(p.to)}`; }
 const pct = (v) => `${v.toFixed(1)}%`;
+
+// ---------- daily -> weekly / monthly ----------
+// A week's (month's) rate = answers naming the chain / all answers in that week, not an average of
+// daily rates, so a short quota-cut day weighs less than a full day.
+const UNIT = { day: "day", week: "week", month: "month" };
+function bucketKey(d, mode) {
+  if (mode === "day") return d;
+  if (mode === "month") return d.slice(0, 7);
+  const t = new Date(d + "T00:00:00Z"); const wd = (t.getUTCDay() + 6) % 7;   // Monday = 0
+  t.setUTCDate(t.getUTCDate() - wd); return t.toISOString().slice(0, 10);    // that week's Monday
+}
+function bucketLabel(k, mode) {
+  if (mode === "day") return fmtDate(k);
+  if (mode === "month") return new Date(k + "-01T00:00:00").toLocaleDateString("en-US", { month: "short", year: "numeric" });
+  const end = new Date(k + "T00:00:00Z"); end.setUTCDate(end.getUTCDate() + 6);
+  const e = end.toISOString().slice(0, 10);
+  return k.slice(5, 7) === e.slice(5, 7) ? `${fmtDate(k)}–${Number(e.slice(8))}` : `${fmtDate(k)}–${fmtDate(e)}`;
+}
+function bucketDays(k, mode) {      // calendar days a full bucket has
+  if (mode === "day") return 1;
+  if (mode === "week") return 7;
+  const [y, m] = k.split("-").map(Number); return new Date(Date.UTC(y, m, 0)).getUTCDate();
+}
+// daily block {dates, answers, rates{brand:[%]}} -> {keys, answers, days, rates, partial}
+function bucketize(dl, mode) {
+  const keys = [], idx = new Map(), answers = [], days = [], counts = {};
+  const full = Math.max(...dl.answers);
+  dl.dates.forEach((d, i) => {
+    const k = bucketKey(d, mode);
+    if (!idx.has(k)) { idx.set(k, keys.length); keys.push(k); answers.push(0); days.push(0); }
+    const j = idx.get(k), n = dl.answers[i];
+    answers[j] += n; days[j] += 1;
+    for (const [b, arr] of Object.entries(dl.rates)) {
+      (counts[b] ||= keys.map(() => 0));
+      while (counts[b].length < keys.length) counts[b].push(0);
+      counts[b][j] += Math.round(arr[i] * n / 100);              // back from % to number of answers
+    }
+  });
+  const rates = {};
+  for (const [b, c] of Object.entries(counts)) rates[b] = keys.map((_, j) => (answers[j] ? 100 * (c[j] || 0) / answers[j] : 0));
+  const partial = keys.map((k, j) => mode === "day" ? answers[j] < 0.8 * full : days[j] < bucketDays(k, mode));
+  return { keys, answers, days, rates, partial };
+}
+function bucketInfo(bk, j, mode) {
+  if (mode === "day") return `${bk.answers[j]} answers${bk.partial[j] ? " · partial day (quota)" : ""}`;
+  const full = bucketDays(bk.keys[j], mode);
+  return `${bk.answers[j]} answers over ${bk.days[j]} day${bk.days[j] > 1 ? "s" : ""}` +
+         (bk.partial[j] ? ` · partial ${UNIT[mode]} (${bk.days[j]} of ${full} days)` : "");
+}
 
 // Spread labels vertically so they never overlap (keeps order, min gap between centers).
 function spread(items, gap, lo, hi) {
@@ -505,7 +556,7 @@ function smoothPath(pts) {
 
 // Daily trend: one line per series over days. s.values[i] is the rate on dates[i] (null = no data);
 // s.partial[i] marks days with fewer answers than usual (hollow dot, noisier).
-function drawTrend(series, dates, info) {
+function drawTrend(series, dates, info, label = fmtDate, unit = "day") {
   uniqueBadges(series);
   const box = $("chart"); box.innerHTML = "";
   if (!series.length || !dates.length) { box.innerHTML = '<div class="empty">No data yet.</div>'; return; }
@@ -538,7 +589,7 @@ function drawTrend(series, dates, info) {
   dates.forEach((d, i) => {
     el("line", { x1: x(i), x2: x(i), y1: top - 6, y2: H - bottom + 4, stroke: "var(--grid-soft)", "stroke-width": 1 }, svg);
     if (i % every === 0 || i === dates.length - 1)
-      text(svg, fmtDate(d), { x: x(i), y: H - 30, "text-anchor": "middle", "font-size": 15,
+      text(svg, label(d), { x: x(i), y: H - 30, "text-anchor": "middle", "font-size": 15,
                               "font-weight": i === dates.length - 1 ? 800 : 600,
                               fill: i === dates.length - 1 ? "var(--ink)" : "var(--muted)" });
   });
@@ -581,14 +632,16 @@ function drawTrend(series, dates, info) {
     const i = dates.length === 1 ? 0 : Math.max(0, Math.min(dates.length - 1, Math.round((vx - x0) / ((x1 - x0) / (dates.length - 1)))));
     guide.setAttribute("x1", x(i)); guide.setAttribute("x2", x(i)); guide.setAttribute("opacity", 0.35);
     const rows = series.filter((s) => s.values[i] != null).sort((a, b) => b.values[i] - a.values[i]);
+    const isPart = (s) => !!(s.partial && s.partial[i]);
+    const mixed = rows.some((s) => isPart(s) !== isPart(rows[0]));   // only flag rows when they differ
     tip.innerHTML = "";
-    const h = document.createElement("div"); h.className = "tip-h"; h.textContent = fmtDate(dates[i]);
+    const h = document.createElement("div"); h.className = "tip-h"; h.textContent = label(dates[i]);
     const sub = document.createElement("div"); sub.className = "tip-sub"; sub.textContent = info(i);
     tip.append(h, sub);
     for (const s of rows) {
       const row = document.createElement("div"); row.className = "tip-row";
       const dot = document.createElement("i"); dot.style.background = s.color;
-      const nm = document.createElement("span"); nm.textContent = s.name + (s.partial && s.partial[i] ? " (partial day)" : "");
+      const nm = document.createElement("span"); nm.textContent = s.name + (mixed && isPart(s) ? ` (partial ${unit})` : "");
       const v = document.createElement("b"); v.textContent = pct(s.values[i]);
       row.append(dot, nm, v); tip.appendChild(row);
     }
@@ -943,17 +996,17 @@ function renderModelView() {
                                      logo: brandLogo(b.brand), roundLogo: true }));
   const series = state.top === "All" ? all : all.slice(0, state.top);
   $("headline").textContent = `Coffee chains in ${m.label} answers`;
-  if (state.chart === "trend" && m.daily) {
-    const dl = m.daily, full = Math.max(...dl.answers);
+  if (state.chart !== "slope" && m.daily) {
+    const mode = state.chart, bk = bucketize(m.daily, mode), unit = UNIT[mode];
     const lines = series.map((s) => {
-      const values = dl.rates[s.name] || dl.dates.map(() => 0);
-      return { ...s, values, partial: dl.answers.map((n) => n < 0.8 * full),
+      const values = bk.rates[s.name] || bk.keys.map(() => 0);
+      return { ...s, values, partial: bk.partial,
                latest: values[values.length - 1], change: values[values.length - 1] - values[0] };
     });
     $("subtitle").textContent =
-      `Share of ${m.label} answers that mention each coffee chain, per day · ` +
-      `${fmtDate(dl.dates[0])}–${fmtDate(dl.dates[dl.dates.length - 1])} · change = latest day vs first day`;
-    drawTrend(lines, dl.dates, (i) => `${dl.answers[i]} answers${dl.answers[i] < 0.8 * full ? " · partial day (quota)" : ""}`);
+      `Share of ${m.label} answers that mention each coffee chain, per ${unit} · ` +
+      `${bucketLabel(bk.keys[0], mode)} to ${bucketLabel(bk.keys[bk.keys.length - 1], mode)} · change = latest ${unit} vs first ${unit}`;
+    drawTrend(lines, bk.keys, (j) => bucketInfo(bk, j, mode), (k) => bucketLabel(k, mode), unit);
   } else {
     $("subtitle").textContent =
       `Share of ${m.label} answers that mention each coffee chain · ` +
@@ -986,22 +1039,26 @@ function renderBrandView() {
   }
   series.sort((a, b) => b.end - a.end);
   $("headline").textContent = `${brand} across AI models`;
-  if (state.chart === "trend") {
-    const dates = [...new Set(models.flatMap(([, m]) => (m.daily ? m.daily.dates : [])))].sort();
+  if (state.chart !== "slope") {
+    const mode = state.chart, unit = UNIT[mode];
+    const per = new Map(series.map((s) => [s, s.model.daily ? bucketize(s.model.daily, mode) : null]));
+    const keys = [...new Set([...per.values()].flatMap((bk) => (bk ? bk.keys : [])))].sort();
     const lines = series.map((s) => {
-      const dl = s.model.daily, full = Math.max(...dl.answers);
-      const values = dates.map((d) => { const i = dl.dates.indexOf(d); return i < 0 ? null : (dl.rates[brand] ? dl.rates[brand][i] : 0); });
-      const partial = dates.map((d) => { const i = dl.dates.indexOf(d); return i >= 0 && dl.answers[i] < 0.8 * full; });
+      const bk = per.get(s);
+      const at = (k) => (bk ? bk.keys.indexOf(k) : -1);
+      const values = keys.map((k) => { const j = at(k); return j < 0 ? null : (bk.rates[brand] ? bk.rates[brand][j] : 0); });
+      const partial = keys.map((k) => { const j = at(k); return j >= 0 && bk.partial[j]; });
       const known = values.filter((v) => v != null);
       return { ...s, values, partial, latest: known[known.length - 1], change: known[known.length - 1] - known[0] };
     });
-    $("subtitle").textContent = dates.length
-      ? `Share of answers that mention ${brand}, per AI model, per day · ${fmtDate(dates[0])}–${fmtDate(dates[dates.length - 1])} · change = latest day vs first day`
+    $("subtitle").textContent = keys.length
+      ? `Share of answers that mention ${brand}, per AI model, per ${unit} · ` +
+        `${bucketLabel(keys[0], mode)} to ${bucketLabel(keys[keys.length - 1], mode)} · change = latest ${unit} vs first ${unit}`
       : "";
-    drawTrend(lines, dates, (i) => {
-      const n = lines.filter((s) => s.values[i] != null).length;
-      return `${n} of ${lines.length} AI models had data this day`;
-    });
+    drawTrend(lines, keys, (j) => {
+      const n = lines.filter((s) => s.values[j] != null).length;
+      return `${n} of ${lines.length} AI models had data this ${unit}`;
+    }, (k) => bucketLabel(k, mode), unit);
   } else {
     $("subtitle").textContent = ref
       ? `Share of answers that mention ${brand}, per AI model · ${fmtPeriod(ref.start)} vs ${fmtPeriod(ref.end)}`
