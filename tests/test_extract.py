@@ -1,0 +1,55 @@
+"""Brand extraction v1 (string matching against brands.yaml)."""
+import pytest
+import yaml
+
+from extract import compile_patterns, extract_v1
+
+
+@pytest.fixture(scope="module")
+def patterns():
+    with open("brands.yaml", encoding="utf-8") as f:
+        return compile_patterns(yaml.safe_load(f))
+
+
+def found(text, patterns):
+    return [(m["brand"], m["position"]) for m in extract_v1(text, patterns)]
+
+
+def test_brands_in_order_of_first_appearance(patterns):
+    assert found("Try Mega Coffee, or Starbucks if you want quiet.", patterns) == [
+        ("Mega Coffee", 1), ("Starbucks", 2)]
+
+
+def test_korean_name_matches_with_particle(patterns):
+    # Korean particles attach to the name: 메가커피가, 스타벅스는
+    assert found("메가커피가 제일 싸고 스타벅스는 비싸요", patterns) == [
+        ("Mega Coffee", 1), ("Starbucks", 2)]
+
+
+def test_same_brand_in_two_languages_counts_once(patterns):
+    assert found("Starbucks (스타벅스) is everywhere. Starbucks again.", patterns) == [("Starbucks", 1)]
+
+
+def test_case_insensitive(patterns):
+    assert found("compose coffee is cheap", patterns) == [("Compose Coffee", 1)]
+
+
+def test_longest_alias_wins(patterns):
+    # "Ediya Coffee" must not also count a separate "Ediya" match
+    assert found("Ediya Coffee has the most stores.", patterns) == [("Ediya", 1)]
+    assert found("Mega MGC Coffee is big.", patterns) == [("Mega Coffee", 1)]
+
+
+def test_normal_english_word_is_not_a_brand(patterns):
+    # "Mammoth" alone is deliberately not an alias
+    assert found("They serve mammoth-sized drinks.", patterns) == []
+
+
+def test_cafe_24_english_is_not_matched(patterns):
+    # only the Korean "카페24" is an alias, so "cafe 24 hours" is not a brand
+    assert found("Is there a cafe 24 hours open near me?", patterns) == []
+
+
+@pytest.mark.xfail(strict=True, reason="known issue: Korean substring '카페24' also matches '카페24시' (24-hour cafe)")
+def test_korean_24_hour_cafe_is_not_cafe_24(patterns):
+    assert found("근처에 카페24시 매장이 있어요", patterns) == []

@@ -1,0 +1,166 @@
+"""Daily collection (run.py) with fake AI providers and a fake database: no API calls, no cost."""
+import contextlib
+import copy
+import io
+import types
+
+import pytest
+import yaml
+
+import run
+
+OVERLOAD = "ServerError: 503 UNAVAILABLE. This model is currently experiencing high demand"
+FORBIDDEN = "ClientError: 403 PERMISSION_DENIED"
+
+
+def daily_quota(version):
+    return f"ClientError: 429 RESOURCE_EXHAUSTED GenerateRequestsPerDayPerProjectPerModel-FreeTier {version}"
+
+
+class FakeDB:
+    """Records every INSERT; nothing is ever 'already done today'."""
+    def __init__(self):
+        self.rows = []   # dicts: model, question_id, sample, served, error
+
+    def execute(self, sql, params):
+        if sql.strip().startswith("INSERT"):
+            self.rows.append({"model": params[2], "question_id": params[3], "error": params[9],
+                              "served": params[10], "sample": params[11]})
+        return types.SimpleNamespace(fetchone=lambda: None)
+
+    def ok(self, model, sample=None):
+        return [r for r in self.rows if r["model"] == model and r["error"] is None
+                and (sample is None or r["sample"] == sample)]
+
+
+@pytest.fixture
+def harness(monkeypatch):
+    """Returns run_with(providers, keys, cfg_change) -> (db, calls, log)."""
+    base_cfg = yaml.safe_load(open("config.yaml", encoding="utf-8"))
+
+    def run_with(providers, keys=None, cfg_change=None):
+        keys = keys or {}
+        for var in ["GEMINI_API_KEY", "GEMINI_API_KEY_2", "GEMINI_API_KEY_3", "OPENAI_API_KEY", "ANTHROPIC_API_KEY"]:
+            monkeypatch.setenv(var, keys.get(var, ""))
+        monkeypatch.setenv("DATABASE_URL", "fake")
+        cfg = copy.deepcopy(base_cfg)
+        if cfg_change:
+            cfg_change(cfg)
+        db, calls = FakeDB(), []
+
+        def wrap(name, fn):
+            def call(version, question, key):
+                calls.append((name, version, key, question))
+                return fn(version, question, key, calls)
+            return call
+
+        unused = lambda *a: pytest.fail("provider without a key was called")  # noqa: E731
+        fakes = {k: providers.get(k, unused) for k in ["gemini", "openai", "claude"]}
+        monkeypatch.setattr(run, "PROVIDERS", {k: wrap(k, f) for k, f in fakes.items()})
+        monkeypatch.setattr(run, "psycopg", types.SimpleNamespace(connect=lambda *a, **k: contextlib.nullcontext(db)))
+        monkeypatch.setattr(run, "yaml", types.SimpleNamespace(safe_load=lambda f: cfg))
+        monkeypatch.setattr(run, "load_dotenv", lambda: None)
+        monkeypatch.setattr(run.time, "sleep", lambda s: None)
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            run.main()
+        return db, calls, out.getvalue()
+    return run_with
+
+
+def answer(*_):
+    return ("Mega Coffee and Starbucks", 10, 20)
+
+
+def raise_(msg):
+    def fn(*_):
+        raise Exception(msg)
+    return fn
+
+
+ALL_KEYS = {"GEMINI_API_KEY": "g1", "OPENAI_API_KEY": "o1", "ANTHROPIC_API_KEY": "a1"}
+
+
+def test_normal_day_collects_20_plus_repeats(harness):
+    db, _, _ = harness({"gemini": answer, "openai": answer, "claude": answer}, ALL_KEYS)
+    for model in ["gemini-flash", "gpt-6-luna", "claude-haiku-5-5"]:
+        assert len(db.ok(model, sample=1)) == 20
+        assert len(db.ok(model, sample=2)) == 10 and len(db.ok(model, sample=3)) == 10
+
+
+def test_round_one_is_saved_before_any_repeat(harness):
+    db, _, _ = harness({"openai": answer}, {"OPENAI_API_KEY": "o1"})
+    samples = [r["sample"] for r in db.rows if r["model"] == "gpt-6-luna"]
+    assert samples[:20] == [1] * 20 and set(samples[20:]) == {2, 3}
+
+
+def test_repeats_can_be_switched_off(harness):
+    db, _, _ = harness({"openai": answer}, {"OPENAI_API_KEY": "o1"},
+                       cfg_change=lambda c: c["repeat"].update(times=1))
+    assert len(db.rows) == 20
+
+
+def test_model_without_key_is_skipped(harness):
+    db, calls, log = harness({"openai": answer}, {"OPENAI_API_KEY": "o1"})
+    assert not db.ok("gemini-flash") and "[SKIP] gemini-flash" in log
+    assert {c[0] for c in calls} == {"openai"}
+
+
+def test_gemini_falls_back_to_next_version_without_retrying(harness):
+    busy_38 = lambda v, *a: raise_(OVERLOAD)() if v == "gemini-3.8-flash" else answer()  # noqa: E731
+    db, calls, _ = harness({"gemini": busy_38}, {"GEMINI_API_KEY": "g1"})
+    assert {r["served"] for r in db.ok("gemini-flash")} == {"gemini-3.7-flash"}
+    # overload is not retried on the spot: exactly one 3.8 try per question
+    tries_38 = [c for c in calls if c[1] == "gemini-3.8-flash"]
+    assert len(tries_38) == len(db.ok("gemini-flash"))
+
+
+def test_quota_out_on_one_version_moves_to_next_version(harness):
+    def fn(v, q, key, calls):
+        if v == "gemini-3.8-flash" and sum(1 for c in calls if c[1] == v) > 5:
+            raise Exception(daily_quota(v))
+        return answer()
+    db, _, log = harness({"gemini": fn}, {"GEMINI_API_KEY": "g1"})
+    served = [r["served"] for r in db.ok("gemini-flash", sample=1)]
+    assert served.count("gemini-3.8-flash") == 5 and len(served) == 20
+    assert "out of today's quota for gemini-3.8-flash" in log
+
+
+def test_rejected_key_is_dropped_and_other_key_takes_over(harness):
+    def fn(v, q, key, calls):
+        if key == "bad":
+            raise Exception(FORBIDDEN)
+        return answer()
+    db, calls, log = harness({"gemini": fn}, {"GEMINI_API_KEY": "good", "GEMINI_API_KEY_2": "bad"})
+    assert len(db.ok("gemini-flash", sample=1)) == 20
+    assert sum(1 for c in calls if c[2] == "bad") == 1          # tried once, then skipped
+    assert "key 2 was rejected" in log
+
+
+def test_every_key_out_of_quota_stops_cleanly(harness):
+    def fn(v, q, key, calls):
+        if len(calls) > 10:
+            raise Exception(daily_quota(v))
+        return answer()
+    db, _, log = harness({"gemini": fn}, {"GEMINI_API_KEY": "g1"})
+    assert len(db.ok("gemini-flash")) == 10
+    assert "[STOP] gemini-flash" in log
+
+
+def test_brake_when_provider_is_down(harness):
+    # Everything overloaded: stop after 2 questions in a row fail on every option,
+    # wait, try 2 more, then leave the rest for the next run. Calls stay small.
+    db, calls, log = harness({"gemini": raise_(OVERLOAD)}, {"GEMINI_API_KEY": "g1"})
+    assert len(calls) <= 12                         # 2 questions x 3 versions, twice
+    assert not db.ok("gemini-flash")
+    assert len([r for r in db.rows if r["sample"] == 1]) == 20   # every daily question recorded as failed
+    assert "[PAUSE]" in log
+
+
+def test_per_minute_limit_is_retried_on_same_key(harness):
+    def fn(v, q, key, calls):
+        if len(calls) == 1:
+            raise Exception("429 RESOURCE_EXHAUSTED: requests per minute")
+        return answer()
+    db, calls, _ = harness({"openai": fn}, {"OPENAI_API_KEY": "o1"})
+    assert len(db.ok("gpt-6-luna")) == 40 and len(calls) == 41
