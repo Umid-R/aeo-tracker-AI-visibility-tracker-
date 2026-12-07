@@ -79,6 +79,20 @@ def model_label(model: str) -> str:
     return " ".join(words)
 
 
+def brand_korean_names():
+    """{brand: Korean name} from brands.yaml (the first alias written in Hangul), for the Korean UI."""
+    import re
+    import yaml
+    with open("brands.yaml", encoding="utf-8") as f:
+        brands = yaml.safe_load(f)
+    out = {}
+    for b, aliases in brands.items():
+        ko = next((a for a in aliases if re.search(r"[\uac00-\ud7a3]", a)), None)
+        if ko:
+            out[b] = ko
+    return out
+
+
 def load_questions():
     """Questions from config.yaml with their language ('ko' if the text has Hangul, else 'en')."""
     import re
@@ -184,6 +198,7 @@ def compute(rows):
         "extractor": EXTRACTOR,
         "category": "Coffee & cafe chains in Korea",
         "questions": questions,
+        "brand_ko": brand_korean_names(),
         "models": models,
     }
 

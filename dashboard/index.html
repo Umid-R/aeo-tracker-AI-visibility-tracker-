@@ -95,6 +95,8 @@
           font-size: 13px; font-weight: 600; color: var(--ink); padding: 7px 14px; cursor: pointer; }
   @media (max-width: 640px) { .rank .bar { display: none; } .rank th, .rank td { padding-left: 6px; padding-right: 6px; } }
   .rank tbody tr.clickable { cursor: pointer; }
+  .pagebar { display: flex; justify-content: flex-end; margin: 0 0 12px; }
+  #seg-lang button { min-width: 64px; }
   /* insight cards */
   .insights { display: grid; grid-template-columns: repeat(var(--n, 4), 1fr); gap: 14px; margin-bottom: 18px; }
   .insights:empty { display: none; }
@@ -193,34 +195,40 @@
 </head>
 <body>
 <div class="wrap">
-  <div class="insights" id="insights" aria-label="Key findings"></div>
+  <div class="pagebar">
+    <div class="seg" id="seg-lang" role="group" aria-label="Language / 언어">
+      <button type="button" data-v="en" lang="en">EN</button>
+      <button type="button" data-v="ko" lang="ko">한국어</button>
+    </div>
+  </div>
+  <div class="insights" id="insights" data-i18n-aria="findings" aria-label="Key findings"></div>
   <div class="card">
     <div class="top">
-      <span class="pill">AI visibility · Coffee chains in Korea</span>
+      <span class="pill" data-i18n="pill">AI visibility · Coffee chains in Korea</span>
       <span class="fig" id="fig">FIGURE 1</span>
     </div>
 
     <div class="tabs" role="tablist">
-      <button role="tab" id="tab-model" aria-selected="true">By AI model</button>
-      <button role="tab" id="tab-brand" aria-selected="false">By coffee chain</button>
+      <button role="tab" id="tab-model" aria-selected="true" data-i18n="tabModel">By AI model</button>
+      <button role="tab" id="tab-brand" aria-selected="false" data-i18n="tabBrand">By coffee chain</button>
     </div>
 
     <div class="controls" id="controls-model">
-      <div class="control">AI model <div class="chips" id="model-chips"></div></div>
-      <div class="control">Show top
+      <div class="control"><span data-i18n="aiModel">AI model</span> <div class="chips" id="model-chips"></div></div>
+      <div class="control"><span data-i18n="showTop">Show top</span>
         <div class="seg" id="seg-top"></div>
       </div>
     </div>
     <div class="controls" id="controls-brand" hidden>
-      <label class="control">Coffee chain <select id="sel-brand"></select></label>
+      <label class="control"><span data-i18n="chain">Coffee chain</span> <select id="sel-brand"></select></label>
     </div>
     <div class="controls">
-      <div class="control">Chart
+      <div class="control"><span data-i18n="chart">Chart</span>
         <div class="seg" id="seg-chart">
-          <button type="button" data-v="day">Daily</button>
-          <button type="button" data-v="week">Weekly</button>
-          <button type="button" data-v="month">Monthly</button>
-          <button type="button" data-v="slope">Start vs latest</button>
+          <button type="button" data-v="day" data-i18n="day">Daily</button>
+          <button type="button" data-v="week" data-i18n="week">Weekly</button>
+          <button type="button" data-v="month" data-i18n="month">Monthly</button>
+          <button type="button" data-v="slope" data-i18n="slope">Start vs latest</button>
         </div>
       </div>
     </div>
@@ -241,11 +249,11 @@
     <p class="rank-sub" id="rank-sub"></p>
     <table class="rank">
       <thead><tr>
-        <th>Rank</th><th id="rank-col">Coffee chain</th>
-        <th class="num">Visibility</th>
-        <th class="num" title="Where it appears among the chains named in an answer (1 = named first). Lower is better.">Avg. order ⓘ</th>
-        <th class="num" title="Some questions are asked 3 times a day. When the AI names this chain for one of them, how often it names it all 3 times (last 7 days). Higher = more stable answers.">Consistency ⓘ</th>
-        <th class="num">Change</th>
+        <th data-i18n="rank">Rank</th><th id="rank-col">Coffee chain</th>
+        <th class="num" data-i18n="visibility">Visibility</th>
+        <th class="num" data-i18n="avgOrder" data-i18n-title="avgOrderTip">Avg. order ⓘ</th>
+        <th class="num" data-i18n="consistency" data-i18n-title="consistencyTip">Consistency ⓘ</th>
+        <th class="num" data-i18n="change">Change</th>
       </tr></thead>
       <tbody id="rank-body"></tbody>
     </table>
@@ -253,35 +261,35 @@
   </div>
 
   <div class="card" id="hm-card" hidden>
-    <div class="rank-head"><h2 id="hm-title">Which questions bring up which chain</h2><span class="period" id="hm-period"></span></div>
+    <div class="rank-head"><h2 id="hm-title" data-i18n="hmTitle">Which questions bring up which chain</h2><span class="period" id="hm-period"></span></div>
     <p class="rank-sub" id="hm-sub"></p>
     <div class="hm-wrap"><table class="hm" id="hm"></table></div>
-    <div class="hm-legend">0% <i></i> 100% of answers to that question</div>
+    <div class="hm-legend">0% <i></i> <span data-i18n="hmLegend">100% of answers to that question</span></div>
   </div>
 
   <div class="card" id="lang-card" hidden>
-    <div class="rank-head"><h2>English vs Korean questions</h2><span class="period" id="lang-period"></span></div>
+    <div class="rank-head"><h2 data-i18n="langTitle">English vs Korean questions</h2><span class="period" id="lang-period"></span></div>
     <p class="rank-sub" id="lang-sub"></p>
-    <div class="db-key"><span><i style="background:#fff;border:2.5px solid #8a918c"></i>Asked in English (hollow)</span>
-      <span><i id="lang-ko-dot"></i>Asked in Korean (filled)</span></div>
+    <div class="db-key"><span><i style="background:#fff;border:2.5px solid #8a918c"></i><span data-i18n="askedEn">Asked in English (hollow)</span></span>
+      <span><i id="lang-ko-dot"></i><span data-i18n="askedKo">Asked in Korean (filled)</span></span></div>
     <div id="lang-rows"></div>
   </div>
 
   <div class="card" id="dg-card" hidden>
-    <div class="rank-head"><h2>Where the AIs disagree</h2><span class="period" id="dg-period"></span></div>
-    <p class="rank-sub">Chains whose visibility depends most on which AI you ask (latest period). Click one to see it across AI models.</p>
+    <div class="rank-head"><h2 data-i18n="dgTitle">Where the AIs disagree</h2><span class="period" id="dg-period"></span></div>
+    <p class="rank-sub" data-i18n="dgSub">Chains whose visibility depends most on which AI you ask (latest period). Click one to see it across AI models.</p>
     <div id="dg-rows"></div>
   </div>
 
   <div class="card" id="ans-card" hidden>
     <div class="rank-head">
-      <h2>What the AIs actually said</h2>
+      <h2 data-i18n="ansTitle">What the AIs actually said</h2>
       <span class="period" id="ans-date"></span>
     </div>
-    <p class="rank-sub">The full answers behind the numbers. Pick a coffee chain to see every answer that names it, highlighted.</p>
+    <p class="rank-sub" data-i18n="ansSub">The full answers behind the numbers. Pick a coffee chain to see every answer that names it, highlighted.</p>
     <div class="ans-controls">
-      <label class="control">Coffee chain <select id="ans-brand"></select></label>
-      <div class="control">AI model <div class="seg" id="ans-model"></div></div>
+      <label class="control"><span data-i18n="chain">Coffee chain</span> <select id="ans-brand"></select></label>
+      <div class="control"><span data-i18n="aiModel">AI model</span> <div class="seg" id="ans-model"></div></div>
     </div>
     <p class="ans-count" id="ans-count"></p>
     <div id="ans-list"></div>
@@ -355,10 +363,136 @@ function initials(name) {
   return (use.length === 1 ? use[0].slice(0, 2) : use[0][0] + use[1][0]).toUpperCase();
 }
 function fmtDate(d) {
-  return new Date(d + "T00:00:00").toLocaleDateString("en-US", { month: "short", day: "numeric" });
+  return new Date(d + "T00:00:00").toLocaleDateString(locale(), { month: "short", day: "numeric" });
 }
 function fmtPeriod(p) { return p.from === p.to ? fmtDate(p.from) : `${fmtDate(p.from)}–${fmtDate(p.to)}`; }
 const pct = (v) => `${v.toFixed(1)}%`;
+
+// ---------- language (English default, Korean option) ----------
+const I18N = {
+  en: {
+    title: "AI Visibility Tracker · Coffee chains in Korea", findings: "Key findings",
+    pill: "AI visibility · Coffee chains in Korea", fig: (n) => `FIGURE ${n}`,
+    tabModel: "By AI model", tabBrand: "By coffee chain", aiModel: "AI model", showTop: "Show top",
+    chain: "Coffee chain", chart: "Chart", all: "All", soon: "soon",
+    day: "Daily", week: "Weekly", month: "Monthly", slope: "Start vs latest",
+    rankBrand: "Brand ranking", rankModel: "AI model ranking", rank: "Rank", visibility: "Visibility",
+    avgOrder: "Avg. order ⓘ", consistency: "Consistency ⓘ", change: "Change",
+    avgOrderTip: "Where it appears among the chains named in an answer (1 = named first). Lower is better.",
+    consistencyTip: "Some questions are asked 3 times a day. When the AI names this chain for one of them, how often it names it all 3 times (last 7 days). Higher = more stable answers.",
+    hmTitle: "Which questions bring up which chain", hmLegend: "100% of answers to that question", question: "Question",
+    langTitle: "English vs Korean questions", askedEn: "Asked in English (hollow)", askedKo: "Asked in Korean (filled)",
+    dgTitle: "Where the AIs disagree",
+    dgSub: "Chains whose visibility depends most on which AI you ask (latest period). Click one to see it across AI models.",
+    ansTitle: "What the AIs actually said",
+    ansSub: "The full answers behind the numbers. Pick a coffee chain to see every answer that names it, highlighted.",
+    allAnswers: "All answers", noData: "No data yet.", noMatch: "No answers match these filters.",
+    perUnit: { day: "per day", week: "per week", month: "per month" },
+    cmpUnit: { day: "latest day vs first day", week: "latest week vs first week", month: "latest month vs first month" },
+    unitWord: { day: "day", week: "week", month: "month" },
+    headModel: (m) => `Coffee chains in ${m} answers`, headBrand: (b) => `${b} across AI models`,
+    subTrendModel: (m, mode, a, b) => `Share of ${m} answers that mention each coffee chain, ${I18N.en.perUnit[mode]} · ${a} to ${b} · change = ${I18N.en.cmpUnit[mode]}`,
+    subSlopeModel: (m, n, a, b) => `Share of ${m} answers that mention each coffee chain · ${n} questions compared · ${a} vs ${b}`,
+    subTrendBrand: (br, mode, a, b) => `Share of answers that mention ${br}, per AI model, ${I18N.en.perUnit[mode]} · ${a} to ${b} · change = ${I18N.en.cmpUnit[mode]}`,
+    subSlopeBrand: (br, a, b) => `Share of answers that mention ${br}, per AI model · ${a} vs ${b}`,
+    infoDay: (n, part) => `${n} answers${part ? " · partial day (quota)" : ""}`,
+    infoSpan: (n, d, part, mode, full) => `${n} answers over ${d} day${d > 1 ? "s" : ""}` + (part ? ` · partial ${I18N.en.unitWord[mode]} (${d} of ${full} days)` : ""),
+    infoModels: (n, total, mode) => `${n} of ${total} AI models had data this ${I18N.en.unitWord[mode]}`,
+    partialRow: (mode) => ` (partial ${I18N.en.unitWord[mode] || "day"})`,
+    pts: (x) => `${x} pts`, pp: (x) => `${x}pp`,
+    showTop10: "Show top 10", viewAll: (n) => `View all ${n}`, seeAnswers: "See the answers",
+    rankSubModel: (m, per) => `All coffee chains in ${m} answers · Visibility = share of answers that mention it · Change vs ${per}`,
+    rankSubBrand: (b) => `How often each AI model mentions ${b} · Change = latest vs start period, per model`,
+    oneDay: "Only one day of data so far: change appears from day 2.",
+    oneModel: "Only one AI model is tracked so far. ChatGPT, Claude and DeepSeek will appear here as their data is collected.",
+    kTop: "Most visible chain", sTop: (b, p) => `${b} appears in ${p} of AI answers`, dTop: (n) => `average across ${n} AI models, latest period`,
+    kRise: "Biggest rise", kDrop: "Biggest drop", sMove: (b, s, x, m) => `${b} ${s}${x} pts on ${m}`,
+    kGap: "AIs disagree most on", dGap: (x) => `${x} points apart`,
+    kLang: "Language gap", sLang: (b, ko, en) => `${b}: ${ko} in Korean answers vs ${en} in English`,
+    dLang: (m, d) => `${m}, last ${d} day${d > 1 ? "s" : ""}`,
+    upTo: (d) => `up to ${d}`, apart: (x) => `<b>${x} pts</b>apart`, seeAcross: (b) => `See ${b} across AI models`,
+    hmSubModel: (m, n) => `Share of ${m} answers to each question that name the chain · top ${n} chains`,
+    hmSubBrand: (b) => `How often each AI names ${b} for each question`,
+    lastDays: (d) => `last ${d} day${d > 1 ? "s" : ""}`,
+    langSubModel: (m, en, ko) => `Same topics asked in English (${en} answers) and Korean (${ko} answers) to ${m}. Korean has fewer questions, so its numbers move more.`,
+    langSubBrand: (b) => `How often each AI names ${b} when asked in English vs in Korean.`,
+    langVals: (en, ko) => `EN <b>${en}</b> · KO <b>${ko}</b>`, langDiff: (d) => `${d} pts in Korean`,
+    allModels: "all AI models",
+    ansCountHit: (h, p, who, b) => `${h} of ${p} answers from ${who} name ${b}`, ansCount: (p, who) => `${p} answers from ${who}`,
+    answeredBy: (v) => ` (answered by ${v})`, namedNth: (i, n) => `named #${i} of ${n}`, chainsNamed: (n) => `${n} chains named`,
+    showMore: (n) => `Show more (${n} left)`, soonTip: (name) => `${name}: data collection not started yet`,
+    source: "Source: ",
+    sourceText: "aeo-tracker. Each AI model is asked the same coffee questions (English + Korean) every day via its API; a brand counts as mentioned if it appears in the answer (matched against an approved brand list; 100% precision, 95.6% recall on hand-labeled answers). API answers can differ from what app users see. ",
+    updated: (u) => `Updated ${u} KST · Colors identify brands; logos are trademarks of their respective owners, used for identification only; no affiliation.`,
+  },
+  ko: {
+    title: "AI 노출도 트래커 · 한국 커피 체인", findings: "주요 발견",
+    pill: "AI 노출도 · 한국 커피 체인", fig: (n) => `그림 ${n}`,
+    tabModel: "AI 모델별", tabBrand: "커피 체인별", aiModel: "AI 모델", showTop: "상위",
+    chain: "커피 체인", chart: "차트", all: "전체", soon: "준비 중",
+    day: "일별", week: "주별", month: "월별", slope: "처음 vs 최근",
+    rankBrand: "브랜드 순위", rankModel: "AI 모델 순위", rank: "순위", visibility: "노출도",
+    avgOrder: "평균 순서 ⓘ", consistency: "일관성 ⓘ", change: "변화",
+    avgOrderTip: "답변에 나온 체인들 중 몇 번째로 언급됐는지의 평균입니다 (1 = 가장 먼저 언급). 낮을수록 좋습니다.",
+    consistencyTip: "일부 질문은 하루에 3번 묻습니다. AI가 그 질문에서 이 체인을 언급했을 때, 3번 모두 언급한 비율입니다 (최근 7일). 높을수록 답변이 안정적입니다.",
+    hmTitle: "어떤 질문에서 어떤 체인이 언급될까", hmLegend: "해당 질문 답변의 100%", question: "질문",
+    langTitle: "영어 질문 vs 한국어 질문", askedEn: "영어로 질문 (빈 점)", askedKo: "한국어로 질문 (채운 점)",
+    dgTitle: "AI마다 답이 갈리는 체인",
+    dgSub: "어떤 AI에 묻느냐에 따라 노출도가 가장 크게 달라지는 체인입니다 (최근 기간). 클릭하면 AI 모델별로 볼 수 있습니다.",
+    ansTitle: "AI가 실제로 한 답변",
+    ansSub: "숫자 뒤에 있는 실제 답변입니다. 커피 체인을 고르면 그 체인을 언급한 답변을 모두 강조해서 보여줍니다.",
+    allAnswers: "전체 답변", noData: "아직 데이터가 없습니다.", noMatch: "조건에 맞는 답변이 없습니다.",
+    perUnit: { day: "일별", week: "주별", month: "월별" },
+    cmpUnit: { day: "마지막 날 vs 첫날", week: "최근 주 vs 첫 주", month: "최근 달 vs 첫 달" },
+    unitWord: { day: "날", week: "주", month: "달" },
+    headModel: (m) => `${m} 답변 속 커피 체인`, headBrand: (b) => `AI 모델별 ${b}`,
+    subTrendModel: (m, mode, a, b) => `${m} 답변 중 각 커피 체인을 언급한 비율 (${I18N.ko.perUnit[mode]}) · ${a} ~ ${b} · 변화 = ${I18N.ko.cmpUnit[mode]}`,
+    subSlopeModel: (m, n, a, b) => `${m} 답변 중 각 커피 체인을 언급한 비율 · 비교한 질문 ${n}개 · ${a} vs ${b}`,
+    subTrendBrand: (br, mode, a, b) => `AI 모델별 ${br} 언급 비율 (${I18N.ko.perUnit[mode]}) · ${a} ~ ${b} · 변화 = ${I18N.ko.cmpUnit[mode]}`,
+    subSlopeBrand: (br, a, b) => `AI 모델별 ${br} 언급 비율 · ${a} vs ${b}`,
+    infoDay: (n, part) => `답변 ${n}개${part ? " · 일부만 수집된 날 (할당량)" : ""}`,
+    infoSpan: (n, d, part, mode, full) => `${d}일간 답변 ${n}개` + (part ? ` · 일부 기간 (${full}일 중 ${d}일)` : ""),
+    infoModels: (n, total) => `이 기간 데이터가 있는 AI 모델: ${total}개 중 ${n}개`,
+    partialRow: () => " (일부 수집)",
+    pts: (x) => `${x}%p`, pp: (x) => `${x}%p`,
+    showTop10: "상위 10개만 보기", viewAll: (n) => `전체 ${n}개 보기`, seeAnswers: "답변 보기",
+    rankSubModel: (m, per) => `${m} 답변 속 모든 커피 체인 · 노출도 = 해당 체인을 언급한 답변 비율 · ${per} 대비 변화`,
+    rankSubBrand: (b) => `AI 모델별 ${b} 언급 빈도 · 변화 = 모델별 처음 기간 대비 최근 기간`,
+    oneDay: "아직 하루치 데이터만 있습니다. 변화는 둘째 날부터 표시됩니다.",
+    oneModel: "아직 AI 모델 하나만 추적 중입니다. 다른 모델은 데이터가 쌓이면 나타납니다.",
+    kTop: "가장 많이 노출된 체인", sTop: (b, p) => `AI 답변의 ${p}에 ${b} 등장`, dTop: (n) => `AI 모델 ${n}개 평균, 최근 기간`,
+    kRise: "가장 크게 오른 체인", kDrop: "가장 크게 내린 체인", sMove: (b, s, x, m) => `${m}에서 ${b} ${s}${x}%p`,
+    kGap: "AI 간 차이가 가장 큰 체인", dGap: (x) => `${x}%p 차이`,
+    kLang: "언어별 차이", sLang: (b, ko, en) => `${b}: 한국어 답변 ${ko} vs 영어 답변 ${en}`,
+    dLang: (m, d) => `${m}, 최근 ${d}일`,
+    upTo: (d) => `${d}까지`, apart: (x) => `<b>${x}%p</b>차이`, seeAcross: (b) => `AI 모델별 ${b} 보기`,
+    hmSubModel: (m, n) => `${m} 답변에서 질문별 체인 언급 비율 · 상위 ${n}개 체인`,
+    hmSubBrand: (b) => `질문별 각 AI의 ${b} 언급 비율`,
+    lastDays: (d) => `최근 ${d}일`,
+    langSubModel: (m, en, ko) => `같은 주제를 영어(답변 ${en}개)와 한국어(답변 ${ko}개)로 ${m}에 물었습니다. 한국어 질문이 적어서 수치 변동이 더 큽니다.`,
+    langSubBrand: (b) => `영어로 물을 때와 한국어로 물을 때 각 AI의 ${b} 언급 비율입니다.`,
+    langVals: (en, ko) => `영어 <b>${en}</b> · 한국어 <b>${ko}</b>`, langDiff: (d) => `한국어에서 ${d}%p`,
+    allModels: "모든 AI 모델",
+    ansCountHit: (h, p, who, b) => `${who} 답변 ${p}개 중 ${h}개가 ${b} 언급`, ansCount: (p, who) => `${who} 답변 ${p}개`,
+    answeredBy: (v) => ` (${v} 답변)`, namedNth: (i, n) => `${n}개 중 ${i}번째 언급`, chainsNamed: (n) => `체인 ${n}개 언급`,
+    showMore: (n) => `더 보기 (${n}개 남음)`, soonTip: (name) => `${name}: 아직 데이터 수집 전`,
+    source: "출처: ",
+    sourceText: "aeo-tracker. 각 AI 모델에 매일 같은 커피 질문(영어 + 한국어)을 API로 묻습니다. 답변에 브랜드가 나오면 언급으로 셉니다 (승인된 브랜드 목록과 대조, 직접 라벨링한 답변 기준 정밀도 100%, 재현율 95.6%). API 답변은 앱 사용자가 보는 답변과 다를 수 있습니다. ",
+    updated: (u) => `업데이트 ${u} (KST) · 색상은 브랜드 구분용이며, 로고는 각 소유자의 상표로 식별 목적으로만 사용합니다. 제휴 관계 없음.`,
+  },
+};
+let LANG = (() => {
+  const q = new URLSearchParams(location.search).get("lang");
+  if (q === "ko" || q === "en") return q;
+  try { return localStorage.getItem("aeo-lang") === "ko" ? "ko" : "en"; } catch { return "en"; }
+})();
+function t(key, ...args) {
+  const v = I18N[LANG][key] ?? I18N.en[key];
+  return typeof v === "function" ? v(...args) : v;
+}
+const locale = () => (LANG === "ko" ? "ko-KR" : "en-US");
+// coffee chains show their Korean name in the Korean UI (from brands.yaml); keys stay English
+const dn = (b) => (LANG === "ko" && state.data && state.data.brand_ko && state.data.brand_ko[b]) || b;
 
 // ---------- daily -> weekly / monthly ----------
 // A week's (month's) rate = answers naming the chain / all answers in that week, not an average of
@@ -372,10 +506,10 @@ function bucketKey(d, mode) {
 }
 function bucketLabel(k, mode) {
   if (mode === "day") return fmtDate(k);
-  if (mode === "month") return new Date(k + "-01T00:00:00").toLocaleDateString("en-US", { month: "short", year: "numeric" });
+  if (mode === "month") return new Date(k + "-01T00:00:00").toLocaleDateString(locale(), { month: "short", year: "numeric" });
   const end = new Date(k + "T00:00:00Z"); end.setUTCDate(end.getUTCDate() + 6);
   const e = end.toISOString().slice(0, 10);
-  return k.slice(5, 7) === e.slice(5, 7) ? `${fmtDate(k)}–${Number(e.slice(8))}` : `${fmtDate(k)}–${fmtDate(e)}`;
+  return k.slice(5, 7) === e.slice(5, 7) ? `${fmtDate(k)}–${Number(e.slice(8))}${LANG === "ko" ? "일" : ""}` : `${fmtDate(k)}–${fmtDate(e)}`;
 }
 function bucketDays(k, mode) {      // calendar days a full bucket has
   if (mode === "day") return 1;
@@ -403,10 +537,9 @@ function bucketize(dl, mode) {
   return { keys, answers, days, rates, partial };
 }
 function bucketInfo(bk, j, mode) {
-  if (mode === "day") return `${bk.answers[j]} answers${bk.partial[j] ? " · partial day (quota)" : ""}`;
+  if (mode === "day") return t("infoDay", bk.answers[j], bk.partial[j]);
   const full = bucketDays(bk.keys[j], mode);
-  return `${bk.answers[j]} answers over ${bk.days[j]} day${bk.days[j] > 1 ? "s" : ""}` +
-         (bk.partial[j] ? ` · partial ${UNIT[mode]} (${bk.days[j]} of ${full} days)` : "");
+  return t("infoSpan", bk.answers[j], bk.days[j], bk.partial[j], mode, full);
 }
 
 // Spread labels vertically so they never overlap (keeps order, min gap between centers).
@@ -435,7 +568,7 @@ function uniqueBadges(series) {
 function drawChart(series, periodStart, periodEnd) {
   uniqueBadges(series);
   const box = $("chart"); box.innerHTML = "";
-  if (!series.length) { box.innerHTML = '<div class="empty">No data yet.</div>'; return; }
+  if (!series.length) { box.innerHTML = `<div class="empty">${t("noData")}</div>`; return; }
 
   const W = 1000, labelGap = 76, top = 40, bottom = 70;
   const H = Math.max(460, top + bottom + 30 + series.length * labelGap);
@@ -520,14 +653,14 @@ function drawEndLabels(svg, series, yEnd, endVal, x1, lx, labelGap, lo, hi, xEnd
       text(svg, s.badge, { x: lx, y: by + 6, "text-anchor": "middle", "font-size": 16, "font-weight": 800,
                            fill: "#fff", "letter-spacing": "0.02em" });
     }
-    text(svg, s.name, { x: lx + 46, y: by - 9, "font-size": 18, "font-weight": 700 });
+    text(svg, s.disp || s.name, { x: lx + 46, y: by - 9, "font-size": 18, "font-weight": 700 });
     text(svg, pct(endVal(s)), { x: lx + 46, y: by + 24, "font-size": 30, "font-weight": 800,
                                 fill: textShade(s.color) });
     const ch = s.change ?? 0;
     const [fg, bg, arrow] = ch > 0.05 ? ["var(--up)", "var(--up-bg)", "▲"]
                           : ch < -0.05 ? ["var(--down)", "var(--down-bg)", "▼"]
                           : ["var(--flat)", "var(--flat-bg)", "■"];
-    const label = `${arrow} ${ch > 0 ? "+" : ""}${ch.toFixed(1)} pts`;
+    const label = `${arrow} ${t("pts", `${ch > 0 ? "+" : ""}${ch.toFixed(1)}`)}`;
     const px = lx + 170, pw = 104;
     el("rect", { x: px, y: by + 2, width: pw, height: 28, rx: 14, fill: bg }, svg);
     text(svg, label, { x: px + pw / 2, y: by + 21, "text-anchor": "middle", "font-size": 13,
@@ -560,7 +693,7 @@ function smoothPath(pts) {
 function drawTrend(series, dates, info, label = fmtDate, unit = "day") {
   uniqueBadges(series);
   const box = $("chart"); box.innerHTML = "";
-  if (!series.length || !dates.length) { box.innerHTML = '<div class="empty">No data yet.</div>'; return; }
+  if (!series.length || !dates.length) { box.innerHTML = `<div class="empty">${t("noData")}</div>`; return; }
 
   const W = 1000, labelGap = 76, top = 40, bottom = 70;
   const H = Math.max(460, top + bottom + 30 + series.length * labelGap);
@@ -642,7 +775,7 @@ function drawTrend(series, dates, info, label = fmtDate, unit = "day") {
     for (const s of rows) {
       const row = document.createElement("div"); row.className = "tip-row";
       const dot = document.createElement("i"); dot.style.background = s.color;
-      const nm = document.createElement("span"); nm.textContent = s.name + (mixed && isPart(s) ? ` (partial ${unit})` : "");
+      const nm = document.createElement("span"); nm.textContent = (s.disp || s.name) + (mixed && isPart(s) ? t("partialRow", unit) : "");
       const v = document.createElement("b"); v.textContent = pct(s.values[i]);
       row.append(dot, nm, v); tip.appendChild(row);
     }
@@ -672,7 +805,7 @@ function renderTable(rows, opts) {
       : `<span class="badge" style="background:${r.color};border-color:${r.color}">${r.badge}</span>`;
     const ch = r.change;
     const [cls, arrow] = ch > 0.05 ? ["up", "↑"] : ch < -0.05 ? ["down", "↓"] : ["flat", "–"];
-    const chText = cls === "flat" ? "0.0pp" : `${arrow} ${Math.abs(ch).toFixed(1)}pp`;
+    const chText = cls === "flat" ? t("pp", "0.0") : `${arrow} ${t("pp", Math.abs(ch).toFixed(1))}`;
     tr.innerHTML =
       `<td class="pos">${rank}</td>` +
       `<td><div class="who">${badge}<span class="nm"></span></div></td>` +
@@ -680,13 +813,13 @@ function renderTable(rows, opts) {
       `<td class="num">${r.order == null ? '<span class="dim">–</span>' : r.order.toFixed(1)}</td>` +
       `<td class="num">${r.stability == null ? '<span class="dim">–</span>' : `${Math.round(r.stability)}%`}</td>` +
       `<td class="num"><span class="chg ${cls}">${opts.noChange || r.days < 2 ? '<span class="dim">–</span>' : chText}</span></td>`;
-    tr.querySelector(".nm").textContent = r.name;     // names as text, never as HTML
-    if (opts.onRow && state.answers) { tr.className = "clickable"; tr.title = "See the answers"; tr.onclick = () => opts.onRow(r); }
+    tr.querySelector(".nm").textContent = r.disp || r.name;     // names as text, never as HTML
+    if (opts.onRow && state.answers) { tr.className = "clickable"; tr.title = t("seeAnswers"); tr.onclick = () => opts.onRow(r); }
     body.appendChild(tr);
   });
   const more = $("rank-more");
   more.hidden = rows.length <= limit;
-  more.textContent = state.rankAll ? "Show top 10" : `View all ${rows.length}`;
+  more.textContent = state.rankAll ? t("showTop10") : t("viewAll", rows.length);
   more.onclick = () => { state.rankAll = !state.rankAll; render(); };
 }
 
@@ -711,19 +844,19 @@ function renderInsights() {
   const all = new Map();
   for (const [, m] of ms) for (const b of m.brands) all.set(b.brand, (all.get(b.brand) || 0) + b.end / ms.length);
   const top = [...all].sort((a, b) => b[1] - a[1])[0];
-  if (top) cards.push({ k: "Most visible chain", s: `${top[0]} appears in ${pct(top[1])} of AI answers`,
-                        d: `average across ${ms.length} AI models, latest period`, go: () => goBrand(top[0]) });
+  if (top) cards.push({ k: t("kTop"), s: t("sTop", dn(top[0]), pct(top[1])),
+                        d: t("dTop", ms.length), go: () => goBrand(top[0]) });
   // 2) biggest move (models with 2+ days)
   let mv = null;
   for (const [k, m] of ms) if (m.days >= 2) for (const b of m.brands)
     if (Math.max(b.start, b.end) >= 15 && (!mv || Math.abs(b.change) > Math.abs(mv.b.change))) mv = { k, m, b };
-  if (mv) cards.push({ k: mv.b.change >= 0 ? "Biggest rise" : "Biggest drop",
-                       s: `${mv.b.brand} ${mv.b.change >= 0 ? "+" : "−"}${Math.abs(mv.b.change).toFixed(1)} pts on ${mv.m.label}`,
+  if (mv) cards.push({ k: mv.b.change >= 0 ? t("kRise") : t("kDrop"),
+                       s: t("sMove", dn(mv.b.brand), mv.b.change >= 0 ? "+" : "−", Math.abs(mv.b.change).toFixed(1), mv.m.label),
                        d: `${fmtPeriod(mv.m.start)} → ${fmtPeriod(mv.m.end)}`, go: () => goBrand(mv.b.brand) });
   // 3) biggest disagreement between AIs
   const dg = disagreements()[0];
-  if (dg) cards.push({ k: "AIs disagree most on", s: `${dg.brand}: ${dg.hi.label} ${pct(dg.hi.v)} vs ${dg.lo.label} ${pct(dg.lo.v)}`,
-                       d: `${dg.gap.toFixed(0)} points apart`, go: () => goBrand(dg.brand) });
+  if (dg) cards.push({ k: t("kGap"), s: `${dn(dg.brand)}: ${dg.hi.label} ${pct(dg.hi.v)} vs ${dg.lo.label} ${pct(dg.lo.v)}`,
+                       d: t("dGap", dg.gap.toFixed(0)), go: () => goBrand(dg.brand) });
   // 4) biggest English vs Korean gap
   let lg = null;
   for (const [k, m] of ms) {
@@ -733,8 +866,8 @@ function renderInsights() {
       if (Math.max(v.ko, v.en) >= 30 && (!lg || Math.abs(gap) > Math.abs(lg.gap))) lg = { b, v, gap, m };
     }
   }
-  if (lg) cards.push({ k: "Language gap", s: `${lg.b}: ${pct(lg.v.ko)} in Korean answers vs ${pct(lg.v.en)} in English`,
-                       d: `${lg.m.label}, last ${lg.m.recent.days} day${lg.m.recent.days > 1 ? "s" : ""}`, go: () => goBrand(lg.b) });
+  if (lg) cards.push({ k: t("kLang"), s: t("sLang", dn(lg.b), pct(lg.v.ko), pct(lg.v.en)),
+                       d: t("dLang", lg.m.label, lg.m.recent.days), go: () => goBrand(lg.b) });
   box.style.setProperty("--n", Math.max(1, cards.length));
   for (const c of cards) {
     const el = document.createElement("button"); el.className = "ins"; el.type = "button";
@@ -761,11 +894,11 @@ function renderDisagree() {
   $("dg-card").hidden = !rows.length; if (!rows.length) return;
   const box = $("dg-rows"); box.innerHTML = "";
   const ends = modelEntries().map(([, m]) => m.end.to).sort();
-  $("dg-period").textContent = ends.length ? `up to ${fmtDate(ends[ends.length - 1])}` : "";
+  $("dg-period").textContent = ends.length ? t("upTo", fmtDate(ends[ends.length - 1])) : "";
   for (const r of rows) {
-    const row = document.createElement("div"); row.className = "dg-row"; row.title = `See ${r.brand} across AI models`;
+    const row = document.createElement("div"); row.className = "dg-row"; row.title = t("seeAcross", dn(r.brand));
     const who = document.createElement("div"); who.className = "who";
-    who.append(logoOrInitials(r.brand, false), Object.assign(document.createElement("span"), { textContent: r.brand }));
+    who.append(logoOrInitials(r.brand, false), Object.assign(document.createElement("span"), { textContent: dn(r.brand) }));
     const bars = document.createElement("div"); bars.className = "dg-bars";
     for (const v of r.vals) {
       const b = document.createElement("div"); b.className = "dg-bar"; b.title = v.label;
@@ -774,7 +907,7 @@ function renderDisagree() {
       bars.appendChild(b);
     }
     const gap = document.createElement("div"); gap.className = "dg-gap";
-    gap.innerHTML = `<b>${r.gap.toFixed(0)} pts</b>apart`;
+    gap.innerHTML = t("apart", r.gap.toFixed(0));
     row.append(who, bars, gap); row.onclick = () => goBrand(r.brand); box.appendChild(row);
   }
 }
@@ -794,34 +927,34 @@ function renderHeatmap() {
     if (!r) { card.hidden = true; return; }
     cols = m.brands.filter((b) => b.end > 0).slice(0, 8).map((b) => ({ name: b.brand, isModel: false }));
     cell = (q) => { const x = r.by_question[q.id]; return x ? (x.rates[cell.col] || 0) : null; };
-    sub = `Share of ${m.label} answers to each question that name the chain · top ${cols.length} chains`;
-    period = `last ${r.days} day${r.days > 1 ? "s" : ""}`;
+    sub = t("hmSubModel", m.label, cols.length);
+    period = t("lastDays", r.days);
   } else {
     const ms = modelEntries().filter(([, m]) => m.recent);
     cols = ms.map(([k]) => ({ name: k, isModel: true }));
     cell = (q) => { const r = state.data.models[cell.col].recent.by_question[q.id]; return r ? (r.rates[state.brand] || 0) : null; };
-    sub = `How often each AI names ${state.brand} for each question`;
-    const days = Math.max(...ms.map(([, m]) => m.recent.days)); period = `last ${days} day${days > 1 ? "s" : ""}`;
+    sub = t("hmSubBrand", dn(state.brand));
+    const days = Math.max(...ms.map(([, m]) => m.recent.days)); period = t("lastDays", days);
   }
   card.hidden = !cols.length; if (!cols.length) return;
   $("hm-sub").textContent = sub; $("hm-period").textContent = period;
-  const t = $("hm"); t.innerHTML = "";
-  const head = t.insertRow(); const h0 = document.createElement("th"); h0.className = "qh"; h0.textContent = "Question"; head.appendChild(h0);
+  const tbl = $("hm"); tbl.innerHTML = "";
+  const head = tbl.insertRow(); const h0 = document.createElement("th"); h0.className = "qh"; h0.textContent = t("question"); head.appendChild(h0);
   for (const c of cols) {
     const th = document.createElement("th"); const hb = document.createElement("div"); hb.className = "hb";
     hb.append(logoOrInitials(c.name, c.isModel),
-              Object.assign(document.createElement("span"), { textContent: c.isModel ? state.data.models[c.name].label : c.name }));
+              Object.assign(document.createElement("span"), { textContent: c.isModel ? state.data.models[c.name].label : dn(c.name) }));
     th.appendChild(hb); head.appendChild(th);
   }
   for (const q of qs) {
-    const tr = t.insertRow(); const tq = tr.insertCell(); tq.className = "q"; tq.textContent = q.text;
+    const tr = tbl.insertRow(); const tq = tr.insertCell(); tq.className = "q"; tq.textContent = q.text;
     if (q.lang === "ko") tq.appendChild(Object.assign(document.createElement("span"), { className: "lang", textContent: "KO" }));
     for (const c of cols) {
       cell.col = c.name; const v = cell(q); const td = tr.insertCell(); td.className = "c";
       if (v == null) { td.textContent = "–"; td.style.color = "var(--faint)"; continue; }
       const col = heatColor(v); td.style.background = col.bg; td.style.color = col.fg;
       td.textContent = v ? `${Math.round(v)}%` : "";
-      td.title = `${c.isModel ? state.data.models[c.name].label : c.name} · ${q.text}: ${pct(v)}`;
+      td.title = `${c.isModel ? state.data.models[c.name].label : dn(c.name)} · ${q.text}: ${pct(v)}`;
     }
   }
 }
@@ -834,16 +967,15 @@ function renderLang() {
     if (!r || !r.ko_answers || !r.en_answers) { card.hidden = true; return; }
     rows = m.brands.filter((b) => b.end > 0).slice(0, 8).map((b) => ({ name: b.brand, isModel: false, color: brandColor(b.brand),
               en: (r.lang[b.brand] || {}).en || 0, ko: (r.lang[b.brand] || {}).ko || 0 }));
-    sub = `Same topics asked in English (${r.en_answers} answers) and Korean (${r.ko_answers} answers) to ${m.label}. ` +
-          `Korean has fewer questions, so its numbers move more.`;
-    period = `last ${r.days} day${r.days > 1 ? "s" : ""}`;
+    sub = t("langSubModel", m.label, r.en_answers, r.ko_answers);
+    period = t("lastDays", r.days);
   } else {
     const ms = modelEntries().filter(([, m]) => m.recent && m.recent.ko_answers && m.recent.en_answers);
     rows = ms.map(([k, m]) => ({ name: k, isModel: true, color: modelColor(k),
               en: (m.recent.lang[state.brand] || {}).en || 0, ko: (m.recent.lang[state.brand] || {}).ko || 0 }));
-    sub = `How often each AI names ${state.brand} when asked in English vs in Korean.`;
+    sub = t("langSubBrand", dn(state.brand));
     const dd = ms.length ? Math.max(...ms.map(([, m]) => m.recent.days)) : 0;
-    period = dd ? `last ${dd} day${dd > 1 ? "s" : ""}` : "";
+    period = dd ? t("lastDays", dd) : "";
     koColor = brandColor(state.brand);
   }
   card.hidden = !rows.length; if (!rows.length) return;
@@ -853,7 +985,7 @@ function renderLang() {
     const row = document.createElement("div"); row.className = "db-row";
     const who = document.createElement("div"); who.className = "who";
     who.append(logoOrInitials(r.name, r.isModel),
-               Object.assign(document.createElement("span"), { textContent: r.isModel ? state.data.models[r.name].label : r.name }));
+               Object.assign(document.createElement("span"), { textContent: r.isModel ? state.data.models[r.name].label : dn(r.name) }));
     const tr = document.createElement("div"); tr.className = "db-track";
     const lo = Math.min(r.en, r.ko), hi = Math.max(r.en, r.ko);
     tr.innerHTML = `<span class="ln" style="left:${lo}%;width:${hi - lo}%;background:${r.color}"></span>` +
@@ -861,8 +993,8 @@ function renderLang() {
                    `<span class="dot" style="left:${r.ko}%;background:${r.color}"></span>`;
     const vals = document.createElement("div"); vals.className = "db-vals";
     const d = r.ko - r.en;
-    vals.innerHTML = `EN <b>${pct(r.en)}</b> · KO <b>${pct(r.ko)}</b>`;
-    vals.title = `${d >= 0 ? "+" : ""}${d.toFixed(1)} pts in Korean`;
+    vals.innerHTML = t("langVals", pct(r.en), pct(r.ko));
+    vals.title = t("langDiff", `${d >= 0 ? "+" : ""}${d.toFixed(1)}`);
     row.append(who, tr, vals); box.appendChild(row);
   }
 }
@@ -923,14 +1055,16 @@ function setupAnswers(ans) {
   const counts = new Map();
   for (const a of ans.answers) for (const b of a.brands) counts.set(b, (counts.get(b) || 0) + 1);
   const sel = $("ans-brand");
-  sel.appendChild(Object.assign(document.createElement("option"), { value: "", textContent: "All answers" }));
+  sel.innerHTML = "";
+  sel.appendChild(Object.assign(document.createElement("option"), { value: "", textContent: t("allAnswers") }));
   for (const [b, n] of [...counts].sort((x, y) => y[1] - x[1]))
-    sel.appendChild(Object.assign(document.createElement("option"), { value: b, textContent: `${b} (${n})` }));
+    sel.appendChild(Object.assign(document.createElement("option"), { value: b, textContent: `${dn(b)} (${n})` }));
   sel.onchange = (e) => { state.ansBrand = e.target.value; state.ansLimit = 10; renderAnswers(); };
   const seg = $("ans-model");
   const rankOf = (k) => { const i = MODEL_LINEUP.findIndex((e) => k.toLowerCase().includes(e.key)); return i < 0 ? 99 : i; };
   const models = [...new Map(ans.answers.map((a) => [a.model, a.label]))].sort((x, y) => rankOf(x[0]) - rankOf(y[0]));
-  for (const [key, label] of [["", "All"], ...models]) {
+  seg.innerHTML = "";
+  for (const [key, label] of [["", t("all")], ...models]) {
     const b = document.createElement("button"); b.type = "button"; b.dataset.v = key;
     b.textContent = key ? (MODEL_LINEUP.find((e) => key.toLowerCase().includes(e.key)) || { name: label }).name : label;
     b.title = label;
@@ -948,10 +1082,10 @@ function renderAnswers() {
   for (const b of $("ans-model").children) b.setAttribute("aria-pressed", String(b.dataset.v === state.ansModel));
   const pool = ans.answers.filter((a) => !state.ansModel || a.model === state.ansModel);
   const hits = pool.filter((a) => !state.ansBrand || a.brands.includes(state.ansBrand));
-  const who = state.ansModel ? pool[0] ? pool[0].label : "" : "all AI models";
+  const who = state.ansModel ? pool[0] ? pool[0].label : "" : t("allModels");
   $("ans-count").textContent = state.ansBrand
-    ? `${hits.length} of ${pool.length} answers from ${who} name ${state.ansBrand}`
-    : `${pool.length} answers from ${who}`;
+    ? t("ansCountHit", hits.length, pool.length, who, dn(state.ansBrand))
+    : t("ansCount", pool.length, who);
   const list = $("ans-list"); list.innerHTML = "";
   for (const a of hits.slice(0, state.ansLimit)) {
     const d = document.createElement("details"); d.className = "ans";
@@ -961,25 +1095,25 @@ function renderAnswers() {
       `<span class="q"></span><span class="pos"></span>` +
       `<svg class="chev" width="16" height="16" viewBox="0 0 16 16"><path d="M6 3l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>`;
     const q = s.querySelector(".q"); q.textContent = a.question;
-    const ver = a.served ? ` (answered by ${modelLabel(a.served)})` : "";
+    const ver = a.served ? t("answeredBy", modelLabel(a.served)) : "";
     q.appendChild(Object.assign(document.createElement("small"), { textContent: `${a.label}${ver} · ${a.question_id.toUpperCase()}` }));
     const i = state.ansBrand ? a.brands.indexOf(state.ansBrand) : -1;
-    s.querySelector(".pos").textContent = i >= 0 ? `named #${i + 1} of ${a.brands.length}` : `${a.brands.length} chains named`;
+    s.querySelector(".pos").textContent = i >= 0 ? t("namedNth", i + 1, a.brands.length) : t("chainsNamed", a.brands.length);
     const body = document.createElement("div"); body.className = "ans-body";
     const chips = document.createElement("div"); chips.className = "ans-brands";
     for (const b of a.brands) {
-      const c = document.createElement("span"); c.textContent = b; if (b === state.ansBrand) c.className = "sel"; chips.appendChild(c);
+      const c = document.createElement("span"); c.textContent = dn(b); if (b === state.ansBrand) c.className = "sel"; chips.appendChild(c);
     }
-    const t = document.createElement("div"); t.className = "ans-text";
+    const txt = document.createElement("div"); txt.className = "ans-text";
     d.addEventListener("toggle", () => {        // render the long text only when opened
-      if (d.open && !t.innerHTML) t.innerHTML = highlight(renderMarkdown(a.text), ans.aliases, state.ansBrand);
+      if (d.open && !txt.innerHTML) txt.innerHTML = highlight(renderMarkdown(a.text), ans.aliases, state.ansBrand);
     });
-    body.append(chips, t); d.append(s, body); list.appendChild(d);
+    body.append(chips, txt); d.append(s, body); list.appendChild(d);
   }
-  if (!hits.length) list.innerHTML = '<div class="empty" style="padding:30px 0">No answers match these filters.</div>';
+  if (!hits.length) list.innerHTML = `<div class="empty" style="padding:30px 0">${t("noMatch")}</div>`;
   const more = $("ans-more");
   more.hidden = hits.length <= state.ansLimit;
-  more.textContent = `Show more (${hits.length - state.ansLimit} left)`;
+  more.textContent = t("showMore", hits.length - state.ansLimit);
 }
 
 // Jump from the ranking table / views to the answers for that chain or model
@@ -993,11 +1127,11 @@ function showAnswersFor({ brand, model }) {
 
 function renderModelView() {
   const m = state.data.models[state.model];
-  const all = m.brands.map((b) => ({ name: b.brand, start: b.start, end: b.end, change: b.change,
+  const all = m.brands.map((b) => ({ name: b.brand, disp: dn(b.brand), start: b.start, end: b.end, change: b.change,
                                      color: brandColor(b.brand), badge: initials(b.brand),
                                      logo: brandLogo(b.brand), roundLogo: true }));
   const series = state.top === "All" ? all : all.slice(0, state.top);
-  $("headline").textContent = `Coffee chains in ${m.label} answers`;
+  $("headline").textContent = t("headModel", m.label);
   if (state.chart !== "slope" && m.daily) {
     const mode = state.chart, bk = bucketize(m.daily, mode), unit = UNIT[mode];
     const lines = series.map((s) => {
@@ -1005,27 +1139,22 @@ function renderModelView() {
       return { ...s, values, partial: bk.partial,
                latest: values[values.length - 1], change: values[values.length - 1] - values[0] };
     });
-    $("subtitle").textContent =
-      `Share of ${m.label} answers that mention each coffee chain, per ${unit} · ` +
-      `${bucketLabel(bk.keys[0], mode)} to ${bucketLabel(bk.keys[bk.keys.length - 1], mode)} · change = latest ${unit} vs first ${unit}`;
+    $("subtitle").textContent = t("subTrendModel", m.label, mode, bucketLabel(bk.keys[0], mode), bucketLabel(bk.keys[bk.keys.length - 1], mode));
     drawTrend(lines, bk.keys, (j) => bucketInfo(bk, j, mode), (k) => bucketLabel(k, mode), unit);
   } else {
-    $("subtitle").textContent =
-      `Share of ${m.label} answers that mention each coffee chain · ` +
-      `${m.questions_compared} questions compared · ${fmtPeriod(m.start)} vs ${fmtPeriod(m.end)}`;
+    $("subtitle").textContent = t("subSlopeModel", m.label, m.questions_compared, fmtPeriod(m.start), fmtPeriod(m.end));
     drawChart(series, m.start, m.end);
   }
   const stab = (m.stability && m.stability.brands) || {};
   renderTable(m.brands.map((b) => ({
-      name: b.brand, end: b.end, change: b.change, order: b.order_end, color: brandColor(b.brand),
+      name: b.brand, disp: dn(b.brand), end: b.end, change: b.change, order: b.order_end, color: brandColor(b.brand),
       stability: stab[b.brand] ? stab[b.brand].stability : null,
       logo: brandLogo(b.brand), roundLogo: true, badge: initials(b.brand) })), {
-    title: "Brand ranking", col: "Coffee chain", period: fmtPeriod(m.end), noChange: m.days < 2,
+    title: t("rankBrand"), col: t("chain"), period: fmtPeriod(m.end), noChange: m.days < 2,
     onRow: (r) => showAnswersFor({ brand: r.name, model: state.model }),
-    sub: `All coffee chains in ${m.label} answers · Visibility = share of answers that mention it · ` +
-         `Change vs ${fmtPeriod(m.start)}` });
+    sub: t("rankSubModel", m.label, fmtPeriod(m.start)) });
   const note = $("note");
-  if (m.days < 2) { note.hidden = false; note.textContent = "Only one day of data so far: change appears from day 2."; }
+  if (m.days < 2) { note.hidden = false; note.textContent = t("oneDay"); }
   else note.hidden = true;
 }
 
@@ -1042,7 +1171,7 @@ function renderBrandView() {
     ref = ref || m;
   }
   series.sort((a, b) => b.end - a.end);
-  $("headline").textContent = `${brand} across AI models`;
+  $("headline").textContent = t("headBrand", dn(brand));
   if (state.chart !== "slope") {
     const mode = state.chart, unit = UNIT[mode];
     const per = new Map(series.map((s) => [s, s.model.daily ? bucketize(s.model.daily, mode) : null]));
@@ -1056,29 +1185,25 @@ function renderBrandView() {
       return { ...s, values, partial, latest: known[known.length - 1], change: known[known.length - 1] - known[0] };
     });
     $("subtitle").textContent = keys.length
-      ? `Share of answers that mention ${brand}, per AI model, per ${unit} · ` +
-        `${bucketLabel(keys[0], mode)} to ${bucketLabel(keys[keys.length - 1], mode)} · change = latest ${unit} vs first ${unit}`
-      : "";
+      ? t("subTrendBrand", dn(brand), mode, bucketLabel(keys[0], mode), bucketLabel(keys[keys.length - 1], mode)) : "";
     drawTrend(lines, keys, (j) => {
       const n = lines.filter((s) => s.values[j] != null).length;
-      return `${n} of ${lines.length} AI models had data this ${unit}`;
+      return t("infoModels", n, lines.length, mode);
     }, (k) => bucketLabel(k, mode), unit);
   } else {
-    $("subtitle").textContent = ref
-      ? `Share of answers that mention ${brand}, per AI model · ${fmtPeriod(ref.start)} vs ${fmtPeriod(ref.end)}`
-      : "";
+    $("subtitle").textContent = ref ? t("subSlopeBrand", dn(brand), fmtPeriod(ref.start), fmtPeriod(ref.end)) : "";
     drawChart(series, ref ? ref.start : { from: "", to: "" }, ref ? ref.end : { from: "", to: "" });
   }
   renderTable(series.map((s) => ({ ...s, roundLogo: false,
       stability: s.model.stability && s.model.stability.brands[brand] ? s.model.stability.brands[brand].stability : null })), {
-    title: "AI model ranking", col: "AI model", period: ref ? fmtPeriod(ref.end) : "",
+    title: t("rankModel"), col: t("aiModel"), period: ref ? fmtPeriod(ref.end) : "",
     onRow: (r) => showAnswersFor({ brand, model: models.find(([, m]) => m === r.model)?.[0] || "" }),
     noChange: series.every((s) => s.days < 2),
-    sub: `How often each AI model mentions ${brand} · Change = latest vs start period, per model` });
+    sub: t("rankSubBrand", dn(brand)) });
   const note = $("note");
   if (models.length < 2) {
     note.hidden = false;
-    note.textContent = "Only one AI model is tracked so far. ChatGPT, Claude and DeepSeek will appear here as their data is collected.";
+    note.textContent = t("oneModel");
   } else note.hidden = true;
 }
 
@@ -1087,7 +1212,7 @@ function render() {
   $("controls-brand").hidden = state.view !== "brand";
   $("tab-model").setAttribute("aria-selected", state.view === "model");
   $("tab-brand").setAttribute("aria-selected", state.view === "brand");
-  $("fig").textContent = state.view === "model" ? "FIGURE 1" : "FIGURE 2";
+  $("fig").textContent = t("fig", state.view === "model" ? 1 : 2);
   for (const b of $("seg-top").children) b.setAttribute("aria-pressed", String(b.dataset.v) === String(state.top));
   for (const b of $("seg-chart").children) b.setAttribute("aria-pressed", String(b.dataset.v === state.chart));
   for (const c of $("model-chips").children) c.setAttribute("aria-pressed", String(c.dataset.model === state.model));
@@ -1095,11 +1220,11 @@ function render() {
   renderHeatmap(); renderLang();
 }
 
-function setup(data) {
-  state.data = data;
-  const models = Object.entries(data.models);
-  if (!models.length) { $("chart").innerHTML = '<div class="empty">No data yet.</div>'; return; }
-  const chips = $("model-chips");
+// Everything with words that is built once from the data (chips, chain list, footer):
+// rebuilt when the language changes.
+function buildChrome() {
+  const data = state.data, models = Object.entries(data.models);
+  const chips = $("model-chips"); chips.innerHTML = "";
   const used = new Set();
   const addChip = (name, logo, dataKey) => {
     const c = document.createElement("button"); c.className = "chip"; c.type = "button";
@@ -1107,8 +1232,8 @@ function setup(data) {
     c.append(name);
     if (dataKey) { c.dataset.model = dataKey; c.title = data.models[dataKey].label;
                    c.onclick = () => { state.model = dataKey; state.ansModel = dataKey; render(); renderAnswers(); }; }
-    else { c.disabled = true; const t = document.createElement("span"); t.className = "soon"; t.textContent = "soon";
-           c.appendChild(t); c.title = `${name}: data collection not started yet`; }
+    else { c.disabled = true; const s = document.createElement("span"); s.className = "soon"; s.textContent = t("soon");
+           c.appendChild(s); c.title = t("soonTip", name); }
     chips.appendChild(c);
   };
   for (const e of MODEL_LINEUP) {
@@ -1117,33 +1242,63 @@ function setup(data) {
     addChip(e.name, e.logo, hit ? hit[0] : null);
   }
   for (const [k, m] of models) if (!used.has(k)) addChip(m.label, null, k);   // models outside the lineup
+  const sel = $("sel-brand"); sel.innerHTML = "";
+  for (const b of state.brands) {
+    const o = document.createElement("option"); o.value = b; o.textContent = dn(b); sel.appendChild(o);
+  }
+  sel.value = state.brand;
+  const seg = $("seg-top"); seg.innerHTML = "";
+  for (const v of TOP_OPTIONS) {
+    const b = document.createElement("button"); b.type = "button"; b.textContent = v === "All" ? t("all") : v; b.dataset.v = v;
+    b.onclick = () => { state.top = v; render(); }; seg.appendChild(b);
+  }
+  const updated = new Date(data.generated_at).toLocaleString(locale(),
+    { dateStyle: "medium", timeStyle: "short", timeZone: "Asia/Seoul" });
+  const f = $("foot"); f.innerHTML = "";
+  f.append(Object.assign(document.createElement("b"), { textContent: t("source") }), t("sourceText"),
+           document.createElement("br"), t("updated", updated));
+}
+
+// Static text in the HTML (data-i18n = text, data-i18n-title = tooltip, data-i18n-aria = aria-label)
+function applyStatic() {
+  document.documentElement.lang = LANG;
+  document.title = t("title");
+  for (const el of document.querySelectorAll("[data-i18n]")) el.textContent = t(el.dataset.i18n);
+  for (const el of document.querySelectorAll("[data-i18n-title]")) el.title = t(el.dataset.i18nTitle);
+  for (const el of document.querySelectorAll("[data-i18n-aria]")) el.setAttribute("aria-label", t(el.dataset.i18nAria));
+  for (const b of $("seg-lang").children) b.setAttribute("aria-pressed", String(b.dataset.v === LANG));
+}
+
+function setLang(lang) {
+  if (lang === LANG) return;
+  LANG = lang;
+  try { localStorage.setItem("aeo-lang", lang); } catch { /* storage blocked: keep it for this visit */ }
+  const u = new URL(location.href); u.searchParams.set("lang", lang); history.replaceState(null, "", u);
+  applyStatic();
+  if (!state.data) return;
+  buildChrome(); renderInsights(); renderDisagree();
+  if (state.answers) setupAnswers(state.answers);
+  render();
+}
+for (const b of document.querySelectorAll("#seg-lang button")) b.onclick = () => setLang(b.dataset.v);
+applyStatic();
+
+function setup(data) {
+  state.data = data;
+  const models = Object.entries(data.models);
+  if (!models.length) { $("chart").innerHTML = `<div class="empty">${t("noData")}</div>`; return; }
   state.model = models[0][0];
   const brands = [...new Set(models.flatMap(([, m]) => m.brands.map((b) => b.brand)))];
-  const order = models[0][1].brands.map((b) => b.brand);
-  brands.sort((a, b) => order.indexOf(a) - order.indexOf(b));
-  for (const b of brands) {
-    const o = document.createElement("option"); o.value = b; o.textContent = b; $("sel-brand").appendChild(o);
-  }
+  // most visible first (average latest visibility across AIs); chains an AI never named count as 0
+  const avg = (b) => models.reduce((s, [, m]) => s + ((m.brands.find((x) => x.brand === b) || { end: 0 }).end), 0);
+  brands.sort((a, b) => avg(b) - avg(a));
+  state.brands = brands;
   state.brand = brands[0];
-  for (const v of TOP_OPTIONS) {
-    const b = document.createElement("button"); b.textContent = v; b.dataset.v = v;
-    b.onclick = () => { state.top = v; render(); }; $("seg-top").appendChild(b);
-  }
   $("sel-brand").onchange = (e) => { state.brand = e.target.value; state.ansBrand = e.target.value; render(); renderAnswers(); };
   for (const b of $("seg-chart").children) b.onclick = () => { state.chart = b.dataset.v; render(); };
   $("tab-model").onclick = () => { state.view = "model"; render(); };
   $("tab-brand").onclick = () => { state.view = "brand"; render(); };
-
-  const updated = new Date(data.generated_at).toLocaleString("en-US",
-    { dateStyle: "medium", timeStyle: "short", timeZone: "Asia/Seoul" });
-  $("foot").innerHTML = "";
-  const f = $("foot");
-  f.append(Object.assign(document.createElement("b"), { textContent: "Source: " }),
-    "aeo-tracker. Each AI model is asked the same coffee questions (English + Korean) every day via its API; " +
-    "a brand counts as mentioned if it appears in the answer (matched against an approved brand list; " +
-    "100% precision, 95.6% recall on hand-labeled answers). API answers can differ from what app users see. ",
-    document.createElement("br"),
-    `Updated ${updated} KST · Colors identify brands; logos are trademarks of their respective owners, used for identification only; no affiliation.`);
+  buildChrome();
   renderInsights(); renderDisagree();
   render();
 }
