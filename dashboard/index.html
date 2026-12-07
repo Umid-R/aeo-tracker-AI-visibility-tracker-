@@ -96,7 +96,7 @@
   @media (max-width: 640px) { .rank .bar { display: none; } .rank th, .rank td { padding-left: 6px; padding-right: 6px; } }
   .rank tbody tr.clickable { cursor: pointer; }
   .pagebar { display: flex; justify-content: flex-end; margin: 0 0 12px; }
-  #seg-lang button { min-width: 64px; }
+  #seg-lang button { min-width: 48px; }
   /* insight cards */
   .insights { display: grid; grid-template-columns: repeat(var(--n, 4), 1fr); gap: 14px; margin-bottom: 18px; }
   .insights:empty { display: none; }
@@ -198,7 +198,7 @@
   <div class="pagebar">
     <div class="seg" id="seg-lang" role="group" aria-label="Language / 언어">
       <button type="button" data-v="en" lang="en">EN</button>
-      <button type="button" data-v="ko" lang="ko">한국어</button>
+      <button type="button" data-v="ko" lang="ko" title="한국어">한</button>
     </div>
   </div>
   <div class="insights" id="insights" data-i18n-aria="findings" aria-label="Key findings"></div>
