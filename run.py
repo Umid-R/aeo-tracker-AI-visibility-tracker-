@@ -13,6 +13,10 @@ version on a key before moving to the next key. Answers are stored under the mod
 (e.g. gemini-flash) with the version that actually answered in `served_model`. Free quota is per key
 per version, so fallback also gives more daily room.
 
+Repeat sampling (config `repeat:`): after all questions (sample 1), the repeat questions are asked
+again as samples 2..N in the same run. Sample 1 is the daily data used by every chart; the extra
+samples only measure how stable the answers are. Unique key: (run_date, model, question_id, sample).
+
 Overloads (503 / 504 / timeouts) are not retried right away: retrying an overloaded provider
 mostly fails again and still uses up free quota. Those questions are asked once more at the end,
 after `overload_retry_wait` seconds, on a different key.
@@ -33,14 +37,14 @@ MAX_RETRIES = 3
 
 INSERT_SQL = """
     INSERT INTO raw_answers (run_id, run_date, model, question_id, question,
-                             answer_text, input_tokens, output_tokens, cost_usd, error, served_model)
-    VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
-    ON CONFLICT (run_date, model, question_id) DO NOTHING
+                             answer_text, input_tokens, output_tokens, cost_usd, error, served_model, sample)
+    VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
+    ON CONFLICT (run_date, model, question_id, sample) DO NOTHING
 """
 
 EXISTS_SQL = """
     SELECT 1 FROM raw_answers
-    WHERE run_date = %s AND model = %s AND question_id = %s AND error IS NULL
+    WHERE run_date = %s AND model = %s AND question_id = %s AND sample = %s AND error IS NULL
 """
 
 
@@ -154,6 +158,10 @@ def main():
     run_id = f"{today}-{uuid.uuid4().hex[:6]}"
     pause = cfg.get("sleep_between_calls", 0)
     retry_wait = cfg.get("overload_retry_wait", 120)
+    rep = cfg.get("repeat") or {}
+    repeat_ids, repeat_times = set(rep.get("questions", [])), int(rep.get("times", 1))
+    repeat_models = set(rep.get("models") or [])          # empty = every model
+    qid = lambda q: q["id"] + (f" #{q['sample']}" if q["sample"] > 1 else "")  # noqa: E731
     counts = {"ok": 0, "failed": 0, "skipped": 0}
 
     with psycopg.connect(os.environ["DATABASE_URL"], autocommit=True) as conn:
@@ -166,10 +174,10 @@ def main():
                 text = tin = tout = cost = None
             # A failed row is replaced if a later run the same day succeeds
             if error is None:
-                conn.execute("DELETE FROM raw_answers WHERE run_date=%s AND model=%s AND question_id=%s",
-                             (today, model["name"], q["id"]))
+                conn.execute("DELETE FROM raw_answers WHERE run_date=%s AND model=%s AND question_id=%s AND sample=%s",
+                             (today, model["name"], q["id"], q["sample"]))
             conn.execute(INSERT_SQL, (run_id, today, model["name"], q["id"], q["text"],
-                                      text, tin, tout, cost, error, served))
+                                      text, tin, tout, cost, error, served, q["sample"]))
             counts["ok" if error is None else "failed"] += 1
             return tout
 
@@ -190,9 +198,15 @@ def main():
                 parts = ([f"key {n}"] if len(keys) > 1 and n else []) + ([v] if len(versions) > 1 and v else [])
                 return f" ({', '.join(parts)})" if parts else ""
 
+            # round 1 = every question (the daily data); rounds 2..N = the repeat questions again,
+            # used only to measure how stable the answers are. Round 1 always goes first.
+            tasks = [dict(q, sample=1) for q in cfg["questions"]]
+            if repeat_times > 1 and (not repeat_models or model["name"] in repeat_models):
+                for s in range(2, repeat_times + 1):
+                    tasks += [dict(q, sample=s) for q in cfg["questions"] if q["id"] in repeat_ids]
             todo = []
-            for i, q in enumerate(cfg["questions"]):
-                if conn.execute(EXISTS_SQL, (today, model["name"], q["id"])).fetchone():
+            for i, q in enumerate(tasks):
+                if conn.execute(EXISTS_SQL, (today, model["name"], q["id"], q["sample"])).fetchone():
                     counts["skipped"] += 1
                 else:
                     todo.append((i, q))
@@ -211,20 +225,20 @@ def main():
                     ask, model["name"], q["text"], keys, versions, state, i % len(keys))
                 busy_streak = busy_streak + 1 if kind == "overload" else 0
                 if kind == "ok":
-                    print(f"[ok]   {model['name']} {q['id']}{tag(key_no, used)} "
+                    print(f"[ok]   {model['name']} {qid(q)}{tag(key_no, used)} "
                           f"({save(model, q, result, None, used)} tokens)")
                 elif kind == "overload":
                     later.append((i, q))
-                    print(f"[LATER] {model['name']} {q['id']}: every option overloaded, will retry at the end")
+                    print(f"[LATER] {model['name']} {qid(q)}: every option overloaded, will retry at the end")
                 elif kind == "all_out":
                     save(model, q, None, error)
-                    print(f"[STOP] {model['name']}: every key and version is out of quota at {q['id']}. "
+                    print(f"[STOP] {model['name']}: every key and version is out of quota at {qid(q)}. "
                           f"Skipping its remaining questions; the next run picks them up.")
                     stopped = True
                     break
                 else:
                     save(model, q, None, error)
-                    print(f"[FAIL] {model['name']} {q['id']}: {error}")
+                    print(f"[FAIL] {model['name']} {qid(q)}: {error}")
                 time.sleep(pause)
 
             # pass 2: one more try for the overloaded ones, after a pause, on a different key
@@ -243,11 +257,11 @@ def main():
                         ask, model["name"], q["text"], keys, versions, state, (i + 1) % len(keys))
                     busy_streak = busy_streak + 1 if kind == "overload" else 0
                     if kind == "ok":
-                        print(f"[ok]   {model['name']} {q['id']}{tag(key_no, used)} on retry "
+                        print(f"[ok]   {model['name']} {qid(q)}{tag(key_no, used)} on retry "
                               f"({save(model, q, result, None, used)} tokens)")
                     else:
                         save(model, q, None, error)
-                        print(f"[FAIL] {model['name']} {q['id']} on retry (the next run tries again): {error}")
+                        print(f"[FAIL] {model['name']} {qid(q)} on retry (the next run tries again): {error}")
                         if kind == "all_out":
                             print(f"[STOP] {model['name']}: every key is out of quota.")
                             break

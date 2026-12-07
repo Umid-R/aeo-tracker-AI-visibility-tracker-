@@ -114,7 +114,7 @@ def main():
             """SELECT r.id, r.run_date, r.model, r.question, r.answer_text
                FROM raw_answers r
                LEFT JOIN labeled_answers l ON l.answer_id = r.id
-               WHERE r.error IS NULL AND r.answer_text IS NOT NULL AND l.answer_id IS NULL
+               WHERE r.error IS NULL AND r.answer_text IS NOT NULL AND l.answer_id IS NULL AND r.sample = 1
                ORDER BY r.id LIMIT %s""",
             (args.limit,),
         ).fetchall()

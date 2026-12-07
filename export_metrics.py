@@ -3,6 +3,8 @@
 mention rate = answers that mention the brand / all answers   (in that period, for that model)
 avg order    = where the brand appears among the chains named in an answer (1 = first),
                averaged over the answers that mention it
+stability    = from repeat samples: when the AI names a brand for a question, how often it names it
+               in every repeat of that question (last 7 days)
 recent       = last 7 days: mention rate per question (heatmap) and English vs Korean questions
 daily        = mention rate per brand for each single day (for the trend chart); days with
                fewer answers (quota cut-offs) are noisier, the dashboard marks them as partial
@@ -35,7 +37,7 @@ SELECT r.run_date::text, r.model, r.question_id, r.question, r.answer_text, r.se
        COALESCE(json_agg(m.brand ORDER BY m.position) FILTER (WHERE m.brand IS NOT NULL), '[]')
 FROM raw_answers r
 LEFT JOIN mentions m ON m.answer_id = r.id AND m.extractor = %s
-WHERE r.error IS NULL AND r.answer_text IS NOT NULL
+WHERE r.error IS NULL AND r.answer_text IS NOT NULL AND r.sample = 1
   AND r.run_date = (SELECT max(run_date) FROM raw_answers WHERE error IS NULL AND answer_text IS NOT NULL)
 GROUP BY r.id ORDER BY r.model, r.question_id
 """
@@ -46,7 +48,22 @@ SELECT r.id, r.run_date::text, r.model, r.question_id,
 FROM raw_answers r
 LEFT JOIN mentions m ON m.answer_id = r.id AND m.extractor = %s
 WHERE r.error IS NULL AND r.answer_text IS NOT NULL
+  AND r.sample = 1                      -- the daily data; repeat samples are only for stability
 GROUP BY r.id ORDER BY r.id
+"""
+
+# Repeat samples (same question, same day, asked several times) for the stability metric
+REPEATS_SQL = """
+SELECT r.run_date::text, r.model, r.question_id, r.sample,
+       COALESCE(json_agg(m.brand) FILTER (WHERE m.brand IS NOT NULL), '[]')
+FROM raw_answers r
+LEFT JOIN mentions m ON m.answer_id = r.id AND m.extractor = %s
+WHERE r.error IS NULL AND r.answer_text IS NOT NULL
+  AND r.run_date > CURRENT_DATE - 7
+  AND (r.run_date, r.model, r.question_id) IN (
+        SELECT run_date, model, question_id FROM raw_answers
+        WHERE error IS NULL AND sample > 1 GROUP BY 1, 2, 3)
+GROUP BY r.id
 """
 
 
@@ -198,12 +215,50 @@ def fetch_answers():
             "answers": answers}
 
 
+def compute_stability(rows):
+    """Answer stability from repeat samples, per model and brand (last 7 days).
+
+    rows: (run_date, model, question_id, sample, [brands]). A group = one question on one day,
+    asked 2+ times. For each brand: of the groups where it appeared at least once, the share where
+    it appeared in EVERY sample. 100% = whenever the AI names it, it names it every time;
+    50% = asking again often changes the answer.
+    """
+    groups = defaultdict(list)                       # (model, date, question) -> [set of brands per sample]
+    for d, m, q, _s, brands in rows:
+        groups[(m, d, q)].append(set(brands))
+    out = {}
+    for (m, _d, _q), samples in groups.items():
+        if len(samples) < 2:
+            continue
+        mo = out.setdefault(m, {"groups": 0, "seen": defaultdict(int), "every": defaultdict(int)})
+        mo["groups"] += 1
+        for b in set().union(*samples):
+            mo["seen"][b] += 1
+            mo["every"][b] += all(b in s for s in samples)
+    result = {}
+    for m, mo in out.items():
+        seen, every = mo["seen"], mo["every"]
+        result[m] = {
+            "groups": mo["groups"],
+            "overall": round(100 * sum(every.values()) / sum(seen.values()), 1) if seen else None,
+            "brands": {b: {"stability": round(100 * every[b] / n, 1), "groups": n} for b, n in seen.items()},
+        }
+    return result
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--rows", help="JSON file with rows instead of reading the DB")
     args = ap.parse_args()
     rows = json.load(open(args.rows, encoding="utf-8")) if args.rows else fetch_rows()
     data = compute(rows)
+    if not args.rows:
+        import psycopg
+        with psycopg.connect(os.environ["DATABASE_URL"]) as conn:
+            stab = compute_stability(conn.execute(REPEATS_SQL, (EXTRACTOR,)).fetchall())
+        for m, s in stab.items():
+            if m in data["models"]:
+                data["models"][m]["stability"] = s
     os.makedirs(os.path.dirname(OUT), exist_ok=True)
     with open(OUT, "w", encoding="utf-8") as f:
         json.dump(data, f, ensure_ascii=False, indent=2)

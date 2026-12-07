@@ -244,6 +244,7 @@
         <th>Rank</th><th id="rank-col">Coffee chain</th>
         <th class="num">Visibility</th>
         <th class="num" title="Where it appears among the chains named in an answer (1 = named first). Lower is better.">Avg. order ⓘ</th>
+        <th class="num" title="Some questions are asked 3 times a day. When the AI names this chain for one of them, how often it names it all 3 times (last 7 days). Higher = more stable answers.">Consistency ⓘ</th>
         <th class="num">Change</th>
       </tr></thead>
       <tbody id="rank-body"></tbody>
@@ -677,6 +678,7 @@ function renderTable(rows, opts) {
       `<td><div class="who">${badge}<span class="nm"></span></div></td>` +
       `<td class="num"><div class="vis"><span class="bar"><i style="width:${r.end}%;background:${r.color}"></i></span>${pct(r.end)}</div></td>` +
       `<td class="num">${r.order == null ? '<span class="dim">–</span>' : r.order.toFixed(1)}</td>` +
+      `<td class="num">${r.stability == null ? '<span class="dim">–</span>' : `${Math.round(r.stability)}%`}</td>` +
       `<td class="num"><span class="chg ${cls}">${opts.noChange || r.days < 2 ? '<span class="dim">–</span>' : chText}</span></td>`;
     tr.querySelector(".nm").textContent = r.name;     // names as text, never as HTML
     if (opts.onRow && state.answers) { tr.className = "clickable"; tr.title = "See the answers"; tr.onclick = () => opts.onRow(r); }
@@ -1013,8 +1015,10 @@ function renderModelView() {
       `${m.questions_compared} questions compared · ${fmtPeriod(m.start)} vs ${fmtPeriod(m.end)}`;
     drawChart(series, m.start, m.end);
   }
+  const stab = (m.stability && m.stability.brands) || {};
   renderTable(m.brands.map((b) => ({
       name: b.brand, end: b.end, change: b.change, order: b.order_end, color: brandColor(b.brand),
+      stability: stab[b.brand] ? stab[b.brand].stability : null,
       logo: brandLogo(b.brand), roundLogo: true, badge: initials(b.brand) })), {
     title: "Brand ranking", col: "Coffee chain", period: fmtPeriod(m.end), noChange: m.days < 2,
     onRow: (r) => showAnswersFor({ brand: r.name, model: state.model }),
@@ -1065,7 +1069,8 @@ function renderBrandView() {
       : "";
     drawChart(series, ref ? ref.start : { from: "", to: "" }, ref ? ref.end : { from: "", to: "" });
   }
-  renderTable(series.map((s) => ({ ...s, roundLogo: false })), {
+  renderTable(series.map((s) => ({ ...s, roundLogo: false,
+      stability: s.model.stability && s.model.stability.brands[brand] ? s.model.stability.brands[brand].stability : null })), {
     title: "AI model ranking", col: "AI model", period: ref ? fmtPeriod(ref.end) : "",
     onRow: (r) => showAnswersFor({ brand, model: models.find(([, m]) => m === r.model)?.[0] || "" }),
     noChange: series.every((s) => s.days < 2),

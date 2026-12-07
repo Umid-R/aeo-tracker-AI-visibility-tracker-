@@ -24,6 +24,12 @@ models:
 # Seconds to wait between API calls (free tier has low rate limits)
 sleep_between_calls: 4
 overload_retry_wait: 120   # seconds to wait before re-asking questions that hit a 503/504 overload
+# Repeat sampling: ask these questions N times per run (sample 1 = normal daily answer,
+# samples 2..N only measure answer stability). Set times: 1 to switch it off.
+repeat:
+  times: 3
+  questions: [q01, q02, q03, q05, q06, q08, q10, q16, q17, q20]
+  models: []                 # empty = all models
 
 questions:
   - id: q01

@@ -133,7 +133,7 @@ def main():
         todo = conn.execute(
             """SELECT r.id, r.answer_text FROM raw_answers r
                LEFT JOIN extracted_answers e ON e.answer_id = r.id AND e.extractor = %s
-               WHERE r.error IS NULL AND r.answer_text IS NOT NULL AND e.answer_id IS NULL
+               WHERE r.error IS NULL AND r.answer_text IS NOT NULL AND e.answer_id IS NULL AND r.sample = 1
                ORDER BY r.id LIMIT %s""",
             (EXTRACTOR, args.limit),
         ).fetchall()

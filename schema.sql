@@ -12,8 +12,9 @@ CREATE TABLE IF NOT EXISTS raw_answers (
   cost_usd      NUMERIC(10, 6),
   error         TEXT,
   served_model  TEXT,           -- version that actually answered (fallback), e.g. gemini-3.8-flash
+  sample        SMALLINT NOT NULL DEFAULT 1,  -- 1 = daily answer; 2..N = repeats (stability metric)
   created_at    TIMESTAMPTZ DEFAULT now(),
-  UNIQUE (run_date, model, question_id)
+  UNIQUE (run_date, model, question_id, sample)
 );
 
 -- Brands extracted from each answer. One row per (answer, brand, extractor).
