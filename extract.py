@@ -55,8 +55,11 @@ def compile_patterns(brands: dict):
                 # whole word: no letter/digit right before or after the alias
                 rx = re.compile(rf"(?<![\w]){re.escape(a)}(?![\w])")
             else:
-                # Korean: plain substring (particles like 는/에서 attach directly)
-                rx = re.compile(re.escape(a))
+                # Korean: plain substring (particles like 는/에서 attach directly).
+                # A name ending in a number must not run into more digits or 시/시간
+                # (hours): 카페24 is the brand, 카페24시 is just "24-hour cafe".
+                tail = r"(?![0-9시])" if a[-1].isdigit() else ""
+                rx = re.compile(re.escape(a) + tail)
             pats.append((brand, alias, rx))
     pats.sort(key=lambda p: len(p[1]), reverse=True)
     return pats

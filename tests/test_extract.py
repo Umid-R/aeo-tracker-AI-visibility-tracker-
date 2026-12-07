@@ -50,6 +50,11 @@ def test_cafe_24_english_is_not_matched(patterns):
     assert found("Is there a cafe 24 hours open near me?", patterns) == []
 
 
-@pytest.mark.xfail(strict=True, reason="known issue: Korean substring '카페24' also matches '카페24시' (24-hour cafe)")
 def test_korean_24_hour_cafe_is_not_cafe_24(patterns):
     assert found("근처에 카페24시 매장이 있어요", patterns) == []
+    assert found("카페24시간 영업하는 곳", patterns) == []
+
+
+def test_cafe_24_brand_still_matches(patterns):
+    assert found("카페24는 저렴해요", patterns) == [("Cafe 24", 1)]
+    assert found("카페24에서 만나요", patterns) == [("Cafe 24", 1)]
