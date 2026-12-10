@@ -128,6 +128,14 @@ def brand_korean_names():
     return out
 
 
+def load_display():
+    """Category words for the dashboard, from config.yaml `display:` (en/ko)."""
+    import yaml
+    with open("config.yaml", encoding="utf-8") as f:
+        cfg = yaml.safe_load(f)
+    return cfg.get("display") or {"en": {"topic": cfg.get("category", "Tracked brands")}}
+
+
 def load_questions():
     """Questions from config.yaml with their language ('ko' if the text has Hangul, else 'en')."""
     import re
@@ -231,7 +239,8 @@ def compute(rows):
         "generated_at": datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds"),
         "metric": "mention_rate",
         "extractor": EXTRACTOR,
-        "category": "Coffee & cafe chains in Korea",
+        "category": load_display().get("en", {}).get("topic", ""),
+        "display": load_display(),
         "questions": questions,
         "brand_ko": brand_korean_names(),
         "models": models,

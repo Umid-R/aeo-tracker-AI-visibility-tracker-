@@ -3,6 +3,12 @@
 
 category: coffee_chains_korea
 
+# Words the dashboard uses for this category (everything else on the page is generic).
+# items/units default to item/unit when left out (Korean has no plural).
+display:
+  en: {topic: "Coffee chains in Korea", item: "coffee chain", items: "coffee chains", unit: "chain", units: "chains", subject: "coffee"}
+  ko: {topic: "한국 커피 체인", item: "커피 체인", unit: "체인", subject: "커피"}
+
 models:
   - provider: gemini
     name: gemini-flash       # stored name (one line on the dashboard); the version used is saved per answer

@@ -104,3 +104,10 @@ def test_sentiment_shares_count_only_labeled_mentions():
     assert (mega["pos"], mega["neu"], mega["neg"], mega["n"], mega["mentions"]) == (66.7, 0.0, 33.3, 3, 4)
     assert out["gpt"]["brands"]["Starbucks"]["neu"] == 100.0
     assert out["gpt"]["rated"] == 4 and out["gpt"]["mentions"] == 5
+
+
+def test_dashboard_words_come_from_config(two_days):
+    out = compute(two_days)
+    assert out["display"]["en"]["item"] == "coffee chain"
+    assert out["display"]["ko"]["unit"] == "체인"
+    assert out["category"] == "Coffee chains in Korea"

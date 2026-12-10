@@ -80,10 +80,10 @@ Matching rules come from real failure cases. English names must match whole word
 
 Nothing in the pipeline is specific to coffee. To track, say, Korean banks or note-taking apps:
 
-1. **`config.yaml`**: set `category`, write your `questions` (any language) and pick the `models`.
+1. **`config.yaml`**: write your `questions` (any language), pick the `models`, and set `display`: the words the dashboard uses for your category, in English and Korean (for example `item: bank`, `topic: Banks in Korea`).
 2. **`brands.yaml`**: list each brand with every spelling you expect to see.
 3. Run `python extract.py --dry-run` on a few days of answers. It prints names that look like brands but aren't on your list, so you can add the real ones.
-4. The dashboard text is currently written for the coffee example (the "Coffee chain" labels and the page title in `dashboard/index.html`). Change those strings, and optionally add logos to `dashboard/logos/brands/`. Brands without a logo get colored initials.
+4. That's it for the dashboard: every label ("By bank", "Banks in Gemini answers", the page title) comes from `display`. Optionally add logos to `dashboard/logos/brands/`; brands without a logo get colored initials.
 
 Adding a model is a single entry in `config.yaml`. Adding a new provider is one function in `providers.py` that takes a question and returns the text and token counts.
 
@@ -138,7 +138,7 @@ The collector tests use fake AI providers and a fake database, so they run in un
 
 - [ ] Search-enabled mode with cited sources per answer
 - [x] Sentiment on the dashboard
-- [ ] Dashboard labels driven by config, so a new category needs no HTML edits
+- [x] Dashboard labels driven by config, so a new category needs no HTML edits
 - [ ] More models (Perplexity, Google AI Mode)
 
 ## Tech stack

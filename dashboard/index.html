@@ -10,8 +10,8 @@
     document.documentElement.dataset.theme = saved || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
   } catch { document.documentElement.dataset.theme = "light"; }
 </script>
-<title>AI Visibility Tracker · Coffee chains in Korea</title>
-<meta name="description" content="How often AI models mention each Korean coffee chain in their answers, tracked daily.">
+<title>AI Visibility Tracker</title>
+<meta name="description" content="How often AI models mention each brand in their answers, tracked daily.">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <style>
   :root {
@@ -249,13 +249,13 @@
   <div class="insights" id="insights" data-i18n-aria="findings" aria-label="Key findings"></div>
   <div class="card">
     <div class="top">
-      <span class="pill" data-i18n="pill">AI visibility · Coffee chains in Korea</span>
+      <span class="pill" data-i18n="pill">AI visibility</span>
       <span class="fig" id="fig">FIGURE 1</span>
     </div>
 
     <div class="tabs" role="tablist">
       <button role="tab" id="tab-model" aria-selected="true" data-i18n="tabModel">By AI model</button>
-      <button role="tab" id="tab-brand" aria-selected="false" data-i18n="tabBrand">By coffee chain</button>
+      <button role="tab" id="tab-brand" aria-selected="false" data-i18n="tabBrand">By brand</button>
     </div>
 
     <div class="controls" id="controls-model">
@@ -265,7 +265,7 @@
       </div>
     </div>
     <div class="controls" id="controls-brand" hidden>
-      <label class="control"><span data-i18n="chain">Coffee chain</span> <select id="sel-brand"></select></label>
+      <label class="control"><span data-i18n="chain">Brand</span> <select id="sel-brand"></select></label>
     </div>
     <div class="controls">
       <div class="control"><span data-i18n="chart">Chart</span>
@@ -294,7 +294,7 @@
     <p class="rank-sub" id="rank-sub"></p>
     <table class="rank">
       <thead><tr>
-        <th data-i18n="rank">Rank</th><th id="rank-col">Coffee chain</th>
+        <th data-i18n="rank">Rank</th><th id="rank-col">Brand</th>
         <th class="num" data-i18n="visibility">Visibility</th>
         <th class="num" data-i18n="avgOrder" data-i18n-title="avgOrderTip">Avg. order ⓘ</th>
         <th class="num" data-i18n="consistency" data-i18n-title="consistencyTip">Consistency ⓘ</th>
@@ -334,7 +334,7 @@
     </div>
     <p class="rank-sub" data-i18n="ansSub">The full answers behind the numbers. Pick a coffee chain to see every answer that names it, highlighted.</p>
     <div class="ans-controls">
-      <label class="control"><span data-i18n="chain">Coffee chain</span> <select id="ans-brand"></select></label>
+      <label class="control"><span data-i18n="chain">Brand</span> <select id="ans-brand"></select></label>
       <div class="control"><span data-i18n="aiModel">AI model</span> <div class="seg" id="ans-model"></div></div>
     </div>
     <p class="ans-count" id="ans-count"></p>
@@ -427,28 +427,28 @@ const pct = (v) => `${v.toFixed(1)}%`;
 // ---------- language (English default, Korean option) ----------
 const I18N = {
   en: {
-    title: "AI Visibility Tracker · Coffee chains in Korea", findings: "Key findings", theme: "Light / dark mode",
-    pill: "AI visibility · Coffee chains in Korea", fig: (n) => `FIGURE ${n}`,
-    tabModel: "By AI model", tabBrand: "By coffee chain", aiModel: "AI model", showTop: "Show top",
-    chain: "Coffee chain", chart: "Chart", all: "All", soon: "soon",
+    title: "AI Visibility Tracker · {Topic}", metaDesc: "AI visibility for {Topic}: how often AI models name each one in their answers, tracked daily.", findings: "Key findings", theme: "Light / dark mode",
+    pill: "AI visibility · {Topic}", fig: (n) => `FIGURE ${n}`,
+    tabModel: "By AI model", tabBrand: "By {item}", aiModel: "AI model", showTop: "Show top",
+    chain: "{Item}", chart: "Chart", all: "All", soon: "soon",
     day: "Daily", week: "Weekly", month: "Monthly", slope: "Start vs latest",
     rankBrand: "Brand ranking", rankModel: "AI model ranking", rank: "Rank", visibility: "Visibility",
     avgOrder: "Avg. order ⓘ", consistency: "Consistency ⓘ", change: "Change",
-    avgOrderTip: "Where it appears among the chains named in an answer (1 = named first). Lower is better.",
-    consistencyTip: "Some questions are asked 3 times a day. When the AI names this chain for one of them, how often it names it all 3 times (last 7 days). Higher = more stable answers.",
-    hmTitle: "Which questions bring up which chain", hmLegend: "100% of answers to that question", question: "Question",
+    avgOrderTip: "Where it appears among the {units} named in an answer (1 = named first). Lower is better.",
+    consistencyTip: "Some questions are asked 3 times a day. When the AI names this {unit} for one of them, how often it names it all 3 times (last 7 days). Higher = more stable answers.",
+    hmTitle: "Which questions bring up which {unit}", hmLegend: "100% of answers to that question", question: "Question",
     langTitle: "English vs Korean questions", askedEn: "Asked in English (hollow)", askedKo: "Asked in Korean (filled)",
     dgTitle: "Where the AIs disagree",
-    dgSub: "Chains whose visibility depends most on which AI you ask (latest period). Click one to see it across AI models.",
+    dgSub: "{Units} whose visibility depends most on which AI you ask (latest period). Click one to see it across AI models.",
     ansTitle: "What the AIs actually said",
-    ansSub: "The full answers behind the numbers. Pick a coffee chain to see every answer that names it, highlighted.",
+    ansSub: "The full answers behind the numbers. Pick a {item} to see every answer that names it, highlighted.",
     allAnswers: "All answers", noData: "No data yet.", noMatch: "No answers match these filters.",
     perUnit: { day: "per day", week: "per week", month: "per month" },
     cmpUnit: { day: "latest day vs first day", week: "latest week vs first week", month: "latest month vs first month" },
     unitWord: { day: "day", week: "week", month: "month" },
-    headModel: (m) => `Coffee chains in ${m} answers`, headBrand: (b) => `${b} across AI models`,
-    subTrendModel: (m, mode, a, b) => `Share of ${m} answers that mention each coffee chain, ${I18N.en.perUnit[mode]} · ${a} to ${b} · change = ${I18N.en.cmpUnit[mode]}`,
-    subSlopeModel: (m, n, a, b) => `Share of ${m} answers that mention each coffee chain · ${n} questions compared · ${a} vs ${b}`,
+    headModel: (m) => `{Items} in ${m} answers`, headBrand: (b) => `${b} across AI models`,
+    subTrendModel: (m, mode, a, b) => `Share of ${m} answers that mention each {item}, ${I18N.en.perUnit[mode]} · ${a} to ${b} · change = ${I18N.en.cmpUnit[mode]}`,
+    subSlopeModel: (m, n, a, b) => `Share of ${m} answers that mention each {item} · ${n} questions compared · ${a} vs ${b}`,
     subTrendBrand: (br, mode, a, b) => `Share of answers that mention ${br}, per AI model, ${I18N.en.perUnit[mode]} · ${a} to ${b} · change = ${I18N.en.cmpUnit[mode]}`,
     subSlopeBrand: (br, a, b) => `Share of answers that mention ${br}, per AI model · ${a} vs ${b}`,
     infoDay: (n, part) => `${n} answers${part ? " · partial day (quota)" : ""}`,
@@ -458,20 +458,20 @@ const I18N = {
     pts: (x) => `${x} pts`, pp: (x) => `${x}pp`,
     showTop10: "Show top 10", viewAll: (n) => `View all ${n}`, seeAnswers: "See the answers",
     sentiment: "Positive ⓘ",
-    sentimentTip: "Of the answers that name this chain (last 7 days), the share that recommend or praise it. The bar shows positive / neutral / negative. Labeled by an AI model, checked against hand labels.",
+    sentimentTip: "Of the answers that name this {unit} (last 7 days), the share that recommend or praise it. The bar shows positive / neutral / negative. Labeled by an AI model, checked against hand labels.",
     sentTip: (s) => `Positive ${Math.round(s.pos)}% · Neutral ${Math.round(s.neu)}% · Negative ${Math.round(s.neg)}% (${s.n} mentions labeled)`,
     sv_positive: "Positive: recommended or praised", sv_neutral: "Neutral: just mentioned", sv_negative: "Negative: criticized",
-    rankSubModel: (m, per) => `All coffee chains in ${m} answers · Visibility = share of answers that mention it · Change vs ${per}`,
+    rankSubModel: (m, per) => `All {items} in ${m} answers · Visibility = share of answers that mention it · Change vs ${per}`,
     rankSubBrand: (b) => `How often each AI model mentions ${b} · Change = latest vs start period, per model`,
     oneDay: "Only one day of data so far: change appears from day 2.",
     oneModel: "Only one AI model is tracked so far. ChatGPT, Claude and DeepSeek will appear here as their data is collected.",
-    kTop: "Most visible chain", sTop: (b, p) => `${b} appears in ${p} of AI answers`, dTop: (n) => `average across ${n} AI models, latest period`,
+    kTop: "Most visible {unit}", sTop: (b, p) => `${b} appears in ${p} of AI answers`, dTop: (n) => `average across ${n} AI models, latest period`,
     kRise: "Biggest rise", kDrop: "Biggest drop", sMove: (b, s, x, m) => `${b} ${s}${x} pts on ${m}`,
     kGap: "AIs disagree most on", dGap: (x) => `${x} points apart`,
     kLang: "Language gap", sLang: (b, ko, en) => `${b}: ${ko} in Korean answers vs ${en} in English`,
     dLang: (m, d) => `${m}, last ${d} day${d > 1 ? "s" : ""}`,
     upTo: (d) => `up to ${d}`, apart: (x) => `<b>${x} pts</b>apart`, seeAcross: (b) => `See ${b} across AI models`,
-    hmSubModel: (m, n) => `Share of ${m} answers to each question that name the chain · top ${n} chains`,
+    hmSubModel: (m, n) => `Share of ${m} answers to each question that name the {unit} · top ${n} {units}`,
     hmSubBrand: (b) => `How often each AI names ${b} for each question`,
     lastDays: (d) => `last ${d} day${d > 1 ? "s" : ""}`,
     langSubModel: (m, en, ko) => `Same topics asked in English (${en} answers) and Korean (${ko} answers) to ${m}. Korean has fewer questions, so its numbers move more.`,
@@ -479,35 +479,35 @@ const I18N = {
     langVals: (en, ko) => `EN <b>${en}</b> · KO <b>${ko}</b>`, langDiff: (d) => `${d} pts in Korean`,
     allModels: "all AI models",
     ansCountHit: (h, p, who, b) => `${h} of ${p} answers from ${who} name ${b}`, ansCount: (p, who) => `${p} answers from ${who}`,
-    answeredBy: (v) => ` (answered by ${v})`, namedNth: (i, n) => `named #${i} of ${n}`, chainsNamed: (n) => `${n} chains named`,
+    answeredBy: (v) => ` (answered by ${v})`, namedNth: (i, n) => `named #${i} of ${n}`, chainsNamed: (n) => `${n} {units} named`,
     showMore: (n) => `Show more (${n} left)`, soonTip: (name) => `${name}: data collection not started yet`,
     source: "Source: ",
-    sourceText: "aeo-tracker. Each AI model is asked the same coffee questions (English + Korean) every day via its API; a brand counts as mentioned if it appears in the answer (matched against an approved brand list; 100% precision, 95.6% recall on hand-labeled answers). API answers can differ from what app users see. ",
+    sourceText: "aeo-tracker. Each AI model is asked the same {subject} questions (English + Korean) every day via its API; a brand counts as mentioned if it appears in the answer (matched against an approved brand list; 100% precision, 95.6% recall on hand-labeled answers). API answers can differ from what app users see. ",
     updated: (u) => `Updated ${u} KST · Colors identify brands; logos are trademarks of their respective owners, used for identification only; no affiliation.`,
   },
   ko: {
-    title: "AI 노출도 트래커 · 한국 커피 체인", findings: "주요 발견", theme: "라이트 / 다크 모드",
-    pill: "AI 노출도 · 한국 커피 체인", fig: (n) => `그림 ${n}`,
-    tabModel: "AI 모델별", tabBrand: "커피 체인별", aiModel: "AI 모델", showTop: "상위",
-    chain: "커피 체인", chart: "차트", all: "전체", soon: "준비 중",
+    title: "AI 노출도 트래커 · {Topic}", metaDesc: "{Topic}의 AI 노출도: AI 모델이 답변에서 각각을 얼마나 자주 언급하는지 매일 추적합니다.", findings: "주요 발견", theme: "라이트 / 다크 모드",
+    pill: "AI 노출도 · {Topic}", fig: (n) => `그림 ${n}`,
+    tabModel: "AI 모델별", tabBrand: "{item}별", aiModel: "AI 모델", showTop: "상위",
+    chain: "{item}", chart: "차트", all: "전체", soon: "준비 중",
     day: "일별", week: "주별", month: "월별", slope: "처음 vs 최근",
     rankBrand: "브랜드 순위", rankModel: "AI 모델 순위", rank: "순위", visibility: "노출도",
     avgOrder: "평균 순서 ⓘ", consistency: "일관성 ⓘ", change: "변화",
-    avgOrderTip: "답변에 나온 체인들 중 몇 번째로 언급됐는지의 평균입니다 (1 = 가장 먼저 언급). 낮을수록 좋습니다.",
-    consistencyTip: "일부 질문은 하루에 3번 묻습니다. AI가 그 질문에서 이 체인을 언급했을 때, 3번 모두 언급한 비율입니다 (최근 7일). 높을수록 답변이 안정적입니다.",
-    hmTitle: "어떤 질문에서 어떤 체인이 언급될까", hmLegend: "해당 질문 답변의 100%", question: "질문",
+    avgOrderTip: "답변에 나온 {unit}들 중 몇 번째로 언급됐는지의 평균입니다 (1 = 가장 먼저 언급). 낮을수록 좋습니다.",
+    consistencyTip: "일부 질문은 하루에 3번 묻습니다. AI가 그 질문에서 이 {unit}을 언급했을 때, 3번 모두 언급한 비율입니다 (최근 7일). 높을수록 답변이 안정적입니다.",
+    hmTitle: "어떤 질문에서 어떤 {unit}이 언급될까", hmLegend: "해당 질문 답변의 100%", question: "질문",
     langTitle: "영어 질문 vs 한국어 질문", askedEn: "영어로 질문 (빈 점)", askedKo: "한국어로 질문 (채운 점)",
-    dgTitle: "AI마다 답이 갈리는 체인",
-    dgSub: "어떤 AI에 묻느냐에 따라 노출도가 가장 크게 달라지는 체인입니다 (최근 기간). 클릭하면 AI 모델별로 볼 수 있습니다.",
+    dgTitle: "AI마다 답이 갈리는 {unit}",
+    dgSub: "어떤 AI에 묻느냐에 따라 노출도가 가장 크게 달라지는 {unit}입니다 (최근 기간). 클릭하면 AI 모델별로 볼 수 있습니다.",
     ansTitle: "AI가 실제로 한 답변",
-    ansSub: "숫자 뒤에 있는 실제 답변입니다. 커피 체인을 고르면 그 체인을 언급한 답변을 모두 강조해서 보여줍니다.",
+    ansSub: "숫자 뒤에 있는 실제 답변입니다. {item}을 고르면 그 {unit}을 언급한 답변을 모두 강조해서 보여줍니다.",
     allAnswers: "전체 답변", noData: "아직 데이터가 없습니다.", noMatch: "조건에 맞는 답변이 없습니다.",
     perUnit: { day: "일별", week: "주별", month: "월별" },
     cmpUnit: { day: "마지막 날 vs 첫날", week: "최근 주 vs 첫 주", month: "최근 달 vs 첫 달" },
     unitWord: { day: "날", week: "주", month: "달" },
-    headModel: (m) => `${m} 답변 속 커피 체인`, headBrand: (b) => `AI 모델별 ${b}`,
-    subTrendModel: (m, mode, a, b) => `${m} 답변 중 각 커피 체인을 언급한 비율 (${I18N.ko.perUnit[mode]}) · ${a} ~ ${b} · 변화 = ${I18N.ko.cmpUnit[mode]}`,
-    subSlopeModel: (m, n, a, b) => `${m} 답변 중 각 커피 체인을 언급한 비율 · 비교한 질문 ${n}개 · ${a} vs ${b}`,
+    headModel: (m) => `${m} 답변 속 {item}`, headBrand: (b) => `AI 모델별 ${b}`,
+    subTrendModel: (m, mode, a, b) => `${m} 답변 중 각 {item}을 언급한 비율 (${I18N.ko.perUnit[mode]}) · ${a} ~ ${b} · 변화 = ${I18N.ko.cmpUnit[mode]}`,
+    subSlopeModel: (m, n, a, b) => `${m} 답변 중 각 {item}을 언급한 비율 · 비교한 질문 ${n}개 · ${a} vs ${b}`,
     subTrendBrand: (br, mode, a, b) => `AI 모델별 ${br} 언급 비율 (${I18N.ko.perUnit[mode]}) · ${a} ~ ${b} · 변화 = ${I18N.ko.cmpUnit[mode]}`,
     subSlopeBrand: (br, a, b) => `AI 모델별 ${br} 언급 비율 · ${a} vs ${b}`,
     infoDay: (n, part) => `답변 ${n}개${part ? " · 일부만 수집된 날 (할당량)" : ""}`,
@@ -517,20 +517,20 @@ const I18N = {
     pts: (x) => `${x}%p`, pp: (x) => `${x}%p`,
     showTop10: "상위 10개만 보기", viewAll: (n) => `전체 ${n}개 보기`, seeAnswers: "답변 보기",
     sentiment: "긍정 ⓘ",
-    sentimentTip: "이 체인을 언급한 답변 중 추천하거나 칭찬한 비율입니다 (최근 7일). 막대는 긍정 / 중립 / 부정을 보여줍니다. AI 모델이 분류하고 직접 만든 라벨로 정확도를 확인했습니다.",
+    sentimentTip: "이 {unit}을 언급한 답변 중 추천하거나 칭찬한 비율입니다 (최근 7일). 막대는 긍정 / 중립 / 부정을 보여줍니다. AI 모델이 분류하고 직접 만든 라벨로 정확도를 확인했습니다.",
     sentTip: (s) => `긍정 ${Math.round(s.pos)}% · 중립 ${Math.round(s.neu)}% · 부정 ${Math.round(s.neg)}% (라벨된 언급 ${s.n}개)`,
     sv_positive: "긍정: 추천하거나 칭찬함", sv_neutral: "중립: 언급만 함", sv_negative: "부정: 비판함",
-    rankSubModel: (m, per) => `${m} 답변 속 모든 커피 체인 · 노출도 = 해당 체인을 언급한 답변 비율 · ${per} 대비 변화`,
+    rankSubModel: (m, per) => `${m} 답변 속 모든 {item} · 노출도 = 해당 {unit}을 언급한 답변 비율 · ${per} 대비 변화`,
     rankSubBrand: (b) => `AI 모델별 ${b} 언급 빈도 · 변화 = 모델별 처음 기간 대비 최근 기간`,
     oneDay: "아직 하루치 데이터만 있습니다. 변화는 둘째 날부터 표시됩니다.",
     oneModel: "아직 AI 모델 하나만 추적 중입니다. 다른 모델은 데이터가 쌓이면 나타납니다.",
-    kTop: "가장 많이 노출된 체인", sTop: (b, p) => `AI 답변의 ${p}에 ${b} 등장`, dTop: (n) => `AI 모델 ${n}개 평균, 최근 기간`,
-    kRise: "가장 크게 오른 체인", kDrop: "가장 크게 내린 체인", sMove: (b, s, x, m) => `${m}에서 ${b} ${s}${x}%p`,
-    kGap: "AI 간 차이가 가장 큰 체인", dGap: (x) => `${x}%p 차이`,
+    kTop: "가장 많이 노출된 {unit}", sTop: (b, p) => `AI 답변의 ${p}에 ${b} 등장`, dTop: (n) => `AI 모델 ${n}개 평균, 최근 기간`,
+    kRise: "가장 크게 오른 {unit}", kDrop: "가장 크게 내린 {unit}", sMove: (b, s, x, m) => `${m}에서 ${b} ${s}${x}%p`,
+    kGap: "AI 간 차이가 가장 큰 {unit}", dGap: (x) => `${x}%p 차이`,
     kLang: "언어별 차이", sLang: (b, ko, en) => `${b}: 한국어 답변 ${ko} vs 영어 답변 ${en}`,
     dLang: (m, d) => `${m}, 최근 ${d}일`,
     upTo: (d) => `${d}까지`, apart: (x) => `<b>${x}%p</b>차이`, seeAcross: (b) => `AI 모델별 ${b} 보기`,
-    hmSubModel: (m, n) => `${m} 답변에서 질문별 체인 언급 비율 · 상위 ${n}개 체인`,
+    hmSubModel: (m, n) => `${m} 답변에서 질문별 {unit} 언급 비율 · 상위 ${n}개 {unit}`,
     hmSubBrand: (b) => `질문별 각 AI의 ${b} 언급 비율`,
     lastDays: (d) => `최근 ${d}일`,
     langSubModel: (m, en, ko) => `같은 주제를 영어(답변 ${en}개)와 한국어(답변 ${ko}개)로 ${m}에 물었습니다. 한국어 질문이 적어서 수치 변동이 더 큽니다.`,
@@ -538,10 +538,10 @@ const I18N = {
     langVals: (en, ko) => `영어 <b>${en}</b> · 한국어 <b>${ko}</b>`, langDiff: (d) => `한국어에서 ${d}%p`,
     allModels: "모든 AI 모델",
     ansCountHit: (h, p, who, b) => `${who} 답변 ${p}개 중 ${h}개가 ${b} 언급`, ansCount: (p, who) => `${who} 답변 ${p}개`,
-    answeredBy: (v) => ` (${v} 답변)`, namedNth: (i, n) => `${n}개 중 ${i}번째 언급`, chainsNamed: (n) => `체인 ${n}개 언급`,
+    answeredBy: (v) => ` (${v} 답변)`, namedNth: (i, n) => `${n}개 중 ${i}번째 언급`, chainsNamed: (n) => `{unit} ${n}개 언급`,
     showMore: (n) => `더 보기 (${n}개 남음)`, soonTip: (name) => `${name}: 아직 데이터 수집 전`,
     source: "출처: ",
-    sourceText: "aeo-tracker. 각 AI 모델에 매일 같은 커피 질문(영어 + 한국어)을 API로 묻습니다. 답변에 브랜드가 나오면 언급으로 셉니다 (승인된 브랜드 목록과 대조, 직접 라벨링한 답변 기준 정밀도 100%, 재현율 95.6%). API 답변은 앱 사용자가 보는 답변과 다를 수 있습니다. ",
+    sourceText: "aeo-tracker. 각 AI 모델에 매일 같은 {subject} 질문(영어 + 한국어)을 API로 묻습니다. 답변에 브랜드가 나오면 언급으로 셉니다 (승인된 브랜드 목록과 대조, 직접 라벨링한 답변 기준 정밀도 100%, 재현율 95.6%). API 답변은 앱 사용자가 보는 답변과 다를 수 있습니다. ",
     updated: (u) => `업데이트 ${u} (KST) · 색상은 브랜드 구분용이며, 로고는 각 소유자의 상표로 식별 목적으로만 사용합니다. 제휴 관계 없음.`,
   },
 };
@@ -550,9 +550,32 @@ let LANG = (() => {
   if (q === "ko" || q === "en") return q;
   try { return localStorage.getItem("aeo-lang") === "ko" ? "ko" : "en"; } catch { return "en"; }
 })();
+// What is being tracked comes from config.yaml (display:) via metrics.json, so the same page
+// works for any category. Until the data loads, generic words are used.
+const DISPLAY_DEFAULT = {
+  en: { topic: "Tracked brands", item: "brand", items: "brands", unit: "brand", units: "brands", subject: "" },
+  ko: { topic: "추적 브랜드", item: "브랜드", items: "브랜드", unit: "브랜드", units: "브랜드", subject: "" },
+};
+const cap = (w) => (w ? w[0].toUpperCase() + w.slice(1) : w);
+function display() {
+  const d = (state.data && state.data.display) || {};
+  const w = { ...DISPLAY_DEFAULT[LANG], ...(d[LANG] || {}) };
+  const plural = (x) => (LANG === "en" ? `${x}s` : x);           // config may leave out the plural
+  if (d[LANG] && d[LANG].item && !d[LANG].items) w.items = plural(w.item);
+  if (d[LANG] && d[LANG].unit && !d[LANG].units) w.units = plural(w.unit);
+  return w;
+}
+function fill(str) {
+  if (typeof str !== "string" || !str.includes("{")) return str;
+  const w = display();
+  const items = w.items || w.item, units = w.units || w.unit;
+  const map = { Topic: w.topic, item: w.item, items, unit: w.unit, units, subject: w.subject || "",
+                Item: cap(w.item), Items: cap(items), Unit: cap(w.unit), Units: cap(units) };
+  return str.replace(/\{(\w+)\}/g, (m, k) => (k in map ? map[k] : m)).replace(/ {2,}/g, " ");
+}
 function t(key, ...args) {
   const v = I18N[LANG][key] ?? I18N.en[key];
-  return typeof v === "function" ? v(...args) : v;
+  return fill(typeof v === "function" ? v(...args) : v);
 }
 const locale = () => (LANG === "ko" ? "ko-KR" : "en-US");
 // coffee chains show their Korean name in the Korean UI (from brands.yaml); keys stay English
@@ -1338,6 +1361,7 @@ function buildChrome() {
 function applyStatic() {
   document.documentElement.lang = LANG;
   document.title = t("title");
+  document.querySelector('meta[name="description"]').content = t("metaDesc");
   for (const el of document.querySelectorAll("[data-i18n]")) el.textContent = t(el.dataset.i18n);
   for (const el of document.querySelectorAll("[data-i18n-title]")) el.title = t(el.dataset.i18nTitle);
   for (const el of document.querySelectorAll("[data-i18n-aria]")) el.setAttribute("aria-label", t(el.dataset.i18nAria));
@@ -1378,6 +1402,7 @@ applyStatic();
 
 function setup(data) {
   state.data = data;
+  applyStatic();                    // fill in the category words from the data (config.yaml display:)
   const models = Object.entries(data.models);
   if (!models.length) { $("chart").innerHTML = `<div class="empty">${t("noData")}</div>`; return; }
   state.model = models[0][0];
