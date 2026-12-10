@@ -3,6 +3,7 @@
 mention rate = answers that mention the brand / all answers   (in that period, for that model)
 avg order    = where the brand appears among the chains named in an answer (1 = first),
                averaged over the answers that mention it
+health       = answers collected per model per day (last 14 days) vs what a full day should have
 sentiment    = of the mentions labeled by sentiment.py (last 7 days): share positive / neutral / negative
 stability    = from repeat samples: when the AI names a brand for a question, how often it names it
                in every repeat of that question (last 7 days)
@@ -77,6 +78,37 @@ JOIN mentions m ON m.answer_id = r.id AND m.extractor = %s
 LEFT JOIN sentiments s ON s.answer_id = r.id AND s.brand = m.brand
 WHERE r.error IS NULL AND r.sample = 1 AND r.run_date > CURRENT_DATE - 7
 """
+
+
+# How many answers each model got per day (last 14 days), for the data health card
+HEALTH_SQL = """
+SELECT run_date::text, model,
+       count(*) FILTER (WHERE error IS NULL AND sample = 1),
+       count(*) FILTER (WHERE error IS NULL AND sample > 1),
+       count(*) FILTER (WHERE error IS NOT NULL)
+FROM raw_answers WHERE run_date > CURRENT_DATE - 14
+GROUP BY 1, 2
+"""
+
+
+def expected_per_day():
+    """(daily questions, repeat answers) a full day should have, from config.yaml."""
+    import yaml
+    with open("config.yaml", encoding="utf-8") as f:
+        cfg = yaml.safe_load(f)
+    rep = cfg.get("repeat") or {}
+    ids = {q["id"] for q in cfg["questions"]}
+    repeats = len(ids & set(rep.get("questions", []))) * max(0, int(rep.get("times", 1)) - 1)
+    return len(cfg["questions"]), repeats
+
+
+def compute_health(rows, expected, expected_repeats):
+    """rows: (date, model, ok daily, ok repeats, failed) -> per model, one entry per day (None = no run)."""
+    dates = sorted({r[0] for r in rows})
+    cells = {(d, m): {"ok": ok, "rep": rep, "failed": failed} for d, m, ok, rep, failed in rows}
+    models = sorted({r[1] for r in rows})
+    return {"dates": dates, "expected": expected, "expected_repeats": expected_repeats,
+            "models": {m: [cells.get((d, m)) for d in dates] for m in models}}
 
 
 def compute_sentiment(rows):
@@ -316,6 +348,7 @@ def main():
         with psycopg.connect(os.environ["DATABASE_URL"]) as conn:
             stab = compute_stability(conn.execute(REPEATS_SQL, (EXTRACTOR,)).fetchall())
             sent = compute_sentiment(conn.execute(SENTIMENT_SQL, (EXTRACTOR,)).fetchall())
+            data["health"] = compute_health(conn.execute(HEALTH_SQL).fetchall(), *expected_per_day())
         for m, s in stab.items():
             if m in data["models"]:
                 data["models"][m]["stability"] = s

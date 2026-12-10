@@ -111,3 +111,14 @@ def test_dashboard_words_come_from_config(two_days):
     assert out["display"]["en"]["item"] == "coffee chain"
     assert out["display"]["ko"]["unit"] == "체인"
     assert out["category"] == "Coffee chains in Korea"
+
+
+def test_health_has_one_cell_per_model_per_day():
+    from export_metrics import compute_health, expected_per_day
+    rows = [("2026-12-09", "claude", 15, 0, 0), ("2026-12-09", "gpt", 20, 20, 0),
+            ("2026-12-10", "gpt", 20, 0, 1)]
+    h = compute_health(rows, 20, 20)
+    assert h["dates"] == ["2026-12-09", "2026-12-10"]
+    assert h["models"]["claude"] == [{"ok": 15, "rep": 0, "failed": 0}, None]   # no Claude run on Dec 10
+    assert h["models"]["gpt"][1] == {"ok": 20, "rep": 0, "failed": 1}
+    assert expected_per_day() == (20, 20)        # 20 questions; 10 repeat questions x 2 extra samples

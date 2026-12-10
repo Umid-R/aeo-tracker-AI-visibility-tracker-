@@ -113,6 +113,17 @@
   .rank .chg.up { color: var(--up); } .rank .chg.down { color: var(--down); } .rank .chg.flat { color: var(--flat); }
   .rank .dim { color: var(--faint); font-weight: 500; }
   .rank.no-sent .sent { display: none; }
+  table.health { border-collapse: separate; border-spacing: 3px; font-size: 12px; width: 100%; min-width: 560px; }
+  .health th { font-weight: 600; color: var(--faint); padding: 2px 0 6px; text-align: center; white-space: nowrap; }
+  .health th.m, .health td.m { text-align: left; color: var(--ink); font-weight: 700; font-size: 13px; padding-right: 10px;
+                               white-space: nowrap; position: sticky; left: 0; background: var(--card); }
+  .health td.c { text-align: center; font-weight: 700; border-radius: 6px; height: 30px; font-variant-numeric: tabular-nums; }
+  .health .full, .health-key .full { background: var(--up-bg); color: var(--up); }
+  .health .part, .health-key .part { background: var(--hl); color: var(--ink); }
+  .health .none, .health-key .none { background: var(--down-bg); color: var(--down); }
+  .health .off { background: var(--grid-soft); color: var(--faint); }
+  .health-key { display: flex; gap: 16px; flex-wrap: wrap; margin-top: 10px; font-size: 12px; color: var(--muted); }
+  .health-key i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; }
   .snt { display: inline-flex; width: 56px; height: 6px; border-radius: 3px; overflow: hidden; background: var(--grid-soft);
          vertical-align: middle; margin-right: 8px; }
   .snt i { display: block; height: 100%; }
@@ -341,6 +352,17 @@
     <div id="ans-list"></div>
     <button class="more" id="ans-more" type="button" hidden></button>
   </div>
+
+  <div class="card" id="health-card" hidden>
+    <div class="rank-head"><h2 data-i18n="hTitle">Data health</h2><span class="period" id="health-period"></span></div>
+    <p class="rank-sub" id="health-sub"></p>
+    <div class="hm-wrap"><table class="health" id="health"></table></div>
+    <div class="health-key">
+      <span><i class="full"></i><span data-i18n="hFull">Full day</span></span>
+      <span><i class="part"></i><span data-i18n="hPart">Partial (limits or timeouts)</span></span>
+      <span><i class="none"></i><span data-i18n="hNone">No answers</span></span>
+    </div>
+  </div>
 </div>
 
 <script>
@@ -457,6 +479,10 @@ const I18N = {
     partialRow: (mode) => ` (partial ${I18N.en.unitWord[mode] || "day"})`,
     pts: (x) => `${x} pts`, pp: (x) => `${x}pp`,
     showTop10: "Show top 10", viewAll: (n) => `View all ${n}`, seeAnswers: "See the answers",
+    hTitle: "Data health", hFull: "Full day", hPart: "Partial (limits or timeouts)", hNone: "No answers",
+    hSub: (n, r) => `Answers each AI model returned per day, out of ${n} questions${r ? ` (+${r} repeat answers for consistency)` : ""}. Free-tier limits and timeouts leave gaps; they are shown here, not hidden. Numbers are the daily answers.`,
+    hTip: (d, c, n, r) => `${d}: ${c.ok}/${n} daily answers` + (r ? ` · ${c.rep}/${r} repeats` : "") + (c.failed ? ` · ${c.failed} failed` : ""),
+    hOff: (d) => `${d}: no run for this model`,
     sentiment: "Positive ⓘ",
     sentimentTip: "Of the answers that name this {unit} (last 7 days), the share that recommend or praise it. The bar shows positive / neutral / negative. Labeled by an AI model, checked against hand labels.",
     sentTip: (s) => `Positive ${Math.round(s.pos)}% · Neutral ${Math.round(s.neu)}% · Negative ${Math.round(s.neg)}% (${s.n} mentions labeled)`,
@@ -516,6 +542,10 @@ const I18N = {
     partialRow: () => " (일부 수집)",
     pts: (x) => `${x}%p`, pp: (x) => `${x}%p`,
     showTop10: "상위 10개만 보기", viewAll: (n) => `전체 ${n}개 보기`, seeAnswers: "답변 보기",
+    hTitle: "데이터 상태", hFull: "전체 수집", hPart: "일부 수집 (한도 또는 시간 초과)", hNone: "답변 없음",
+    hSub: (n, r) => `AI 모델별로 하루에 받은 답변 수입니다 (질문 ${n}개${r ? `, 일관성 측정용 반복 답변 +${r}개` : ""}). 무료 한도와 시간 초과로 생긴 빈칸도 숨기지 않고 보여줍니다. 숫자는 일일 답변 수입니다.`,
+    hTip: (d, c, n, r) => `${d}: 일일 답변 ${c.ok}/${n}` + (r ? ` · 반복 ${c.rep}/${r}` : "") + (c.failed ? ` · 실패 ${c.failed}` : ""),
+    hOff: (d) => `${d}: 이 모델은 실행되지 않음`,
     sentiment: "긍정 ⓘ",
     sentimentTip: "이 {unit}을 언급한 답변 중 추천하거나 칭찬한 비율입니다 (최근 7일). 막대는 긍정 / 중립 / 부정을 보여줍니다. AI 모델이 분류하고 직접 만든 라벨로 정확도를 확인했습니다.",
     sentTip: (s) => `긍정 ${Math.round(s.pos)}% · 중립 ${Math.round(s.neu)}% · 부정 ${Math.round(s.neg)}% (라벨된 언급 ${s.n}개)`,
@@ -1009,6 +1039,34 @@ function heatColor(v) {     // 0..100 -> light grey to deep green; dark text on 
   return { bg: `rgb(${mix(a[0], b[0])}, ${mix(a[1], b[1])}, ${mix(a[2], b[2])})`, fg: t > 0.55 ? "#fff" : "var(--ink)" };
 }
 
+// Answers collected per model per day: shows the free-tier gaps instead of hiding them
+function renderHealth() {
+  const h = state.data.health, card = $("health-card");
+  if (!h || !h.dates || !h.dates.length) { card.hidden = true; return; }
+  card.hidden = false;
+  $("health-period").textContent = fmtPeriod({ from: h.dates[0], to: h.dates[h.dates.length - 1] });
+  $("health-sub").textContent = t("hSub", h.expected, h.expected_repeats);
+  const tbl = $("health"); tbl.innerHTML = "";
+  const head = tbl.insertRow();
+  head.appendChild(Object.assign(document.createElement("th"), { className: "m" }));
+  for (const d of h.dates) head.appendChild(Object.assign(document.createElement("th"), { textContent: fmtDate(d) }));
+  const order = Object.keys(state.data.models);                  // same order as the rest of the page
+  const rank = (m) => (order.includes(m) ? order.indexOf(m) : 99);
+  const names = Object.keys(h.models).sort((a, b) => rank(a) - rank(b));
+  for (const m of names) {
+    const tr = tbl.insertRow();
+    const label = state.data.models[m] ? state.data.models[m].label : modelLabel(m);
+    tr.appendChild(Object.assign(document.createElement("td"), { className: "m", textContent: label }));
+    h.models[m].forEach((c, j) => {
+      const td = tr.insertCell(); td.className = "c";
+      if (!c) { td.classList.add("off"); td.textContent = "–"; td.title = t("hOff", fmtDate(h.dates[j])); return; }
+      td.classList.add(c.ok === 0 ? "none" : c.ok >= h.expected ? "full" : "part");   // repeats: in the tooltip
+      td.textContent = c.ok;
+      td.title = t("hTip", fmtDate(h.dates[j]), c, h.expected, h.expected_repeats);
+    });
+  }
+}
+
 function renderHeatmap() {
   const qs = state.data.questions; const card = $("hm-card");
   if (!qs) { card.hidden = true; return; }
@@ -1375,7 +1433,7 @@ function setLang(lang) {
   const u = new URL(location.href); u.searchParams.set("lang", lang); history.replaceState(null, "", u);
   applyStatic();
   if (!state.data) return;
-  buildChrome(); renderInsights(); renderDisagree();
+  buildChrome(); renderInsights(); renderDisagree(); renderHealth();
   if (state.answers) setupAnswers(state.answers);
   render();
 }
@@ -1383,7 +1441,7 @@ for (const b of document.querySelectorAll("#seg-lang button")) b.onclick = () =>
 
 function rerender() {
   if (!state.data) return;
-  buildChrome(); renderInsights(); renderDisagree();
+  buildChrome(); renderInsights(); renderDisagree(); renderHealth();
   if (state.answers) setupAnswers(state.answers);
   render();
 }
@@ -1417,7 +1475,7 @@ function setup(data) {
   $("tab-model").onclick = () => { state.view = "model"; render(); };
   $("tab-brand").onclick = () => { state.view = "brand"; render(); };
   buildChrome();
-  renderInsights(); renderDisagree();
+  renderInsights(); renderDisagree(); renderHealth();
   render();
 }
 

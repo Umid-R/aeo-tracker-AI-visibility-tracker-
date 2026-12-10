@@ -34,6 +34,7 @@ A static page (HTML + JavaScript, no framework), deployed on Vercel. It redeploy
 - **Key findings cards** generated from the data: the leader, the biggest mover, the language gap and where the AI models disagree
 - **Trend chart** with Daily, Weekly, Monthly and Start vs latest views, per AI model or per brand
 - **Ranking table** with visibility, average order, consistency and change
+- **Data health:** answers collected per AI model per day, so gaps from free-tier limits are visible instead of hidden
 - **Answer browser:** read the full AI answers behind every number, with the brand highlighted
 - **English / 한국어** switch for the whole interface
 
