@@ -2,7 +2,7 @@ name: Daily AEO run
 
 on:
   schedule:
-    # 09:23 UTC = 18:23 Korea time, after the Gemini free-tier quota resets (~17:00 KST).
+    # 12:33 UTC = 21:33 Korea time, after the Gemini free-tier quota resets (~17:00 KST).
     # (Off the hour on purpose: GitHub delays jobs scheduled at :00 the most.)
     - cron: "33 12 * * *"
   workflow_dispatch: {}   # adds a "Run workflow" button for manual runs
@@ -13,9 +13,8 @@ permissions:
 jobs:
   run:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 45
     env:
-      G    env:
       GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
       OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
       ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
@@ -38,6 +37,10 @@ jobs:
       - name: Extract brands (v1)
         if: always()          # still extract whatever was collected, even if run.py failed
         run: python extract.py
+
+      - name: Label sentiment
+        if: always()
+        run: python sentiment.py
 
       - name: Export dashboard data
         if: always()
