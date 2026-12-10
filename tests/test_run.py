@@ -164,3 +164,33 @@ def test_per_minute_limit_is_retried_on_same_key(harness):
         return answer()
     db, calls, _ = harness({"openai": fn}, {"OPENAI_API_KEY": "o1"})
     assert len(db.ok("gpt-6-luna")) == 40 and len(calls) == 41
+
+
+def test_models_run_at_the_same_time(harness):
+    # Gemini's first answer waits until GPT has answered once. Run one after another,
+    # Gemini (first in config) would wait forever; run in parallel, both finish.
+    import threading
+    gpt_started = threading.Event()
+
+    def gemini(*a):
+        assert gpt_started.wait(timeout=5), "GPT never started while Gemini was running"
+        return answer()
+
+    def gpt(*a):
+        gpt_started.set()
+        return answer()
+    db, _, _ = harness({"gemini": gemini, "openai": gpt}, {"GEMINI_API_KEY": "g1", "OPENAI_API_KEY": "o1"})
+    assert len(db.ok("gemini-flash")) == 40 and len(db.ok("gpt-6-luna")) == 40
+
+
+def test_one_model_crashing_does_not_stop_the_others(harness, monkeypatch):
+    real = run.ask_with_fallback
+
+    def crash_gemini(ask, display, *a):
+        if display == "gemini-flash":
+            raise RuntimeError("unexpected bug")
+        return real(ask, display, *a)
+    monkeypatch.setattr(run, "ask_with_fallback", crash_gemini)
+    db, _, log = harness({"gemini": answer, "openai": answer}, {"GEMINI_API_KEY": "g1", "OPENAI_API_KEY": "o1"})
+    assert "[CRASH] gemini-flash" in log
+    assert len(db.ok("gpt-6-luna")) == 40

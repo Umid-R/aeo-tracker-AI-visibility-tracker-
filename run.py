@@ -24,8 +24,10 @@ after `overload_retry_wait` seconds, on a different key.
 import datetime
 import os
 import sys
+import threading
 import time
 import uuid
+from concurrent.futures import ThreadPoolExecutor
 
 import psycopg
 import yaml
@@ -164,29 +166,33 @@ def main():
     qid = lambda q: q["id"] + (f" #{q['sample']}" if q["sample"] > 1 else "")  # noqa: E731
     counts = {"ok": 0, "failed": 0, "skipped": 0}
 
-    with psycopg.connect(os.environ["DATABASE_URL"], autocommit=True) as conn:
+    lock = threading.Lock()             # models run in parallel threads; counts are shared
 
-        def save(model, q, result, error, served=None):
-            if result:
-                text, tin, tout = result
-                cost = ((tin or 0) * model["price_in"] + (tout or 0) * model["price_out"]) / 1_000_000
-            else:
-                text = tin = tout = cost = None
-            # A failed row is replaced if a later run the same day succeeds
-            if error is None:
-                conn.execute("DELETE FROM raw_answers WHERE run_date=%s AND model=%s AND question_id=%s AND sample=%s",
-                             (today, model["name"], q["id"], q["sample"]))
-            conn.execute(INSERT_SQL, (run_id, today, model["name"], q["id"], q["text"],
-                                      text, tin, tout, cost, error, served, q["sample"]))
-            counts["ok" if error is None else "failed"] += 1
-            return tout
+    def run_model(model):
+        # Each model gets its own database connection and its own thread: the three APIs are
+        # independent, so a run takes as long as the slowest model, not all of them added up.
+        with psycopg.connect(os.environ["DATABASE_URL"], autocommit=True) as conn:
+            def save(model, q, result, error, served=None):
+                if result:
+                    text, tin, tout = result
+                    cost = ((tin or 0) * model["price_in"] + (tout or 0) * model["price_out"]) / 1_000_000
+                else:
+                    text = tin = tout = cost = None
+                # A failed row is replaced if a later run the same day succeeds
+                if error is None:
+                    conn.execute("DELETE FROM raw_answers WHERE run_date=%s AND model=%s AND question_id=%s AND sample=%s",
+                                 (today, model["name"], q["id"], q["sample"]))
+                conn.execute(INSERT_SQL, (run_id, today, model["name"], q["id"], q["text"],
+                                          text, tin, tout, cost, error, served, q["sample"]))
+                with lock:
+                    counts["ok" if error is None else "failed"] += 1
+                return tout
 
-        for model in cfg["models"]:
             ask = PROVIDERS[model["provider"]]
             keys = api_keys(model["provider"])
             if not keys:
                 print(f"[SKIP] {model['name']}: {API_KEY_ENV[model['provider']]} not set")
-                continue
+                return
             # versions to try in order; a model without `fallback` just uses its own name
             versions = model.get("fallback") or [model["name"]]
             if len(keys) > 1 or len(versions) > 1:
@@ -207,7 +213,8 @@ def main():
             todo = []
             for i, q in enumerate(tasks):
                 if conn.execute(EXISTS_SQL, (today, model["name"], q["id"], q["sample"])).fetchone():
-                    counts["skipped"] += 1
+                    with lock:
+                        counts["skipped"] += 1
                 else:
                     todo.append((i, q))
 
@@ -266,6 +273,16 @@ def main():
                             print(f"[STOP] {model['name']}: every key is out of quota.")
                             break
                     time.sleep(pause)
+
+
+    def safe_run(model):
+        try:
+            run_model(model)
+        except Exception as e:           # one model crashing must not stop the others
+            print(f"[CRASH] {model['name']}: {type(e).__name__}: {e}")
+
+    with ThreadPoolExecutor(max_workers=len(cfg["models"])) as pool:
+        list(pool.map(safe_run, cfg["models"]))
 
     print(f"\nrun {run_id}: {counts['ok']} ok, {counts['failed']} failed, "
           f"{counts['skipped']} already done today")
