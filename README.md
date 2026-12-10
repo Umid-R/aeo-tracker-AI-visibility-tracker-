@@ -21,6 +21,7 @@ The tracker works for any category. You choose the questions and the list of bra
 | **Average order** | Where the brand appears among the brands named in an answer (1 = named first) |
 | **Change** | Visibility in the latest window vs the first window (up to 7 days each), so one noisy day doesn't swing it |
 | **Consistency** | The same question is asked 3 times a day. Of the times a brand appeared, how often did it appear in **all 3** answers? This separates a stable recommendation from a lucky one |
+| **Positive** | Of the answers that name the brand, the share that recommend or praise it (vs only mentioning or criticizing it) |
 | **English vs Korean** | Visibility split by question language. The same AI can favor different brands in each language |
 | **Per question** | A heatmap of which questions bring up which brand (for example "cheapest" vs "best for studying") |
 
@@ -47,11 +48,14 @@ flowchart LR
     C --> E[export_metrics.py<br/>compute metrics]
     E --> F[metrics.json<br/>answers.json]
     F --> G[Dashboard<br/>on Vercel]
+    C --> S[sentiment.py<br/>label the tone]
+    S --> C
 ```
 
 1. **Collect** (`run.py`). Sends every question to every model through its official API and saves the raw answer, token counts, cost and the exact model version that answered.
 2. **Extract** (`extract.py`). Matches each answer against `brands.yaml`, which lists every spelling of each brand (English and Korean). It keeps the order in which brands first appear. Because this step is deterministic and free, every run rebuilds it over the full history, so a fix to the brand list applies to all past answers.
-3. **Export** (`export_metrics.py`). Computes the metrics and writes two JSON files that the dashboard reads. The job commits them, which triggers a redeploy.
+3. **Sentiment** (`sentiment.py`). For each brand an answer names, a cheap model labels the tone: positive (recommended or praised), neutral (just listed) or negative (criticized). Several answers go in one request, the reply is validated pair by pair, and each answer is labeled once. `python sentiment.py --score` compares the labels with hand labels.
+4. **Export** (`export_metrics.py`). Computes the metrics and writes two JSON files that the dashboard reads. The job commits them, which triggers a redeploy.
 
 ### Making it reliable on a free tier
 
@@ -127,13 +131,13 @@ The collector tests use fake AI providers and a fake database, so they run in un
 
 - **API, not the app.** Answers come from the plain APIs **without web search**. The ChatGPT and Gemini apps often search the web and cite sources, so what app users see can differ. The natural next step is a search-enabled mode that also records **which websites each AI cited**; for AEO that is the part a brand can act on.
 - **A sample, not a census.** 20 fixed questions are a sample of what people ask. Results describe these questions, not every possible prompt.
-- **Mentions, not endorsement.** Visibility counts a brand whether it is recommended or criticized. Sentiment is labeled by hand for accuracy checks but isn't shown on the dashboard yet.
+- **Mentions vs endorsement.** Visibility counts a brand whether it is recommended or criticized; the separate Positive column shows the tone. Tone is judged by an AI model, so it is checked against hand labels rather than taken as ground truth.
 - **Free tier gaps.** On days when Gemini's free quota or capacity runs out, it can have fewer answers. The dashboard marks those days as partial instead of hiding them.
 
 ## Roadmap
 
 - [ ] Search-enabled mode with cited sources per answer
-- [ ] Sentiment on the dashboard
+- [x] Sentiment on the dashboard
 - [ ] Dashboard labels driven by config, so a new category needs no HTML edits
 - [ ] More models (Perplexity, Google AI Mode)
 

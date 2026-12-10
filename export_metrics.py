@@ -3,6 +3,7 @@
 mention rate = answers that mention the brand / all answers   (in that period, for that model)
 avg order    = where the brand appears among the chains named in an answer (1 = first),
                averaged over the answers that mention it
+sentiment    = of the mentions labeled by sentiment.py (last 7 days): share positive / neutral / negative
 stability    = from repeat samples: when the AI names a brand for a question, how often it names it
                in every repeat of that question (last 7 days)
 recent       = last 7 days: mention rate per question (heatmap) and English vs Korean questions
@@ -34,7 +35,8 @@ ANSWERS_OUT = os.path.join("dashboard", "data", "answers.json")   # latest day's
 
 ANSWERS_SQL = """
 SELECT r.run_date::text, r.model, r.question_id, r.question, r.answer_text, r.served_model,
-       COALESCE(json_agg(m.brand ORDER BY m.position) FILTER (WHERE m.brand IS NOT NULL), '[]')
+       COALESCE(json_agg(m.brand ORDER BY m.position) FILTER (WHERE m.brand IS NOT NULL), '[]'),
+       (SELECT json_object_agg(s.brand, s.sentiment) FROM sentiments s WHERE s.answer_id = r.id)
 FROM raw_answers r
 LEFT JOIN mentions m ON m.answer_id = r.id AND m.extractor = %s
 WHERE r.error IS NULL AND r.answer_text IS NOT NULL AND r.sample = 1
@@ -65,6 +67,39 @@ WHERE r.error IS NULL AND r.answer_text IS NOT NULL
         WHERE error IS NULL AND sample > 1 GROUP BY 1, 2, 3)
 GROUP BY r.id
 """
+
+
+# Sentiment of each brand mention in the last 7 days (NULL = not labeled yet)
+SENTIMENT_SQL = """
+SELECT r.model, m.brand, s.sentiment
+FROM raw_answers r
+JOIN mentions m ON m.answer_id = r.id AND m.extractor = %s
+LEFT JOIN sentiments s ON s.answer_id = r.id AND s.brand = m.brand
+WHERE r.error IS NULL AND r.sample = 1 AND r.run_date > CURRENT_DATE - 7
+"""
+
+
+def compute_sentiment(rows):
+    """rows: (model, brand, sentiment or None) -> per model, per brand: share of the labeled
+    mentions that are positive / neutral / negative. Models with no labels yet are left out."""
+    acc = {}
+    for m, b, s in rows:
+        c = acc.setdefault(m, {}).setdefault(b, {"positive": 0, "neutral": 0, "negative": 0, "mentions": 0})
+        c["mentions"] += 1
+        if s in ("positive", "neutral", "negative"):
+            c[s] += 1
+    out = {}
+    for m, brands in acc.items():
+        res = {}
+        for b, c in brands.items():
+            n = c["positive"] + c["neutral"] + c["negative"]
+            if n:
+                res[b] = {"pos": round(100 * c["positive"] / n, 1), "neu": round(100 * c["neutral"] / n, 1),
+                          "neg": round(100 * c["negative"] / n, 1), "n": n, "mentions": c["mentions"]}
+        if res:
+            out[m] = {"rated": sum(v["n"] for v in res.values()),
+                      "mentions": sum(c["mentions"] for c in brands.values()), "brands": res}
+    return out
 
 
 def model_label(model: str) -> str:
@@ -222,8 +257,8 @@ def fetch_answers():
         aliases = yaml.safe_load(f)
     answers = [{"model": m, "label": model_label(m), "question_id": q, "question": question,
                 "served": served if served and served != m else None,   # version that answered (fallback)
-                "text": text, "brands": list(dict.fromkeys(brands))}
-               for _, m, q, question, text, served, brands in out]
+                "text": text, "brands": list(dict.fromkeys(brands)), "sentiment": sentiment or {}}
+               for _, m, q, question, text, served, brands, sentiment in out]
     named = {b for a in answers for b in a["brands"]}
     return {"date": out[0][0] if out else None,
             "aliases": {b: aliases.get(b, [b]) for b in sorted(named)},
@@ -271,9 +306,13 @@ def main():
         import psycopg
         with psycopg.connect(os.environ["DATABASE_URL"]) as conn:
             stab = compute_stability(conn.execute(REPEATS_SQL, (EXTRACTOR,)).fetchall())
+            sent = compute_sentiment(conn.execute(SENTIMENT_SQL, (EXTRACTOR,)).fetchall())
         for m, s in stab.items():
             if m in data["models"]:
                 data["models"][m]["stability"] = s
+        for m, s in sent.items():
+            if m in data["models"]:
+                data["models"][m]["sentiment"] = s
     os.makedirs(os.path.dirname(OUT), exist_ok=True)
     with open(OUT, "w", encoding="utf-8") as f:
         json.dump(data, f, ensure_ascii=False, indent=2)

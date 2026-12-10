@@ -90,3 +90,17 @@ def test_korean_brand_names():
     ko = brand_korean_names()
     assert ko["Mega Coffee"] == "메가커피"
     assert ko["Starbucks"] == "스타벅스"
+
+
+def test_sentiment_shares_count_only_labeled_mentions():
+    from export_metrics import compute_sentiment
+    rows = [("gpt", "Mega", "positive"), ("gpt", "Mega", "positive"), ("gpt", "Mega", "negative"),
+            ("gpt", "Mega", None),                      # not labeled yet: counts as a mention only
+            ("gpt", "Starbucks", "neutral"),
+            ("claude", "Mega", None)]                   # nothing labeled: model left out
+    out = compute_sentiment(rows)
+    assert set(out) == {"gpt"}
+    mega = out["gpt"]["brands"]["Mega"]
+    assert (mega["pos"], mega["neu"], mega["neg"], mega["n"], mega["mentions"]) == (66.7, 0.0, 33.3, 3, 4)
+    assert out["gpt"]["brands"]["Starbucks"]["neu"] == 100.0
+    assert out["gpt"]["rated"] == 4 and out["gpt"]["mentions"] == 5

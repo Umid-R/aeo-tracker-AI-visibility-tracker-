@@ -60,3 +60,13 @@ CREATE TABLE IF NOT EXISTS extracted_answers (
   extracted_at TIMESTAMPTZ DEFAULT now(),
   PRIMARY KEY (answer_id, extractor)
 );
+
+-- How each answer talks about each brand it names (filled by sentiment.py)
+CREATE TABLE IF NOT EXISTS sentiments (
+  answer_id  BIGINT NOT NULL REFERENCES raw_answers(id) ON DELETE CASCADE,
+  brand      TEXT NOT NULL,
+  sentiment  TEXT NOT NULL CHECK (sentiment IN ('positive', 'neutral', 'negative')),
+  model      TEXT,
+  created_at TIMESTAMPTZ DEFAULT now(),
+  PRIMARY KEY (answer_id, brand)
+);

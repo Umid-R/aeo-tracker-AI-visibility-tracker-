@@ -112,9 +112,20 @@
   .rank .chg { font-weight: 700; white-space: nowrap; }
   .rank .chg.up { color: var(--up); } .rank .chg.down { color: var(--down); } .rank .chg.flat { color: var(--flat); }
   .rank .dim { color: var(--faint); font-weight: 500; }
+  .rank.no-sent .sent { display: none; }
+  .snt { display: inline-flex; width: 56px; height: 6px; border-radius: 3px; overflow: hidden; background: var(--grid-soft);
+         vertical-align: middle; margin-right: 8px; }
+  .snt i { display: block; height: 100%; }
+  .snt .p, .ans-brands span.p::before { background: var(--up); }
+  .snt .u, .ans-brands span.u::before { background: var(--faint); }
+  .snt .n, .ans-brands span.n::before { background: var(--down); }
+  .ans-brands span.p::before, .ans-brands span.u::before, .ans-brands span.n::before {
+    content: ""; display: inline-block; width: 7px; height: 7px; border-radius: 50%; margin-right: 6px; vertical-align: 1px; }
+  .sent-key { display: inline-flex; gap: 12px; margin-left: 4px; }
+  .sent-key i { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 4px; }
   .more { margin-top: 12px; border: 1px solid var(--line); background: var(--surface); border-radius: 10px; font: inherit;
           font-size: 13px; font-weight: 600; color: var(--ink); padding: 7px 14px; cursor: pointer; }
-  @media (max-width: 640px) { .rank .bar { display: none; } .rank th, .rank td { padding-left: 6px; padding-right: 6px; } }
+  @media (max-width: 640px) { .rank .bar, .snt { display: none; } .rank th, .rank td { padding-left: 6px; padding-right: 6px; } }
   .rank tbody tr.clickable { cursor: pointer; }
   .pagebar { display: flex; justify-content: flex-end; margin: 0 0 12px; }
   #seg-lang button { min-width: 48px; }
@@ -287,6 +298,7 @@
         <th class="num" data-i18n="visibility">Visibility</th>
         <th class="num" data-i18n="avgOrder" data-i18n-title="avgOrderTip">Avg. order ⓘ</th>
         <th class="num" data-i18n="consistency" data-i18n-title="consistencyTip">Consistency ⓘ</th>
+        <th class="num sent" data-i18n="sentiment" data-i18n-title="sentimentTip">Positive ⓘ</th>
         <th class="num" data-i18n="change">Change</th>
       </tr></thead>
       <tbody id="rank-body"></tbody>
@@ -445,6 +457,10 @@ const I18N = {
     partialRow: (mode) => ` (partial ${I18N.en.unitWord[mode] || "day"})`,
     pts: (x) => `${x} pts`, pp: (x) => `${x}pp`,
     showTop10: "Show top 10", viewAll: (n) => `View all ${n}`, seeAnswers: "See the answers",
+    sentiment: "Positive ⓘ",
+    sentimentTip: "Of the answers that name this chain (last 7 days), the share that recommend or praise it. The bar shows positive / neutral / negative. Labeled by an AI model, checked against hand labels.",
+    sentTip: (s) => `Positive ${Math.round(s.pos)}% · Neutral ${Math.round(s.neu)}% · Negative ${Math.round(s.neg)}% (${s.n} mentions labeled)`,
+    sv_positive: "Positive: recommended or praised", sv_neutral: "Neutral: just mentioned", sv_negative: "Negative: criticized",
     rankSubModel: (m, per) => `All coffee chains in ${m} answers · Visibility = share of answers that mention it · Change vs ${per}`,
     rankSubBrand: (b) => `How often each AI model mentions ${b} · Change = latest vs start period, per model`,
     oneDay: "Only one day of data so far: change appears from day 2.",
@@ -500,6 +516,10 @@ const I18N = {
     partialRow: () => " (일부 수집)",
     pts: (x) => `${x}%p`, pp: (x) => `${x}%p`,
     showTop10: "상위 10개만 보기", viewAll: (n) => `전체 ${n}개 보기`, seeAnswers: "답변 보기",
+    sentiment: "긍정 ⓘ",
+    sentimentTip: "이 체인을 언급한 답변 중 추천하거나 칭찬한 비율입니다 (최근 7일). 막대는 긍정 / 중립 / 부정을 보여줍니다. AI 모델이 분류하고 직접 만든 라벨로 정확도를 확인했습니다.",
+    sentTip: (s) => `긍정 ${Math.round(s.pos)}% · 중립 ${Math.round(s.neu)}% · 부정 ${Math.round(s.neg)}% (라벨된 언급 ${s.n}개)`,
+    sv_positive: "긍정: 추천하거나 칭찬함", sv_neutral: "중립: 언급만 함", sv_negative: "부정: 비판함",
     rankSubModel: (m, per) => `${m} 답변 속 모든 커피 체인 · 노출도 = 해당 체인을 언급한 답변 비율 · ${per} 대비 변화`,
     rankSubBrand: (b) => `AI 모델별 ${b} 언급 빈도 · 변화 = 모델별 처음 기간 대비 최근 기간`,
     oneDay: "아직 하루치 데이터만 있습니다. 변화는 둘째 날부터 표시됩니다.",
@@ -839,6 +859,7 @@ function renderTable(rows, opts) {
   $("rank-sub").textContent = opts.sub;
   const limit = 10, showAll = state.rankAll || rows.length <= limit;
   const body = $("rank-body"); body.innerHTML = "";
+  body.closest("table").classList.toggle("no-sent", !rows.some((r) => r.sent));   // no labels yet: hide the column
   let rank = 0, prev = null;
   rows.forEach((r, i) => {
     if (r.end !== prev) { rank = i + 1; prev = r.end; }       // ties share a rank (1, 1, 3)
@@ -856,8 +877,10 @@ function renderTable(rows, opts) {
       `<td class="num"><div class="vis"><span class="bar"><i style="width:${r.end}%;background:${r.color}"></i></span>${pct(r.end)}</div></td>` +
       `<td class="num">${r.order == null ? '<span class="dim">–</span>' : r.order.toFixed(1)}</td>` +
       `<td class="num">${r.stability == null ? '<span class="dim">–</span>' : `${Math.round(r.stability)}%`}</td>` +
+      `<td class="num sent">${r.sent ? `<span class="snt"><i class="p" style="width:${r.sent.pos}%"></i><i class="u" style="width:${r.sent.neu}%"></i><i class="n" style="width:${r.sent.neg}%"></i></span>${Math.round(r.sent.pos)}%` : '<span class="dim">–</span>'}</td>` +
       `<td class="num"><span class="chg ${cls}">${opts.noChange || r.days < 2 ? '<span class="dim">–</span>' : chText}</span></td>`;
     tr.querySelector(".nm").textContent = r.disp || r.name;     // names as text, never as HTML
+    if (r.sent) tr.querySelector("td.sent").title = t("sentTip", r.sent);
     if (opts.onRow && state.answers) { tr.className = "clickable"; tr.title = t("seeAnswers"); tr.onclick = () => opts.onRow(r); }
     body.appendChild(tr);
   });
@@ -1147,7 +1170,11 @@ function renderAnswers() {
     const body = document.createElement("div"); body.className = "ans-body";
     const chips = document.createElement("div"); chips.className = "ans-brands";
     for (const b of a.brands) {
-      const c = document.createElement("span"); c.textContent = dn(b); if (b === state.ansBrand) c.className = "sel"; chips.appendChild(c);
+      const c = document.createElement("span"); c.textContent = dn(b);
+      const sv = (a.sentiment || {})[b];                       // positive / neutral / negative, if labeled
+      c.className = [b === state.ansBrand ? "sel" : "", sv ? { positive: "p", neutral: "u", negative: "n" }[sv] : ""].join(" ").trim();
+      if (sv) c.title = t("sv_" + sv);
+      chips.appendChild(c);
     }
     const txt = document.createElement("div"); txt.className = "ans-text";
     d.addEventListener("toggle", () => {        // render the long text only when opened
@@ -1191,7 +1218,9 @@ function renderModelView() {
     drawChart(series, m.start, m.end);
   }
   const stab = (m.stability && m.stability.brands) || {};
+  const sent = (m.sentiment && m.sentiment.brands) || {};
   renderTable(m.brands.map((b) => ({
+      sent: sent[b.brand] || null,
       name: b.brand, disp: dn(b.brand), end: b.end, change: b.change, order: b.order_end, color: brandColor(b.brand),
       stability: stab[b.brand] ? stab[b.brand].stability : null,
       logo: brandLogo(b.brand), roundLogo: true, badge: initials(b.brand) })), {
@@ -1240,6 +1269,7 @@ function renderBrandView() {
     drawChart(series, ref ? ref.start : { from: "", to: "" }, ref ? ref.end : { from: "", to: "" });
   }
   renderTable(series.map((s) => ({ ...s, roundLogo: false,
+      sent: s.model.sentiment && s.model.sentiment.brands[brand] ? s.model.sentiment.brands[brand] : null,
       stability: s.model.stability && s.model.stability.brands[brand] ? s.model.stability.brands[brand].stability : null })), {
     title: t("rankModel"), col: t("aiModel"), period: ref ? fmtPeriod(ref.end) : "",
     onRow: (r) => showAnswersFor({ brand, model: models.find(([, m]) => m === r.model)?.[0] || "" }),

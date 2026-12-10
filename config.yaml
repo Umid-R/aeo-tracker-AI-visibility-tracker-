@@ -73,6 +73,15 @@ questions:
   - id: q20
     text: "디저트가 맛있는 카페 프랜차이즈 추천해줘"
 
+# Sentiment (sentiment.py): how each answer talks about the brands it names.
+# A cheap paid model: ~8 answers per request, a few cents a month.
+sentiment:
+  provider: openai
+  model: gpt-6-luna
+  batch_size: 8
+  max_answers_per_run: 400     # the first run backfills older answers; later runs only do new ones
+  sleep_between_calls: 1
+
 # Brand extraction v2 (extract_llm.py). Use a DIFFERENT model than collection,
 # so the two don't share one free-tier daily quota.
 extraction:
