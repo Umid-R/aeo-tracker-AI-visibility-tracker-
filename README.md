@@ -34,6 +34,7 @@ A static page (HTML + JavaScript, no framework), deployed on Vercel. It redeploy
 - **Key findings cards** generated from the data: the leader, the biggest mover, the language gap and where the AI models disagree
 - **Trend chart** with Daily, Weekly, Monthly and Start vs latest views, per AI model or per brand
 - **Ranking table** with visibility, average order, consistency and change
+- **How the AIs talk about each brand:** the tone (praised / just listed / criticized) of each AI's mentions side by side, with the labeler's live agreement with hand labels
 - **Data health:** answers collected per AI model per day, so gaps from free-tier limits are visible instead of hidden
 - **Answer browser:** read the full AI answers behind every number, with the brand highlighted
 - **English / 한국어** switch for the whole interface
@@ -55,7 +56,7 @@ flowchart LR
 
 1. **Collect** (`run.py`). Sends every question to every model through its official API and saves the raw answer, token counts, cost and the exact model version that answered.
 2. **Extract** (`extract.py`). Matches each answer against `brands.yaml`, which lists every spelling of each brand (English and Korean). It keeps the order in which brands first appear. Because this step is deterministic and free, every run rebuilds it over the full history, so a fix to the brand list applies to all past answers.
-3. **Sentiment** (`sentiment.py`). For each brand an answer names, a cheap model labels the tone: positive (recommended or praised), neutral (just listed) or negative (criticized). Several answers go in one request, the reply is validated pair by pair, and each answer is labeled once. `python sentiment.py --score` compares the labels with hand labels.
+3. **Sentiment** (`sentiment.py`). For each brand an answer names, a cheap model labels the tone: positive (recommended or praised), neutral (just listed) or negative (criticized). Several answers go in one request, the reply is validated pair by pair, and each answer is labeled once. `python sentiment.py --score` compares the labels with hand labels: they agree on **89% of 100** hand-labeled mentions.
 4. **Export** (`export_metrics.py`). Computes the metrics and writes two JSON files that the dashboard reads. The job commits them, which triggers a redeploy.
 
 ### Making it reliable on a free tier

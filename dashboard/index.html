@@ -122,6 +122,10 @@
   .health .part, .health-key .part { background: var(--hl); color: var(--ink); }
   .health .none, .health-key .none { background: var(--down-bg); color: var(--down); }
   .health .off { background: var(--grid-soft); color: var(--faint); }
+  .tk { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; }
+  .tk.p, .tone .p { background: var(--up); } .tk.u, .tone .u { background: var(--faint); } .tk.n, .tone .n { background: var(--down); }
+  .dg-bar .t.tone { display: flex; } .dg-bar .t.tone i { border-radius: 0; }
+  .dg-gap .neg { color: var(--down); }
   .health-key { display: flex; gap: 16px; flex-wrap: wrap; margin-top: 10px; font-size: 12px; color: var(--muted); }
   .health-key i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; }
   .snt { display: inline-flex; width: 56px; height: 6px; border-radius: 3px; overflow: hidden; background: var(--grid-soft);
@@ -338,6 +342,17 @@
     <div id="dg-rows"></div>
   </div>
 
+  <div class="card" id="tone-card" hidden>
+    <div class="rank-head"><h2 data-i18n="toneTitle">How the AIs talk about each brand</h2><span class="period" id="tone-period"></span></div>
+    <p class="rank-sub" id="tone-sub"></p>
+    <div class="db-key">
+      <span><i class="tk p"></i><span data-i18n="toneP">Recommended or praised</span></span>
+      <span><i class="tk u"></i><span data-i18n="toneU">Just listed</span></span>
+      <span><i class="tk n"></i><span data-i18n="toneN">Criticized</span></span>
+    </div>
+    <div id="tone-rows"></div>
+  </div>
+
   <div class="card" id="ans-card" hidden>
     <div class="rank-head">
       <h2 data-i18n="ansTitle">What the AIs actually said</h2>
@@ -479,6 +494,10 @@ const I18N = {
     partialRow: (mode) => ` (partial ${I18N.en.unitWord[mode] || "day"})`,
     pts: (x) => `${x} pts`, pp: (x) => `${x}pp`,
     showTop10: "Show top 10", viewAll: (n) => `View all ${n}`, seeAnswers: "See the answers",
+    toneTitle: "How the AIs talk about each {unit}", toneP: "Recommended or praised", toneU: "Just listed", toneN: "Criticized",
+    toneSub: "For the most-named {units}, the tone of each AI model's mentions. The number is the share that recommend or praise it.",
+    toneCheck: (p, n) => ` Tone is labeled by an AI model; it matches hand labels ${p}% of the time (${n} checked).`,
+    last7: "Last 7 days", negShare: (x) => `<b class="${x >= 10 ? "neg" : ""}">${x}%</b>criticized`,
     hTitle: "Data health", hFull: "Full day", hPart: "Partial (limits or timeouts)", hNone: "No answers",
     hSub: (n, r) => `Answers each AI model returned per day, out of ${n} questions${r ? ` (+${r} repeat answers for consistency)` : ""}. Free-tier limits and timeouts leave gaps; they are shown here, not hidden. Numbers are the daily answers.`,
     hTip: (d, c, n, r) => `${d}: ${c.ok}/${n} daily answers` + (r ? ` · ${c.rep}/${r} repeats` : "") + (c.failed ? ` · ${c.failed} failed` : ""),
@@ -542,6 +561,10 @@ const I18N = {
     partialRow: () => " (일부 수집)",
     pts: (x) => `${x}%p`, pp: (x) => `${x}%p`,
     showTop10: "상위 10개만 보기", viewAll: (n) => `전체 ${n}개 보기`, seeAnswers: "답변 보기",
+    toneTitle: "AI는 각 {unit}을 어떻게 말할까", toneP: "추천 또는 칭찬", toneU: "언급만", toneN: "비판",
+    toneSub: "가장 많이 언급된 {unit}에 대해 AI 모델별 언급의 어조를 보여줍니다. 숫자는 추천하거나 칭찬한 비율입니다.",
+    toneCheck: (p, n) => ` 어조는 AI 모델이 분류하며, 직접 만든 라벨과 ${p}% 일치합니다 (${n}개 확인).`,
+    last7: "최근 7일", negShare: (x) => `<b class="${x >= 10 ? "neg" : ""}">${x}%</b>비판`,
     hTitle: "데이터 상태", hFull: "전체 수집", hPart: "일부 수집 (한도 또는 시간 초과)", hNone: "답변 없음",
     hSub: (n, r) => `AI 모델별로 하루에 받은 답변 수입니다 (질문 ${n}개${r ? `, 일관성 측정용 반복 답변 +${r}개` : ""}). 무료 한도와 시간 초과로 생긴 빈칸도 숨기지 않고 보여줍니다. 숫자는 일일 답변 수입니다.`,
     hTip: (d, c, n, r) => `${d}: 일일 답변 ${c.ok}/${n}` + (r ? ` · 반복 ${c.rep}/${r}` : "") + (c.failed ? ` · 실패 ${c.failed}` : ""),
@@ -1032,6 +1055,42 @@ function renderDisagree() {
   }
 }
 
+// Tone of each AI's mentions for the most-named brands (from sentiment.py, last 7 days)
+function renderTone() {
+  const ms = modelEntries().filter(([, m]) => m.sentiment && m.sentiment.brands);
+  const card = $("tone-card");
+  if (!ms.length) { card.hidden = true; return; }
+  const total = new Map();                              // labeled mentions per brand, all AIs together
+  for (const [, m] of ms) for (const [b, v] of Object.entries(m.sentiment.brands)) total.set(b, (total.get(b) || 0) + v.n);
+  const rows = [...total].filter(([, n]) => n >= 10).sort((a, b) => b[1] - a[1]).slice(0, 8);
+  card.hidden = !rows.length; if (!rows.length) return;
+  const chk = state.data.sentiment_check;
+  $("tone-sub").textContent = t("toneSub") + (chk && chk.total >= 20 ? t("toneCheck", Math.round(100 * chk.agree / chk.total), chk.total) : "");
+  $("tone-period").textContent = t("last7");
+  const box = $("tone-rows"); box.innerHTML = "";
+  for (const [brand] of rows) {
+    const row = document.createElement("div"); row.className = "dg-row"; row.title = t("seeAcross", dn(brand));
+    const who = document.createElement("div"); who.className = "who";
+    who.append(logoOrInitials(brand, false), Object.assign(document.createElement("span"), { textContent: dn(brand) }));
+    const bars = document.createElement("div"); bars.className = "dg-bars";
+    let neg = 0, n = 0;
+    for (const [k, m] of ms) {
+      const v = m.sentiment.brands[brand];
+      const b = document.createElement("div"); b.className = "dg-bar";
+      const logo = modelLogo(k);
+      b.innerHTML = `${logo ? `<img src="${logo}" alt="">` : "<span></span>"}` + (v
+        ? `<span class="t tone"><i class="p" style="width:${v.pos}%"></i><i class="u" style="width:${v.neu}%"></i><i class="n" style="width:${v.neg}%"></i></span><b>${Math.round(v.pos)}%</b>`
+        : `<span class="t"></span><b class="dim">–</b>`);
+      b.title = v ? `${m.label} · ${t("sentTip", v)}` : m.label;
+      if (v) { neg += v.neg * v.n; n += v.n; }
+      bars.appendChild(b);
+    }
+    const side = document.createElement("div"); side.className = "dg-gap";
+    side.innerHTML = t("negShare", Math.round(neg / n));
+    row.append(who, bars, side); row.onclick = () => goBrand(brand); box.appendChild(row);
+  }
+}
+
 function heatColor(v) {     // 0..100 -> light grey to deep green; dark text on light cells
   const t = Math.max(0, Math.min(1, v / 100));
   const mix = (a, b) => Math.round(a + (b - a) * t);
@@ -1433,7 +1492,7 @@ function setLang(lang) {
   const u = new URL(location.href); u.searchParams.set("lang", lang); history.replaceState(null, "", u);
   applyStatic();
   if (!state.data) return;
-  buildChrome(); renderInsights(); renderDisagree(); renderHealth();
+  buildChrome(); renderInsights(); renderDisagree(); renderTone(); renderHealth();
   if (state.answers) setupAnswers(state.answers);
   render();
 }
@@ -1441,7 +1500,7 @@ for (const b of document.querySelectorAll("#seg-lang button")) b.onclick = () =>
 
 function rerender() {
   if (!state.data) return;
-  buildChrome(); renderInsights(); renderDisagree(); renderHealth();
+  buildChrome(); renderInsights(); renderDisagree(); renderTone(); renderHealth();
   if (state.answers) setupAnswers(state.answers);
   render();
 }
@@ -1475,7 +1534,7 @@ function setup(data) {
   $("tab-model").onclick = () => { state.view = "model"; render(); };
   $("tab-brand").onclick = () => { state.view = "brand"; render(); };
   buildChrome();
-  renderInsights(); renderDisagree(); renderHealth();
+  renderInsights(); renderDisagree(); renderTone(); renderHealth();
   render();
 }
 

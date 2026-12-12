@@ -111,6 +111,14 @@ def compute_health(rows, expected, expected_repeats):
             "models": {m: [cells.get((d, m)) for d in dates] for m in models}}
 
 
+# How often the AI sentiment labels agree with the hand labels (label.py), shown on the dashboard
+SENTIMENT_CHECK_SQL = """
+SELECT count(*) FILTER (WHERE l.sentiment = s.sentiment), count(*)
+FROM labels l JOIN sentiments s ON s.answer_id = l.answer_id AND s.brand = l.brand
+WHERE l.sentiment IS NOT NULL
+"""
+
+
 def compute_sentiment(rows):
     """rows: (model, brand, sentiment or None) -> per model, per brand: share of the labeled
     mentions that are positive / neutral / negative. Models with no labels yet are left out."""
@@ -348,6 +356,8 @@ def main():
         with psycopg.connect(os.environ["DATABASE_URL"]) as conn:
             stab = compute_stability(conn.execute(REPEATS_SQL, (EXTRACTOR,)).fetchall())
             sent = compute_sentiment(conn.execute(SENTIMENT_SQL, (EXTRACTOR,)).fetchall())
+            agree, total = conn.execute(SENTIMENT_CHECK_SQL).fetchone()
+            data["sentiment_check"] = {"agree": agree, "total": total}
             data["health"] = compute_health(conn.execute(HEALTH_SQL).fetchall(), *expected_per_day())
         for m, s in stab.items():
             if m in data["models"]:
