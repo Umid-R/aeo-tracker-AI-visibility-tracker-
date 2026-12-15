@@ -31,6 +31,7 @@ Weekly and monthly numbers add up the answers before dividing. They are not aver
 
 A static page (HTML + JavaScript, no framework), deployed on Vercel. It redeploys after every daily run.
 
+- **Track as a brand:** pick one brand and the page becomes its report: visibility, share of voice, rank and tone, how each AI treats it, its closest competitors, and the questions where it is missing. The link is shareable (for example `?track=Mega%20Coffee`)
 - **Key findings cards** generated from the data: the leader, the biggest mover, the language gap and where the AI models disagree
 - **Trend chart** with Daily, Weekly, Monthly and Start vs latest views, per AI model or per brand
 - **Ranking table** with visibility, average order, consistency and change

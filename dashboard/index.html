@@ -67,6 +67,46 @@
   .live { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600; color: var(--muted);
           border: 1px solid var(--line); background: var(--card); border-radius: 999px; padding: 6px 12px; white-space: nowrap; }
   .live i { width: 8px; height: 8px; border-radius: 50%; background: var(--up); box-shadow: 0 0 0 3px var(--up-bg); }
+  .head-side { display: flex; flex-direction: column; align-items: flex-end; gap: 8px; }
+  .track { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600; color: var(--muted); }
+  .track select { border: 1px solid var(--line); background: var(--surface); color: var(--ink); border-radius: 10px;
+                  padding: 7px 10px; font: inherit; font-weight: 700; max-width: 220px; cursor: pointer; }
+  .track.on select { border-color: var(--ink); }
+  .kpi .v small { font-size: 14px; font-weight: 700; color: var(--faint); margin-left: 4px; }
+  .kpi .h .up { color: var(--up); font-weight: 700; } .kpi .h .down { color: var(--down); font-weight: 700; }
+  .track-card { margin-top: 16px; }
+  .tr-grid { display: grid; grid-template-columns: 1.4fr 1fr; gap: 28px; margin-top: 8px; }
+  .tr-h { font-size: 14px; font-weight: 700; margin: 14px 0 8px; }
+  .tr-note { font-size: 13px; color: var(--muted); margin: -4px 0 8px; }
+  .tr-tbl { width: 100%; border-collapse: collapse; font-size: 14px; }
+  .tr-tbl th { font-size: 12px; font-weight: 600; color: var(--faint); text-align: right; padding: 0 0 6px; }
+  .tr-tbl th:first-child, .tr-tbl td:first-child { text-align: left; }
+  .tr-tbl td { padding: 9px 0; border-top: 1px solid var(--grid-soft); text-align: right; font-variant-numeric: tabular-nums; font-weight: 700; }
+  .tr-tbl .who { display: flex; align-items: center; gap: 8px; font-weight: 700; }
+  .tr-tbl .who img { width: 18px; height: 18px; object-fit: contain; }
+  .tr-tbl .dim { color: var(--faint); font-weight: 500; }
+  .rv { display: flex; align-items: center; gap: 10px; padding: 8px 0; border-top: 1px solid var(--grid-soft); font-size: 14px; }
+  .rv .who { display: flex; align-items: center; gap: 8px; font-weight: 700; flex: 1; min-width: 0; }
+  .rv .who img, .rv .who i { width: 26px; height: 26px; border-radius: 50%; flex: none; object-fit: contain;
+                             background: #fff; border: 1px solid var(--ring); }
+  .rv .who i { display: grid; place-items: center; font-style: normal; font-size: 10px; font-weight: 800; color: #fff; border: 0; }
+  .rv .who span:last-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .rv .v { font-weight: 700; font-variant-numeric: tabular-nums; }
+  .rv .gap { font-size: 12px; font-weight: 700; min-width: 70px; text-align: right; }
+  .rv.me { background: var(--tint); border-radius: 8px; padding-left: 8px; padding-right: 8px; border-top-color: transparent; }
+  .rv .gap.ahead { color: var(--down); } .rv .gap.behind { color: var(--up); }
+  .wk { display: grid; grid-template-columns: minmax(0, 1fr) 150px 230px; gap: 14px; align-items: center;
+        padding: 9px 0; border-top: 1px solid var(--grid-soft); font-size: 13.5px; }
+  .wk .q { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .wk .me, .wk .lead { display: flex; align-items: center; gap: 8px; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .wk .bar { flex: 1; height: 6px; border-radius: 3px; background: var(--grid-soft); overflow: hidden; }
+  .wk .bar i { display: block; height: 100%; }
+  .wk .lead { color: var(--muted); font-weight: 600; font-size: 12.5px; white-space: nowrap; gap: 4px; min-width: 0; }
+  .wk .lead b { color: var(--ink); overflow: hidden; text-overflow: ellipsis; }
+  table.rank tr.me td { background: var(--tint); }
+  table.rank tr.me td:first-child { box-shadow: inset 3px 0 0 var(--ink); }
+  @media (max-width: 760px) { .tr-grid { grid-template-columns: 1fr; gap: 4px; } .wk { grid-template-columns: 1fr 110px; }
+                              .wk .lead { grid-column: 1 / -1; margin-top: -4px; } .head-side { align-items: flex-start; } }
   .kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin: 24px 0 0; }
   .kpi { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 16px 18px; }
   .kpi .l { font-size: 13px; color: var(--muted); font-weight: 600; }
@@ -308,6 +348,7 @@
     <div class="tracking"><span data-i18n="tracking">Tracking</span><b id="side-topic"></b></div>
     <nav class="nav" id="nav" aria-label="Sections">
       <a href="#overview" data-sec="overview"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg><span data-i18n="navOverview">Overview</span></a>
+      <a href="#track-card" data-sec="track-card"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5"/></svg><span data-i18n="navTrack">Brand report</span></a>
       <a href="#trend-card" data-sec="trend-card"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17l5-6 4 4 8-9"/><path d="M14 6h6v6"/></svg><span data-i18n="navTrend">Visibility</span></a>
       <a href="#rank-card" data-sec="rank-card"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13"/><path d="M3 6h.01M3 12h.01M3 18h.01"/></svg><span data-i18n="navRank">Ranking</span></a>
       <a href="#tone-card" data-sec="tone-card"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0z"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><path d="M9 9h.01M15 9h.01"/></svg><span data-i18n="navTone">Sentiment</span></a>
@@ -341,9 +382,30 @@
       <h1 id="page-title">AI visibility</h1>
       <p class="lede" id="page-sub"></p>
     </div>
-    <div class="live" id="live" hidden><i></i><span id="updated"></span></div>
+    <div class="head-side">
+      <label class="track"><span data-i18n="trackAs">Track as</span>
+        <select id="track"><option value="" data-i18n="allBrands">All brands</option></select></label>
+      <div class="live" id="live" hidden><i></i><span id="updated"></span></div>
+    </div>
   </header>
   <section class="kpis" id="kpis" aria-label="Summary"></section>
+  <div class="card track-card" id="track-card" hidden>
+    <div class="rank-head"><h2 id="tr-title"></h2><span class="period" id="tr-period"></span></div>
+    <p class="rank-sub" id="tr-sub"></p>
+    <div class="tr-grid">
+      <div>
+        <h3 class="tr-h" data-i18n="trByAI">By AI model</h3>
+        <table class="tr-tbl" id="tr-ai"></table>
+      </div>
+      <div>
+        <h3 class="tr-h" data-i18n="trRivals">Closest competitors</h3>
+        <div id="tr-rivals"></div>
+      </div>
+    </div>
+    <h3 class="tr-h" data-i18n="trWeak">Where it is missing</h3>
+    <p class="tr-note" id="tr-weak-sub"></p>
+    <div id="tr-weak"></div>
+  </div>
   <h2 class="sec" data-i18n="findings">Key findings</h2>
   <div class="insights" id="insights" data-i18n-aria="findings" aria-label="Key findings"></div>
   <div class="card" id="trend-card">
@@ -579,6 +641,13 @@ const I18N = {
     toneSub: "For the most-named {units}, the tone of each AI model's mentions. The number is the share that recommend or praise it.",
     toneCheck: (p, n) => ` Tone is labeled by an AI model; it matches hand labels ${p}% of the time (${n} checked).`,
     last7: "Last 7 days", negShare: (x) => `<b class="${x >= 10 ? "neg" : ""}">${x}%</b>criticized`,
+    trackAs: "Track as", allBrands: "All brands", navTrack: "Brand report",
+    tkVis: "Visibility", tkVisH: "vs the first week", tkSov: "Share of voice", tkSovH: "of all brand mentions",
+    tkRank: "Overall rank", tkRankH: "by visibility across AIs", tkPos: "Positive tone", tkPosH: "of its mentions recommend it",
+    trTitle: (b) => `${b} report`, trSub: (b) => `How ${b} shows up in each AI's answers, who it competes with, and the questions where it is missing.`,
+    trByAI: "By AI model", trRankIn: "Rank", trRivals: "Closest competitors", trWeak: "Where it is missing",
+    trWeakSub: (b) => `Questions where ${b} is named least often (average across AIs), and who is named instead.`,
+    trLeader: "Most named:", trSwitch: (b) => `Track ${b} instead`, visibility: "Visibility",
     tagline: "AI visibility monitor", tracking: "Tracking", source2: "Source code",
     navOverview: "Overview", navTrend: "Visibility", navRank: "Ranking", navTone: "Sentiment", navAI: "AI comparison",
     navQuestions: "Questions", navLang: "Languages", navAnswers: "Answers", navHealth: "Data health",
@@ -654,6 +723,13 @@ const I18N = {
     toneSub: "가장 많이 언급된 {unit}에 대해 AI 모델별 언급의 어조를 보여줍니다. 숫자는 추천하거나 칭찬한 비율입니다.",
     toneCheck: (p, n) => ` 어조는 AI 모델이 분류하며, 직접 만든 라벨과 ${p}% 일치합니다 (${n}개 확인).`,
     last7: "최근 7일", negShare: (x) => `<b class="${x >= 10 ? "neg" : ""}">${x}%</b>비판`,
+    trackAs: "추적 브랜드", allBrands: "전체 브랜드", navTrack: "브랜드 리포트",
+    tkVis: "노출도", tkVisH: "첫 주 대비", tkSov: "점유율 (SoV)", tkSovH: "전체 브랜드 언급 중", tkRank: "전체 순위",
+    tkRankH: "AI 전체 노출도 기준", tkPos: "긍정 비율", tkPosH: "언급 중 추천·칭찬",
+    trTitle: (b) => `${b} 리포트`, trSub: (b) => `AI별로 ${b}이(가) 어떻게 나타나는지, 누구와 경쟁하는지, 어떤 질문에서 빠지는지 보여줍니다.`,
+    trByAI: "AI 모델별", trRankIn: "순위", trRivals: "가장 가까운 경쟁 브랜드", trWeak: "언급이 적은 질문",
+    trWeakSub: (b) => `${b}이(가) 가장 적게 언급되는 질문(AI 평균)과 대신 언급되는 브랜드입니다.`,
+    trLeader: "최다 언급:", trSwitch: (b) => `${b} 추적하기`, visibility: "노출도",
     tagline: "AI 노출도 모니터", tracking: "추적 대상", source2: "소스 코드",
     navOverview: "개요", navTrend: "노출도", navRank: "순위", navTone: "감성", navAI: "AI 비교",
     navQuestions: "질문별", navLang: "언어별", navAnswers: "답변", navHealth: "데이터 상태",
@@ -1052,6 +1128,7 @@ function renderTable(rows, opts) {
       `<td class="num"><span class="chg ${cls}">${opts.noChange || r.days < 2 ? '<span class="dim">–</span>' : chText}</span></td>`;
     tr.querySelector(".nm").textContent = r.disp || r.name;     // names as text, never as HTML
     if (r.sent) tr.querySelector("td.sent").title = t("sentTip", r.sent);
+    if (state.track && r.name === state.track) tr.classList.add("me");
     if (opts.onRow && state.answers) { tr.className = "clickable"; tr.title = t("seeAnswers"); tr.onclick = () => opts.onRow(r); }
     body.appendChild(tr);
   });
@@ -1167,18 +1244,137 @@ function renderOverview() {
   const brands = new Set(ms.flatMap((m) => m.brands.filter((b) => b.start > 0 || b.end > 0).map((b) => b.brand)));
   const ko = qs.filter((q) => q.lang === "ko").length;
   const nf = (n) => n.toLocaleString(locale());
+  const box = $("kpis"); box.innerHTML = "";
+  if (state.track) { renderTrackKpis(box); renderTrack(); return; }
+  $("track-card").hidden = true;
   const tiles = [
     [t("kAnswers"), nf(answers), first ? t("hSince", fmtDate(first)) : ""],
     [t("kModels"), nf(ms.length), names.join(" · ")],
     [t("kQuestions"), nf(qs.length), t("hLangs", qs.length - ko, ko)],
     [t("kBrands"), nf(brands.size), t("hBrands")],
   ];
-  const box = $("kpis"); box.innerHTML = "";
   for (const [l, v, h] of tiles) {
     const el = document.createElement("div"); el.className = "kpi";
     for (const [c, x] of [["l", l], ["v", v], ["h", h]]) el.appendChild(Object.assign(document.createElement("div"), { className: c, textContent: x }));
     box.appendChild(el);
   }
+}
+
+// ---------- "Track as": one brand against its competitors ----------
+// Numbers per model come from metrics.json; "across AIs" means the plain average over the models.
+function brandStats(b) {
+  const ms = modelEntries();
+  const per = ms.map(([k, m]) => {
+    const sorted = [...m.brands].sort((x, y) => y.end - x.end);
+    const row = m.brands.find((x) => x.brand === b);
+    const rank = row && row.end > 0 ? sorted.findIndex((x) => x.end === row.end) + 1 : null;
+    const total = m.brands.reduce((s, x) => s + x.end, 0);
+    const sent = m.sentiment && m.sentiment.brands[b];
+    return { key: k, m, end: row ? row.end : 0, change: row ? row.change : 0, rank, of: sorted.filter((x) => x.end > 0).length,
+             sov: total ? (100 * (row ? row.end : 0)) / total : 0, sent };
+  });
+  const avg = (f) => per.reduce((s, p) => s + f(p), 0) / (per.length || 1);
+  const sents = per.filter((p) => p.sent);
+  const n = sents.reduce((s, p) => s + p.sent.n, 0);
+  return { per, vis: avg((p) => p.end), change: avg((p) => p.change), sov: avg((p) => p.sov),
+           pos: n ? sents.reduce((s, p) => s + p.sent.pos * p.sent.n, 0) / n : null,
+           overallRank: state.brands.indexOf(b) + 1 };
+}
+
+function renderTrackKpis(box) {
+  const b = state.track, st = brandStats(b);
+  const ch = st.change, cls = ch > 0.05 ? "up" : ch < -0.05 ? "down" : "";
+  const tiles = [
+    [t("tkVis"), pct(st.vis), `<span class="${cls}">${ch > 0.05 ? "▲" : ch < -0.05 ? "▼" : "–"} ${Math.abs(ch).toFixed(1)} pts</span> ${t("tkVisH")}`],
+    [t("tkSov"), pct(st.sov), t("tkSovH")],
+    [t("tkRank"), `#${st.overallRank}<small>/ ${state.brands.length}</small>`, t("tkRankH")],
+    [t("tkPos"), st.pos == null ? "–" : `${Math.round(st.pos)}%`, t("tkPosH")],
+  ];
+  for (const [l, v, h] of tiles) {
+    const el = document.createElement("div"); el.className = "kpi";
+    el.innerHTML = `<div class="l"></div><div class="v">${v}</div><div class="h">${h}</div>`;
+    el.querySelector(".l").textContent = l;
+    box.appendChild(el);
+  }
+}
+
+function renderTrack() {
+  const b = state.track, st = brandStats(b), card = $("track-card");
+  card.hidden = false;
+  $("tr-title").textContent = t("trTitle", dn(b));
+  $("tr-sub").textContent = t("trSub", dn(b));
+  const days = Math.max(...st.per.map((p) => (p.m.recent ? p.m.recent.days : 0)));
+  $("tr-period").textContent = t("lastDays", days);
+  // by AI
+  const tbl = $("tr-ai"); tbl.innerHTML = `<tr><th></th><th>${t("visibility")}</th><th>${t("trRankIn")}</th><th>${t("sentiment").replace(" ⓘ", "")}</th></tr>`;
+  for (const p of st.per) {
+    const tr = tbl.insertRow();
+    const logo = modelLogo(p.key);
+    tr.innerHTML = `<td><div class="who">${logo ? `<img src="${logo}" alt="">` : ""}<span></span></div></td>` +
+      `<td>${pct(p.end)}</td><td>${p.rank ? `#${p.rank} <span class="dim">/ ${p.of}</span>` : '<span class="dim">–</span>'}</td>` +
+      `<td>${p.sent ? `${Math.round(p.sent.pos)}%` : '<span class="dim">–</span>'}</td>`;
+    tr.querySelector(".who span").textContent = p.m.label;
+  }
+  // closest competitors: the brands just above and below in the overall order
+  const i = state.brands.indexOf(b), lo = Math.max(0, Math.min(i - 2, state.brands.length - 5));
+  const near = state.brands.slice(lo, lo + 5);
+  const box = $("tr-rivals"); box.innerHTML = "";
+  for (const r of near) {
+    const v = brandStats(r).vis, row = document.createElement("div");
+    row.className = "rv" + (r === b ? " me" : "");
+    const who = document.createElement("div"); who.className = "who";
+    who.append(logoOrInitials(r, false), Object.assign(document.createElement("span"), { textContent: dn(r) }));
+    const gap = v - st.vis;
+    row.append(who, Object.assign(document.createElement("span"), { className: "v", textContent: pct(v) }),
+      Object.assign(document.createElement("span"), { className: "gap " + (r === b ? "" : gap > 0 ? "ahead" : "behind"),
+        textContent: r === b ? "" : `${gap > 0 ? "+" : "−"}${Math.abs(gap).toFixed(1)} pts` }));
+    if (r !== b) { row.style.cursor = "pointer"; row.title = t("trSwitch", dn(r)); row.onclick = () => setTrack(r); }
+    box.appendChild(row);
+  }
+  // weakest questions: lowest average rate across AIs, with the brand that wins each one
+  const qs = state.data.questions || [];
+  const rate = (q, brand) => {
+    const xs = st.per.map((p) => p.m.recent && p.m.recent.by_question[q.id]).filter(Boolean);
+    return xs.length ? xs.reduce((s, x) => s + (x.rates[brand] || 0), 0) / xs.length : null;
+  };
+  const rows = qs.map((q) => {
+    const mine = rate(q, b); if (mine == null) return null;
+    let lead = null, best = -1;
+    for (const r of state.brands) { const v = rate(q, r); if (v > best) { best = v; lead = r; } }
+    return { q, mine, lead, best };
+  }).filter((x) => x && x.lead !== b).sort((x, y) => (x.mine - y.mine) || (y.best - x.best)).slice(0, 5);
+  $("tr-weak-sub").textContent = t("trWeakSub", dn(b));
+  const wk = $("tr-weak"); wk.innerHTML = "";
+  for (const r of rows) {
+    const el = document.createElement("div"); el.className = "wk";
+    el.innerHTML = `<div class="q"></div><div class="me"><span class="bar"><i style="width:${r.mine}%;background:${brandColor(b)}"></i></span>${Math.round(r.mine)}%</div><div class="lead"></div>`;
+    el.querySelector(".q").textContent = r.q.text; el.querySelector(".q").title = r.q.text;
+    const lead = el.querySelector(".lead");
+    lead.append(t("trLeader") + " ", Object.assign(document.createElement("b"), { textContent: dn(r.lead) }), ` ${Math.round(r.best)}%`);
+    wk.appendChild(el);
+  }
+}
+
+function setTrack(b) {
+  state.track = b || null;
+  const u = new URL(location.href);
+  if (state.track) u.searchParams.set("track", state.track); else u.searchParams.delete("track");
+  history.replaceState(null, "", u);
+  $("track").value = state.track || "";
+  $("track").closest(".track").classList.toggle("on", !!state.track);
+  if (state.track) {                     // the rest of the page follows the tracked brand
+    state.brand = state.track; state.ansBrand = state.track; $("sel-brand").value = state.track;
+    state.view = "brand";
+  }
+  renderOverview(); syncNav(); render();
+  if (state.answers) renderAnswers();
+}
+
+function buildTrackSelect() {
+  const sel = $("track"); sel.innerHTML = "";
+  sel.appendChild(Object.assign(document.createElement("option"), { value: "", textContent: t("allBrands") }));
+  for (const b of state.brands) sel.appendChild(Object.assign(document.createElement("option"), { value: b, textContent: dn(b) }));
+  sel.value = state.track || "";
 }
 
 // Sidebar links only for sections that have data
@@ -1604,6 +1800,7 @@ function buildChrome() {
     const o = document.createElement("option"); o.value = b; o.textContent = dn(b); sel.appendChild(o);
   }
   sel.value = state.brand;
+  buildTrackSelect();
   const seg = $("seg-top"); seg.innerHTML = "";
   for (const v of TOP_OPTIONS) {
     const b = document.createElement("button"); b.type = "button"; b.textContent = v === "All" ? t("all") : v; b.dataset.v = v;
@@ -1675,7 +1872,12 @@ function setup(data) {
   for (const b of $("seg-chart").children) b.onclick = () => { state.chart = b.dataset.v; render(); };
   $("tab-model").onclick = () => { state.view = "model"; render(); };
   $("tab-brand").onclick = () => { state.view = "brand"; render(); };
+  const want = new URLSearchParams(location.search).get("track");
+  state.track = want && brands.includes(want) ? want : null;
+  $("track").onchange = (e) => setTrack(e.target.value);
   buildChrome();
+  if (state.track) { state.brand = state.track; state.ansBrand = state.track; state.view = "brand"; $("sel-brand").value = state.track;
+                     $("track").closest(".track").classList.add("on"); }
   renderInsights(); renderOverview(); renderDisagree(); renderTone(); renderHealth(); syncNav();
   render();
   watchSections();
