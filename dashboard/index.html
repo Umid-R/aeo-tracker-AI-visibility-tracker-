@@ -15,8 +15,8 @@
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <style>
   :root {
-    --bg: #eef0ed; --card: #ffffff; --ink: #1a1a1a; --muted: #5c605c; --faint: #9a9d98;
-    --grid: #dfe2de; --grid-soft: #eceeea; --up: #1f7a45; --up-bg: #e3f3e8; --down: #c2343c; --down-bg: #fbe5e6;
+    --bg: #f4f5f3; --card: #ffffff; --ink: #1a1a1a; --muted: #5c605c; --faint: #9a9d98;
+    --grid: #e3e6e2; --grid-soft: #eef0ec; --up: #1f7a45; --up-bg: #e3f3e8; --down: #c2343c; --down-bg: #fbe5e6;
     --flat: #6f6c64; --flat-bg: #eef0ed; --accent: #1b1b1b;
     --surface: #fff; --line: #dcdfdb; --line-soft: #eceeea; --hover: #f6f7f5; --tint: #f3f5f2; --tint-2: #e6e9e5;
     --tab-bg: #eef0ed; --ring: #efeadf; --on-ink: #fff; --body: #2a2f2c; --label: #55524b; --en-dot: #8a918c;
@@ -32,21 +32,54 @@
     --hl: #4a3f12; --hl-sel: #5e4c0c; --hl-line: #e3b800; --mark-line: #5b615c; --heat0: #252a26; --heat1: #2b9a68;
     --mark: rgba(255, 210, 90, .32); color-scheme: dark;
   }
-  :root[data-theme="dark"] .card, :root[data-theme="dark"] .ins { box-shadow: 0 0 0 1px #242925; }
   * { box-sizing: border-box; }
   [hidden] { display: none !important; }
   body { margin: 0; background: var(--bg); color: var(--ink);
          font-family: "Pretendard Variable", Pretendard, -apple-system, "Apple SD Gothic Neo", sans-serif;
          font-feature-settings: "tnum" 1; }
-  .wrap { max-width: 1120px; margin: 0 auto; padding: 28px 20px 48px; }
-  .card { background: var(--card); border-radius: 18px; padding: 28px 32px 22px;
-          box-shadow: 0 1px 0 rgba(0,0,0,.04), 0 12px 32px -24px rgba(20,30,25,.18);
- }
+  /* app shell: sidebar + main */
+  .app { display: grid; grid-template-columns: 236px minmax(0, 1fr); min-height: 100vh; }
+  .side { position: sticky; top: 0; height: 100vh; overflow-y: auto; background: var(--card);
+          border-right: 1px solid var(--line); padding: 18px 12px 16px; display: flex; flex-direction: column; gap: 18px; }
+  .brandmark { display: flex; align-items: center; gap: 10px; padding: 4px 8px; color: inherit; text-decoration: none; }
+  .brandmark svg { width: 32px; height: 32px; flex: none; }
+  .brandmark b { display: block; font-size: 15px; font-weight: 800; letter-spacing: -.01em; }
+  .brandmark small { display: block; font-size: 12px; color: var(--faint); font-weight: 500; }
+  .tracking { margin: 0 4px; padding: 10px 12px; border-radius: 10px; background: var(--tint); font-size: 12px; color: var(--faint); }
+  .tracking b { display: block; color: var(--ink); font-size: 14px; font-weight: 700; margin-top: 2px; }
+  .nav { display: flex; flex-direction: column; gap: 2px; }
+  .nav a { display: flex; align-items: center; gap: 10px; padding: 8px 12px; border-radius: 8px; color: var(--muted);
+           text-decoration: none; font-size: 14px; font-weight: 600; }
+  .nav a svg { width: 17px; height: 17px; flex: none; opacity: .8; }
+  .nav a:hover { background: var(--hover); color: var(--ink); }
+  .nav a.on { background: var(--tint-2); color: var(--ink); }
+  .nav a.on svg { opacity: 1; }
+  .side-foot { margin-top: auto; display: flex; flex-direction: column; gap: 12px; padding: 0 4px; }
+  .side-tools { display: flex; gap: 8px; align-items: center; }
+  .gh { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600; color: var(--muted);
+        text-decoration: none; padding: 4px 8px; }
+  .gh:hover { color: var(--ink); }
+  .gh svg { width: 16px; height: 16px; }
+  .main { padding: 30px 40px 64px; max-width: 1200px; width: 100%; }
+  .head { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; flex-wrap: wrap; scroll-margin-top: 20px; }
+  .head h1 { font-size: 30px; line-height: 1.15; letter-spacing: -.02em; font-weight: 800; margin: 0; }
+  .lede { color: var(--muted); font-size: 15px; margin: 6px 0 0; max-width: 680px; line-height: 1.5; }
+  .live { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600; color: var(--muted);
+          border: 1px solid var(--line); background: var(--card); border-radius: 999px; padding: 6px 12px; white-space: nowrap; }
+  .live i { width: 8px; height: 8px; border-radius: 50%; background: var(--up); box-shadow: 0 0 0 3px var(--up-bg); }
+  .kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin: 24px 0 0; }
+  .kpi { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 16px 18px; }
+  .kpi .l { font-size: 13px; color: var(--muted); font-weight: 600; }
+  .kpi .v { font-size: 30px; font-weight: 800; letter-spacing: -.02em; margin: 6px 0 2px; font-variant-numeric: tabular-nums; }
+  .kpi .h { font-size: 12px; color: var(--faint); }
+  .sec { font-size: 15px; font-weight: 700; color: var(--muted); margin: 28px 0 12px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 24px 26px 20px;
+          scroll-margin-top: 20px; }
   .top { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
   .pill { background: var(--ink); color: var(--on-ink); font-weight: 700; font-size: 12px; letter-spacing: .12em;
           padding: 7px 14px; border-radius: 999px; text-transform: uppercase; }
   .fig { color: var(--faint); font-weight: 700; font-size: 12px; letter-spacing: .14em; }
-  .tabs { display: inline-flex; background: var(--tab-bg); border-radius: 999px; padding: 4px; margin-top: 20px; }
+  .tabs { display: inline-flex; background: var(--tab-bg); border-radius: 999px; padding: 4px; margin-top: 0; }
   .tabs button { border: 0; background: transparent; font: inherit; font-weight: 600; font-size: 14px;
                  padding: 8px 16px; border-radius: 999px; color: var(--muted); cursor: pointer; }
   .tabs button[aria-selected="true"] { background: var(--surface); color: var(--ink); box-shadow: 0 1px 3px rgba(0,0,0,.08); }
@@ -59,9 +92,9 @@
                 padding: 7px 12px; color: var(--muted); cursor: pointer; border-right: 1px solid var(--line-soft); }
   .seg button:last-child { border-right: 0; }
   .seg button[aria-pressed="true"] { background: var(--ink); color: var(--on-ink); }
-  h1 { font-size: clamp(28px, 4.4vw, 48px); line-height: 1.08; letter-spacing: -.02em; font-weight: 800;
-       margin: 22px 0 8px; }
-  h1 .mark { background: linear-gradient(transparent 58%, var(--mark) 58%); padding: 0 2px; }
+  .chart-title { font-size: clamp(20px, 2.4vw, 26px); line-height: 1.2; letter-spacing: -.015em; font-weight: 800;
+                 margin: 24px 0 6px; padding-top: 18px; border-top: 1px solid var(--grid-soft); }
+  .chart-title .mark { background: linear-gradient(transparent 58%, var(--mark) 58%); padding: 0 2px; }
   .sub { color: var(--muted); font-size: 15px; margin: 0 0 6px; }
   .chart { width: 100%; margin-top: 8px; position: relative; }
   .tip { position: absolute; pointer-events: none; background: var(--surface); border-radius: 12px; padding: 10px 12px;
@@ -88,11 +121,12 @@
   .foot { margin-top: 14px; font-size: 12px; color: var(--faint); line-height: 1.6; }
   .foot b { color: var(--muted); font-weight: 600; }
   .empty { padding: 60px 0; text-align: center; color: var(--muted); }
-  .card + .card { margin-top: 18px; }
+  .card + .card { margin-top: 16px; }
   .rank-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap; }
-  .rank-head h2 { font-size: 20px; font-weight: 800; letter-spacing: -.01em; margin: 0; }
+  .rank-head h2 { font-size: 18px; font-weight: 800; letter-spacing: -.01em; margin: 0; }
   .rank-head .period { font-size: 13px; color: var(--faint); font-weight: 600; }
   .rank-sub { font-size: 13px; color: var(--muted); margin: 6px 0 14px; }
+  .table-wrap { overflow-x: auto; }
   table.rank { width: 100%; border-collapse: collapse; font-size: 14px; }
   .rank th { text-align: left; font-size: 12px; font-weight: 600; color: var(--faint); padding: 0 10px 10px;
              border-bottom: 1px solid var(--grid); white-space: nowrap; }
@@ -142,9 +176,7 @@
           font-size: 13px; font-weight: 600; color: var(--ink); padding: 7px 14px; cursor: pointer; }
   @media (max-width: 640px) { .rank .bar, .snt { display: none; } .rank th, .rank td { padding-left: 6px; padding-right: 6px; } }
   .rank tbody tr.clickable { cursor: pointer; }
-  .pagebar { display: flex; justify-content: flex-end; margin: 0 0 12px; }
-  #seg-lang button { min-width: 48px; }
-  .pagebar { gap: 8px; align-items: center; }
+  #seg-lang button { min-width: 44px; }
   .theme-btn { width: 36px; height: 34px; display: grid; place-items: center; border: 1px solid var(--line);
                border-radius: 10px; background: var(--surface); color: var(--muted); cursor: pointer; padding: 0; }
   .theme-btn:hover { color: var(--ink); }
@@ -153,11 +185,11 @@
   :root[data-theme="dark"] .theme-btn .sun { display: block; }
   :focus-visible { outline: 2px solid var(--hl-line); outline-offset: 2px; }
   /* insight cards */
-  .insights { display: grid; grid-template-columns: repeat(var(--n, 4), 1fr); gap: 14px; margin-bottom: 18px; }
+  .insights { display: grid; grid-template-columns: repeat(var(--n, 4), 1fr); gap: 14px; margin-bottom: 16px; }
   .insights:empty { display: none; }
-  .ins { background: var(--card); border-radius: 16px; padding: 16px 18px; text-align: left; border: 0; font: inherit;
+  .ins { background: var(--card); border-radius: 14px; padding: 16px 18px; text-align: left; border: 1px solid var(--line); font: inherit;
          color: inherit; cursor: pointer; display: flex; flex-direction: column; gap: 6px; }
-  .ins:hover { box-shadow: 0 0 0 1px var(--line) inset; }
+  .ins:hover { border-color: var(--muted); }
   .ins .k { font-size: 12px; font-weight: 600; color: var(--faint); }
   .ins .s { font-size: 16px; font-weight: 700; line-height: 1.3; letter-spacing: -.005em; }
   .ins .s em { font-style: normal; }
@@ -247,11 +279,46 @@
   .ans-text mark.sel { background: var(--hl-sel); border-bottom-color: var(--hl-line); font-weight: 600; }
   @media (max-width: 640px) { .ans-body { padding-left: 4px; } .ans .pos { display: none; } }
   @media (max-width: 640px) { .card { padding: 20px 16px 16px; } }
+  /* narrow screens: sidebar becomes a top bar with a scrolling section menu */
+  @media (max-width: 960px) {
+    .app { display: block; }
+    .side { position: sticky; top: 0; z-index: 5; height: auto; flex-direction: row; flex-wrap: wrap; align-items: center;
+            gap: 8px 12px; padding: 10px 14px; border-right: 0; border-bottom: 1px solid var(--line); }
+    .tracking, .gh { display: none; }
+    .side-foot { margin: 0 0 0 auto; padding: 0; }
+    .nav { order: 3; flex-basis: 100%; flex-direction: row; overflow-x: auto; scrollbar-width: none; gap: 4px; }
+    .nav a { white-space: nowrap; padding: 6px 10px; font-size: 13px; }
+    .nav a svg { display: none; }
+    .main { padding: 22px 16px 48px; }
+    .head, .card { scroll-margin-top: 110px; }
+    .kpis { grid-template-columns: repeat(2, 1fr); }
+  }
+  @media (max-width: 420px) { .kpi .v { font-size: 24px; } .head h1 { font-size: 24px; } }
 </style>
 </head>
 <body>
-<div class="wrap">
-  <div class="pagebar">
+<div class="app">
+  <aside class="side">
+    <a class="brandmark" href="#overview">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="var(--ink)"/>
+        <rect x="8" y="17" width="4" height="7" rx="1" fill="var(--card)"/><rect x="14" y="12" width="4" height="12" rx="1" fill="var(--card)"/>
+        <rect x="20" y="8" width="4" height="16" rx="1" fill="#3fbf7f"/></svg>
+      <span><b>AEO Tracker</b><small data-i18n="tagline">AI visibility monitor</small></span>
+    </a>
+    <div class="tracking"><span data-i18n="tracking">Tracking</span><b id="side-topic"></b></div>
+    <nav class="nav" id="nav" aria-label="Sections">
+      <a href="#overview" data-sec="overview"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg><span data-i18n="navOverview">Overview</span></a>
+      <a href="#trend-card" data-sec="trend-card"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17l5-6 4 4 8-9"/><path d="M14 6h6v6"/></svg><span data-i18n="navTrend">Visibility</span></a>
+      <a href="#rank-card" data-sec="rank-card"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13"/><path d="M3 6h.01M3 12h.01M3 18h.01"/></svg><span data-i18n="navRank">Ranking</span></a>
+      <a href="#tone-card" data-sec="tone-card"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0z"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><path d="M9 9h.01M15 9h.01"/></svg><span data-i18n="navTone">Sentiment</span></a>
+      <a href="#dg-card" data-sec="dg-card"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v18"/><path d="M5 8l-3 6h6z"/><path d="M19 8l-3 6h6z"/><path d="M5 8h14"/></svg><span data-i18n="navAI">AI comparison</span></a>
+      <a href="#hm-card" data-sec="hm-card"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M9 3v18M15 3v18"/></svg><span data-i18n="navQuestions">Questions</span></a>
+      <a href="#lang-card" data-sec="lang-card"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h12M9 3v2c0 4.4-2.7 8-6 9"/><path d="M5 9c1 2.5 3.5 4.5 7 5"/><path d="M13 21l4-9 4 9M14.5 18h5"/></svg><span data-i18n="navLang">Languages</span></a>
+      <a href="#ans-card" data-sec="ans-card"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><path d="M8 9h8M8 13h5"/></svg><span data-i18n="navAnswers">Answers</span></a>
+      <a href="#health-card" data-sec="health-card"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg><span data-i18n="navHealth">Data health</span></a>
+    </nav>
+    <div class="side-foot">
+    <div class="side-tools">
     <div class="seg" id="seg-lang" role="group" aria-label="Language / 언어">
       <button type="button" data-v="en" lang="en">EN</button>
       <button type="button" data-v="ko" lang="ko" title="한국어">한</button>
@@ -260,13 +327,26 @@
       <svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
       <svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
     </button>
-  </div>
-  <div class="insights" id="insights" data-i18n-aria="findings" aria-label="Key findings"></div>
-  <div class="card">
-    <div class="top">
-      <span class="pill" data-i18n="pill">AI visibility</span>
-      <span class="fig" id="fig">FIGURE 1</span>
     </div>
+    <a class="gh" href="https://github.com/Umid-R/aeo-tracker-AI-visibility-tracker-" target="_blank" rel="noopener">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 .5a11.5 11.5 0 0 0-3.6 22.4c.6.1.8-.3.8-.6v-2c-3.2.7-3.9-1.5-3.9-1.5-.5-1.3-1.3-1.7-1.3-1.7-1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1 1.8 2.8 1.3 3.5 1 .1-.8.4-1.3.7-1.6-2.6-.3-5.3-1.3-5.3-5.7 0-1.3.5-2.3 1.2-3.1-.1-.3-.5-1.5.1-3.1 0 0 1-.3 3.2 1.2a11 11 0 0 1 5.8 0c2.2-1.5 3.2-1.2 3.2-1.2.6 1.6.2 2.8.1 3.1.8.8 1.2 1.9 1.2 3.1 0 4.4-2.7 5.4-5.3 5.7.4.4.8 1.1.8 2.2v3.3c0 .3.2.7.8.6A11.5 11.5 0 0 0 12 .5z"/></svg>
+      <span data-i18n="source2">Source code</span>
+    </a>
+    </div>
+  </aside>
+
+  <main class="main">
+  <header class="head" id="overview">
+    <div>
+      <h1 id="page-title">AI visibility</h1>
+      <p class="lede" id="page-sub"></p>
+    </div>
+    <div class="live" id="live" hidden><i></i><span id="updated"></span></div>
+  </header>
+  <section class="kpis" id="kpis" aria-label="Summary"></section>
+  <h2 class="sec" data-i18n="findings">Key findings</h2>
+  <div class="insights" id="insights" data-i18n-aria="findings" aria-label="Key findings"></div>
+  <div class="card" id="trend-card">
 
     <div class="tabs" role="tablist">
       <button role="tab" id="tab-model" aria-selected="true" data-i18n="tabModel">By AI model</button>
@@ -293,7 +373,7 @@
       </div>
     </div>
 
-    <h1 id="headline"></h1>
+    <h2 class="chart-title" id="headline"></h2>
     <p class="sub" id="subtitle"></p>
     <div class="chart" id="chart"></div>
     <div class="note" id="note" hidden></div>
@@ -307,7 +387,7 @@
       <span class="period" id="rank-period"></span>
     </div>
     <p class="rank-sub" id="rank-sub"></p>
-    <table class="rank">
+    <div class="table-wrap"><table class="rank">
       <thead><tr>
         <th data-i18n="rank">Rank</th><th id="rank-col">Brand</th>
         <th class="num" data-i18n="visibility">Visibility</th>
@@ -317,8 +397,25 @@
         <th class="num" data-i18n="change">Change</th>
       </tr></thead>
       <tbody id="rank-body"></tbody>
-    </table>
+    </table></div>
     <button class="more" id="rank-more" type="button" hidden></button>
+  </div>
+
+  <div class="card" id="tone-card" hidden>
+    <div class="rank-head"><h2 data-i18n="toneTitle">How the AIs talk about each brand</h2><span class="period" id="tone-period"></span></div>
+    <p class="rank-sub" id="tone-sub"></p>
+    <div class="db-key">
+      <span><i class="tk p"></i><span data-i18n="toneP">Recommended or praised</span></span>
+      <span><i class="tk u"></i><span data-i18n="toneU">Just listed</span></span>
+      <span><i class="tk n"></i><span data-i18n="toneN">Criticized</span></span>
+    </div>
+    <div id="tone-rows"></div>
+  </div>
+
+  <div class="card" id="dg-card" hidden>
+    <div class="rank-head"><h2 data-i18n="dgTitle">Where the AIs disagree</h2><span class="period" id="dg-period"></span></div>
+    <p class="rank-sub" data-i18n="dgSub">Chains whose visibility depends most on which AI you ask (latest period). Click one to see it across AI models.</p>
+    <div id="dg-rows"></div>
   </div>
 
   <div class="card" id="hm-card" hidden>
@@ -334,23 +431,6 @@
     <div class="db-key"><span><i style="background:var(--card);border:2.5px solid var(--en-dot)"></i><span data-i18n="askedEn">Asked in English (hollow)</span></span>
       <span><i id="lang-ko-dot"></i><span data-i18n="askedKo">Asked in Korean (filled)</span></span></div>
     <div id="lang-rows"></div>
-  </div>
-
-  <div class="card" id="dg-card" hidden>
-    <div class="rank-head"><h2 data-i18n="dgTitle">Where the AIs disagree</h2><span class="period" id="dg-period"></span></div>
-    <p class="rank-sub" data-i18n="dgSub">Chains whose visibility depends most on which AI you ask (latest period). Click one to see it across AI models.</p>
-    <div id="dg-rows"></div>
-  </div>
-
-  <div class="card" id="tone-card" hidden>
-    <div class="rank-head"><h2 data-i18n="toneTitle">How the AIs talk about each brand</h2><span class="period" id="tone-period"></span></div>
-    <p class="rank-sub" id="tone-sub"></p>
-    <div class="db-key">
-      <span><i class="tk p"></i><span data-i18n="toneP">Recommended or praised</span></span>
-      <span><i class="tk u"></i><span data-i18n="toneU">Just listed</span></span>
-      <span><i class="tk n"></i><span data-i18n="toneN">Criticized</span></span>
-    </div>
-    <div id="tone-rows"></div>
   </div>
 
   <div class="card" id="ans-card" hidden>
@@ -378,6 +458,7 @@
       <span><i class="none"></i><span data-i18n="hNone">No answers</span></span>
     </div>
   </div>
+  </main>
 </div>
 
 <script>
@@ -498,6 +579,14 @@ const I18N = {
     toneSub: "For the most-named {units}, the tone of each AI model's mentions. The number is the share that recommend or praise it.",
     toneCheck: (p, n) => ` Tone is labeled by an AI model; it matches hand labels ${p}% of the time (${n} checked).`,
     last7: "Last 7 days", negShare: (x) => `<b class="${x >= 10 ? "neg" : ""}">${x}%</b>criticized`,
+    tagline: "AI visibility monitor", tracking: "Tracking", source2: "Source code",
+    navOverview: "Overview", navTrend: "Visibility", navRank: "Ranking", navTone: "Sentiment", navAI: "AI comparison",
+    navQuestions: "Questions", navLang: "Languages", navAnswers: "Answers", navHealth: "Data health",
+    pageTitle: "{Topic}",
+    pageSub: (models, n) => `How often ${models.length > 1 ? models.slice(0, -1).join(", ") + " and " + models[models.length - 1] : models[0]} name each {item} when asked the same ${n} questions, every day.`,
+    updatedShort: (x) => `Updated ${x} KST`,
+    kAnswers: "Answers analyzed", kModels: "AI models", kQuestions: "Questions a day", kBrands: "{Items} named",
+    hSince: (d) => `since ${d}`, hLangs: (en, ko) => `${en} in English · ${ko} in Korean`, hBrands: "at least once by any AI",
     hTitle: "Data health", hFull: "Full day", hPart: "Partial (limits or timeouts)", hNone: "No answers",
     hSub: (n, r) => `Answers each AI model returned per day, out of ${n} questions${r ? ` (+${r} repeat answers for consistency)` : ""}. Free-tier limits and timeouts leave gaps; they are shown here, not hidden. Numbers are the daily answers.`,
     hTip: (d, c, n, r) => `${d}: ${c.ok}/${n} daily answers` + (r ? ` · ${c.rep}/${r} repeats` : "") + (c.failed ? ` · ${c.failed} failed` : ""),
@@ -565,6 +654,14 @@ const I18N = {
     toneSub: "가장 많이 언급된 {unit}에 대해 AI 모델별 언급의 어조를 보여줍니다. 숫자는 추천하거나 칭찬한 비율입니다.",
     toneCheck: (p, n) => ` 어조는 AI 모델이 분류하며, 직접 만든 라벨과 ${p}% 일치합니다 (${n}개 확인).`,
     last7: "최근 7일", negShare: (x) => `<b class="${x >= 10 ? "neg" : ""}">${x}%</b>비판`,
+    tagline: "AI 노출도 모니터", tracking: "추적 대상", source2: "소스 코드",
+    navOverview: "개요", navTrend: "노출도", navRank: "순위", navTone: "감성", navAI: "AI 비교",
+    navQuestions: "질문별", navLang: "언어별", navAnswers: "답변", navHealth: "데이터 상태",
+    pageTitle: "{Topic}",
+    pageSub: (models, n) => `${models.join(", ")}가 매일 같은 질문 ${n}개에 답할 때 각 {item}을 얼마나 자주 언급하는지 보여줍니다.`,
+    updatedShort: (x) => `업데이트 ${x} KST`,
+    kAnswers: "분석한 답변", kModels: "AI 모델", kQuestions: "하루 질문 수", kBrands: "언급된 {item}",
+    hSince: (d) => `${d}부터`, hLangs: (en, ko) => `영어 ${en}개 · 한국어 ${ko}개`, hBrands: "AI가 한 번 이상 언급",
     hTitle: "데이터 상태", hFull: "전체 수집", hPart: "일부 수집 (한도 또는 시간 초과)", hNone: "답변 없음",
     hSub: (n, r) => `AI 모델별로 하루에 받은 답변 수입니다 (질문 ${n}개${r ? `, 일관성 측정용 반복 답변 +${r}개` : ""}). 무료 한도와 시간 초과로 생긴 빈칸도 숨기지 않고 보여줍니다. 숫자는 일일 답변 수입니다.`,
     hTip: (d, c, n, r) => `${d}: 일일 답변 ${c.ok}/${n}` + (r ? ` · 반복 ${c.rep}/${r}` : "") + (c.failed ? ` · 실패 ${c.failed}` : ""),
@@ -794,7 +891,7 @@ function drawEndLabels(svg, series, yEnd, endVal, x1, lx, labelGap, lo, hi, xEnd
                            fill: "#fff", "letter-spacing": "0.02em" });
     }
     text(svg, s.disp || s.name, { x: lx + 46, y: by - 9, "font-size": 18, "font-weight": 700 });
-    text(svg, pct(endVal(s)), { x: lx + 46, y: by + 24, "font-size": 30, "font-weight": 800,
+    text(svg, pct(endVal(s)), { x: lx + 46, y: by + 23, "font-size": 26, "font-weight": 800,
                                 fill: textShade(s.color) });
     const ch = s.change ?? 0;
     const [fg, bg, arrow] = ch > 0.05 ? ["var(--up)", "var(--up-bg)", "▲"]
@@ -874,14 +971,12 @@ function drawTrend(series, dates, info, label = fmtDate, unit = "day") {
     const pts = s.values.map((v, i) => (v == null ? null : [x(i), y(v)])).filter(Boolean);
     if (!pts.length) return;
     const d = smoothPath(pts);
-    el("path", { d, fill: "none", stroke: s.color, "stroke-width": 9, opacity: 0.18, filter: "url(#glow)",
-                 "stroke-linecap": "round", "stroke-linejoin": "round" }, svg);
-    el("path", { d, fill: "none", stroke: s.color, "stroke-width": 4, "stroke-linecap": "round",
+    el("path", { d, fill: "none", stroke: s.color, "stroke-width": 3, "stroke-linecap": "round",
                  "stroke-linejoin": "round" }, svg);
     s.values.forEach((v, i) => {
       if (v == null) return;
       const part = s.partial && s.partial[i];
-      el("circle", { cx: x(i), cy: y(v), r: part ? 5 : 4.5, fill: part ? "var(--card)" : s.color,
+      el("circle", { cx: x(i), cy: y(v), r: part ? 4.5 : 3.5, fill: part ? "var(--card)" : s.color,
                      stroke: part ? s.color : "var(--card)", "stroke-width": part ? 2.5 : 1.5 }, svg);
     });
     lastY.set(s, pts[pts.length - 1]);
@@ -1056,6 +1151,53 @@ function renderDisagree() {
 }
 
 // Tone of each AI's mentions for the most-named brands (from sentiment.py, last 7 days)
+// Page header + the four headline numbers (scale of the data behind the dashboard)
+function renderOverview() {
+  const d = state.data, ms = Object.values(d.models);
+  const w = display();
+  $("side-topic").textContent = w.topic;
+  $("page-title").textContent = t("pageTitle");
+  const names = ms.map((m) => m.label);
+  const qs = d.questions || [];
+  $("page-sub").textContent = t("pageSub", names, qs.length);
+  const updated = new Date(d.generated_at).toLocaleString(locale(), { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit", timeZone: "Asia/Seoul" });
+  $("updated").textContent = t("updatedShort", updated); $("live").hidden = false;
+  const answers = ms.reduce((s, m) => s + m.daily.answers.reduce((a, b) => a + (b || 0), 0), 0);
+  const first = ms.map((m) => m.daily.dates[0]).filter(Boolean).sort()[0];
+  const brands = new Set(ms.flatMap((m) => m.brands.filter((b) => b.start > 0 || b.end > 0).map((b) => b.brand)));
+  const ko = qs.filter((q) => q.lang === "ko").length;
+  const nf = (n) => n.toLocaleString(locale());
+  const tiles = [
+    [t("kAnswers"), nf(answers), first ? t("hSince", fmtDate(first)) : ""],
+    [t("kModels"), nf(ms.length), names.join(" · ")],
+    [t("kQuestions"), nf(qs.length), t("hLangs", qs.length - ko, ko)],
+    [t("kBrands"), nf(brands.size), t("hBrands")],
+  ];
+  const box = $("kpis"); box.innerHTML = "";
+  for (const [l, v, h] of tiles) {
+    const el = document.createElement("div"); el.className = "kpi";
+    for (const [c, x] of [["l", l], ["v", v], ["h", h]]) el.appendChild(Object.assign(document.createElement("div"), { className: c, textContent: x }));
+    box.appendChild(el);
+  }
+}
+
+// Sidebar links only for sections that have data
+function syncNav() {
+  for (const a of document.querySelectorAll("#nav a")) { const el = $(a.dataset.sec); a.hidden = !el || el.hidden; }
+}
+
+// Highlight the section in view in the sidebar
+function watchSections() {
+  const links = [...document.querySelectorAll("#nav a")];
+  const seen = new Map();
+  const io = new IntersectionObserver((entries) => {
+    for (const e of entries) seen.set(e.target.id, e.isIntersecting ? e.intersectionRatio : 0);
+    const firstVisible = links.find((a) => (seen.get(a.dataset.sec) || 0) > 0);
+    for (const a of links) a.classList.toggle("on", a === firstVisible);
+  }, { rootMargin: "-10% 0px -55% 0px", threshold: [0, 0.01] });
+  for (const a of links) { const el = $(a.dataset.sec); if (el) io.observe(el); }
+}
+
 function renderTone() {
   const ms = modelEntries().filter(([, m]) => m.sentiment && m.sentiment.brands);
   const card = $("tone-card");
@@ -1280,6 +1422,7 @@ function setupAnswers(ans) {
     seg.appendChild(b);
   }
   $("ans-more").onclick = () => { state.ansLimit += 10; renderAnswers(); };
+  syncNav();
   renderAnswers();
 }
 
@@ -1427,7 +1570,6 @@ function render() {
   $("controls-brand").hidden = state.view !== "brand";
   $("tab-model").setAttribute("aria-selected", state.view === "model");
   $("tab-brand").setAttribute("aria-selected", state.view === "brand");
-  $("fig").textContent = t("fig", state.view === "model" ? 1 : 2);
   for (const b of $("seg-top").children) b.setAttribute("aria-pressed", String(b.dataset.v) === String(state.top));
   for (const b of $("seg-chart").children) b.setAttribute("aria-pressed", String(b.dataset.v === state.chart));
   for (const c of $("model-chips").children) c.setAttribute("aria-pressed", String(c.dataset.model === state.model));
@@ -1492,7 +1634,7 @@ function setLang(lang) {
   const u = new URL(location.href); u.searchParams.set("lang", lang); history.replaceState(null, "", u);
   applyStatic();
   if (!state.data) return;
-  buildChrome(); renderInsights(); renderDisagree(); renderTone(); renderHealth();
+  buildChrome(); renderInsights(); renderOverview(); renderDisagree(); renderTone(); renderHealth(); syncNav();
   if (state.answers) setupAnswers(state.answers);
   render();
 }
@@ -1500,7 +1642,7 @@ for (const b of document.querySelectorAll("#seg-lang button")) b.onclick = () =>
 
 function rerender() {
   if (!state.data) return;
-  buildChrome(); renderInsights(); renderDisagree(); renderTone(); renderHealth();
+  buildChrome(); renderInsights(); renderOverview(); renderDisagree(); renderTone(); renderHealth(); syncNav();
   if (state.answers) setupAnswers(state.answers);
   render();
 }
@@ -1534,8 +1676,9 @@ function setup(data) {
   $("tab-model").onclick = () => { state.view = "model"; render(); };
   $("tab-brand").onclick = () => { state.view = "brand"; render(); };
   buildChrome();
-  renderInsights(); renderDisagree(); renderTone(); renderHealth();
+  renderInsights(); renderOverview(); renderDisagree(); renderTone(); renderHealth(); syncNav();
   render();
+  watchSections();
 }
 
 fetch("data/metrics.json", { cache: "no-store" })
