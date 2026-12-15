@@ -30,6 +30,7 @@ models:
 # Seconds to wait between API calls (free tier has low rate limits)
 sleep_between_calls: 4
 overload_retry_wait: 120   # seconds to wait before re-asking questions that hit a 503/504 overload
+max_minutes_per_model: 25  # each model stops after this long; the job's limit is 45 min and a cancelled job saves nothing
 # Repeat sampling: ask these questions N times per run (sample 1 = normal daily answer,
 # samples 2..N only measure answer stability). Set times: 1 to switch it off.
 repeat:

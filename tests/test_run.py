@@ -68,6 +68,9 @@ def harness(monkeypatch):
     return run_with
 
 
+FIRST_Q = yaml.safe_load(open("config.yaml", encoding="utf-8"))["questions"][0]["text"]
+
+
 def answer(*_):
     return ("Mega Coffee and Starbucks", 10, 20)
 
@@ -194,3 +197,44 @@ def test_one_model_crashing_does_not_stop_the_others(harness, monkeypatch):
     db, _, log = harness({"gemini": answer, "openai": answer}, {"GEMINI_API_KEY": "g1", "OPENAI_API_KEY": "o1"})
     assert "[CRASH] gemini-flash" in log
     assert len(db.ok("gpt-6-luna")) == 40
+
+
+def test_slow_model_stops_at_its_time_limit(harness, monkeypatch):
+    # Fake clock: every Gemini call takes 2 "minutes". With a 25-minute limit Gemini stops
+    # after about 13 questions, saves what it has, and GPT is unaffected.
+    now = {"t": 0.0}
+    monkeypatch.setattr(run, "clock", lambda: now["t"])
+
+    def slow_gemini(*a):
+        now["t"] += 120
+        return answer()
+    db, calls, log = harness({"gemini": slow_gemini, "openai": answer},
+                             {"GEMINI_API_KEY": "g1", "OPENAI_API_KEY": "o1"},
+                             cfg_change=lambda c: c.update(max_minutes_per_model=25))
+    gem = db.ok("gemini-flash")
+    assert 12 <= len(gem) <= 13
+    assert "[TIME] gemini-flash" in log
+    assert len(db.ok("gpt-6-luna")) == 40
+
+
+def test_no_retry_pass_when_the_wait_would_pass_the_limit(harness, monkeypatch):
+    # 1 "minute" per call. q01 is overloaded on all 3 versions (3 calls), the other 19 answer:
+    # pass 1 ends at minute 22. A 23-minute limit leaves no room for the 2-minute retry wait,
+    # so q01 is recorded as failed right away instead of waiting.
+    now = {"t": 0.0}
+    monkeypatch.setattr(run, "clock", lambda: now["t"])
+    waits = []
+    monkeypatch.setattr(run.time, "sleep", lambda s: waits.append(s))
+
+    def gemini(v, q, key, calls):
+        now["t"] += 60
+        if q == FIRST_Q:
+            raise Exception(OVERLOAD)
+        return answer()
+    db, calls, log = harness({"gemini": gemini}, {"GEMINI_API_KEY": "g1"},
+                             cfg_change=lambda c: c.update(max_minutes_per_model=23, repeat={"times": 1, "questions": []}))
+    assert len(db.ok("gemini-flash")) == 19
+    failed = [r for r in db.rows if r["error"]]
+    assert len(failed) == 1 and "time limit" in failed[0]["error"]
+    assert 120 not in waits                         # never sat through the retry wait
+    assert "no time left to retry" in log

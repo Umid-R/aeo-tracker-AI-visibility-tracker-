@@ -148,6 +148,9 @@ def ask_with_fallback(ask, display, question, keys, versions, state, start):
     return None, last_error, ("overload" if saw_overload else "error" if saw_error else "all_out"), None, None
 
 
+clock = time.monotonic   # replaced in tests
+
+
 def main():
     # Print each line right away; otherwise GitHub Actions shows nothing until the run ends
     if hasattr(sys.stdout, "reconfigure"):
@@ -160,6 +163,9 @@ def main():
     run_id = f"{today}-{uuid.uuid4().hex[:6]}"
     pause = cfg.get("sleep_between_calls", 0)
     retry_wait = cfg.get("overload_retry_wait", 120)
+    # Each model stops asking after this many minutes, so one slow provider can't push the
+    # whole job past its time limit (a cancelled job saves no dashboard data at all).
+    budget_s = cfg.get("max_minutes_per_model", 25) * 60
     rep = cfg.get("repeat") or {}
     repeat_ids, repeat_times = set(rep.get("questions", [])), int(rep.get("times", 1))
     repeat_models = set(rep.get("models") or [])          # empty = every model
@@ -199,6 +205,14 @@ def main():
                 print(f"[KEYS] {model['name']}: {len(keys)} key(s) x {len(versions)} version(s) "
                       f"({' -> '.join(versions)})")
             state = {"bad_keys": set(), "dead": set()}
+            deadline = clock() + budget_s
+
+            def out_of_time(left_over):
+                if clock() < deadline:
+                    return False
+                print(f"[TIME] {model['name']}: reached its {budget_s // 60}-minute limit; "
+                      f"{left_over} questions left for the next run")
+                return True
 
             def tag(n, v):
                 parts = ([f"key {n}"] if len(keys) > 1 and n else []) + ([v] if len(versions) > 1 and v else [])
@@ -223,6 +237,9 @@ def main():
             # so stop hammering it and leave the rest for the end pass / the next run.
             later, stopped, busy_streak = [], False, 0
             for n, (i, q) in enumerate(todo):
+                if out_of_time(len(todo) - n + len(later)):
+                    stopped = True
+                    break
                 if busy_streak >= 2:
                     rest = todo[n:]
                     later.extend(rest)
@@ -249,12 +266,21 @@ def main():
                 time.sleep(pause)
 
             # pass 2: one more try for the overloaded ones, after a pause, on a different key
-            if later and not stopped:
+            if later and not stopped and clock() + retry_wait >= deadline:
+                for _, q2 in later:
+                    save(model, q2, None, f"Overloaded: {model['name']} unavailable; time limit reached before the retry")
+                print(f"[TIME] {model['name']}: no time left to retry {len(later)} overloaded questions; "
+                      f"left for the next run")
+            elif later and not stopped:
                 print(f"[WAIT] {model['name']}: {len(later)} questions hit an overload; "
                       f"retrying them once in {retry_wait}s")
                 time.sleep(retry_wait)
                 busy_streak = 0
                 for n, (i, q) in enumerate(later):
+                    if out_of_time(len(later) - n):
+                        for _, q2 in later[n:]:
+                            save(model, q2, None, f"Overloaded: {model['name']} unavailable; time limit reached")
+                        break
                     if busy_streak >= 2:              # still down: record the rest, the next run retries them
                         for _, q2 in later[n:]:
                             save(model, q2, None, f"Overloaded: {model['name']} unavailable on every key/version")

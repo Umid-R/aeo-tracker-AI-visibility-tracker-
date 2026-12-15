@@ -68,6 +68,7 @@ Free API tiers fail often: daily quotas, per-minute limits, "model overloaded" e
 - **Error-aware retries:** per-minute limits are retried after a short wait. Overload errors are not retried on the spot (that only burns quota); those questions are moved to the end of the run and tried again later.
 - **Overload brake:** if two questions in a row fail on every version and key, the provider is treated as down. It pauses, tries again once, and otherwise leaves the rest for the next run instead of spending calls on failures.
 - **Timeouts** on every API call, so a hanging request can't eat the job's time limit.
+- **Time limit per model:** each model stops after 25 minutes and leaves the rest for the next run, so one slow provider can't get the whole job cancelled before it saves.
 - **Safe to re-run:** if the job runs twice in a day, questions already answered are skipped, and a failed answer is replaced as soon as a later attempt succeeds.
 
 ### Checking the brand matcher's accuracy
