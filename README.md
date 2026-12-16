@@ -1,17 +1,37 @@
-# AEO Tracker: AI visibility tracking
+# AEO Tracker: AI visibility monitor
+
+**Does ChatGPT recommend your brand?** This tracker asks AI models the same questions every day and measures which brands they name, in what order and in what tone.
 
 [![tests](https://github.com/Umid-R/aeo-tracker-AI-visibility-tracker-/actions/workflows/tests.yml/badge.svg)](https://github.com/Umid-R/aeo-tracker-AI-visibility-tracker-/actions/workflows/tests.yml)
 [![daily run](https://github.com/Umid-R/aeo-tracker-AI-visibility-tracker-/actions/workflows/daily.yml/badge.svg)](https://github.com/Umid-R/aeo-tracker-AI-visibility-tracker-/actions/workflows/daily.yml)
 
-**Live dashboard:** https://aeo-tracker-ai-visibility-tracker-d.vercel.app/ ([한국어](https://aeo-tracker-ai-visibility-tracker-d.vercel.app/?lang=ko))
+**[Live dashboard](https://aeo-tracker-ai-visibility-tracker-d.vercel.app/)** · **[Example brand report](https://aeo-tracker-ai-visibility-tracker-d.vercel.app/?track=Mega%20Coffee)** · [한국어](https://aeo-tracker-ai-visibility-tracker-d.vercel.app/?lang=ko) · [Blog post](https://umid-blog.vercel.app/blog/building-an-ai-visibility-tracker/)
 
-More people now ask ChatGPT, Gemini or Claude for recommendations instead of searching Google. That raises a question every brand will need answered: **when someone asks an AI about our category, does it name us?** This is what **AEO (Answer Engine Optimization)** is about, and you can't optimize something you don't measure.
+![The live dashboard](docs/dashboard.png)
 
-This project measures it. Every day it asks several AI models the same set of questions, stores every answer, finds which brands each answer names and in what order, and shows the trends on a public dashboard.
+More and more people ask an AI what to buy instead of searching Google, and the answer is a short list of names. A brand that isn't on that list is invisible to that person. Working on this is called **AEO (Answer Engine Optimization)**, and like SEO it starts with measuring. AI answers also change from day to day and from one AI to another, so a single manual check proves nothing: it has to be measured every day.
 
-The tracker works for any category. You choose the questions and the list of brands to look for in two config files. The live example tracks **coffee chains in Korea** with 20 questions in English and Korean.
+The tracker works for **any market**: the questions and the brands to look for live in two config files. The live example tracks **coffee chains in Korea**.
 
----
+| | |
+|---|---|
+| **AI models** | Gemini Flash, GPT 6 Luna, Claude Haiku 5.5, asked in parallel |
+| **Questions** | 20 a day (15 English, 5 Korean); 10 of them asked 3 times to measure consistency |
+| **Data so far** | 1,000+ answers since 27 Nov 2026, 33 brands found |
+| **Accuracy** | Brand matching: 100% precision, 95.6% recall. Sentiment: agrees with hand labels 89% of the time |
+| **Cost** | About $1 a month |
+| **Tests** | 42, run on every push |
+
+## What the data shows
+
+From the coffee example (snapshot of 16 Dec 2026, latest 7 days):
+
+- **The AIs disagree a lot.** Ediya is named in 78% of Claude's answers but only 21% of GPT's: same questions, same days. "How visible are we in AI?" has no single answer; it depends on which AI you ask.
+- **Language changes the answer.** Claude names Hollys in 55% of English answers but under 6% of Korean ones.
+- **Gemini is the most critical.** GPT and Claude mostly recommend the brands they name; Gemini criticizes some of them in about 40% of its mentions.
+- **Each brand has blind spots.** Mega Coffee is the most visible chain overall (67.5%), yet it is never named for "best cafe for desserts", where A Twosome Place gets 95%.
+
+![How each AI talks about each brand](docs/sentiment.png)
 
 ## What it measures
 
@@ -27,40 +47,46 @@ The tracker works for any category. You choose the questions and the list of bra
 
 Weekly and monthly numbers add up the answers before dividing. They are not averages of daily percentages, so a short day (for example one cut off by a quota limit) doesn't count as much as a full one.
 
+## Brand report
+
+Pick a brand in **Track as** and the whole page becomes that brand's report: its visibility, share of voice, rank and tone; how each AI treats it; its closest competitors; and the questions where it is missing, with who gets named instead. The link is shareable: [`?track=Mega%20Coffee`](https://aeo-tracker-ai-visibility-tracker-d.vercel.app/?track=Mega%20Coffee).
+
+![Brand report for Mega Coffee](docs/brand-report.png)
+
 ## Dashboard
 
-A static page (HTML + JavaScript, no framework), deployed on Vercel. It redeploys after every daily run.
+A static page (HTML, JavaScript and SVG, no framework) on Vercel, redeployed after every daily run.
 
-- **Track as a brand:** pick one brand and the page becomes its report: visibility, share of voice, rank and tone, how each AI treats it, its closest competitors, and the questions where it is missing. The link is shareable (for example `?track=Mega%20Coffee`)
-- **Key findings cards** generated from the data: the leader, the biggest mover, the language gap and where the AI models disagree
+- **Overview:** what is tracked, the scale of the data, and key findings generated from it (the leader, the biggest mover, where the AIs disagree, the language gap)
 - **Trend chart** with Daily, Weekly, Monthly and Start vs latest views, per AI model or per brand
-- **Ranking table** with visibility, average order, consistency and change
-- **How the AIs talk about each brand:** the tone (praised / just listed / criticized) of each AI's mentions side by side, with the labeler's live agreement with hand labels
-- **Data health:** answers collected per AI model per day, so gaps from free-tier limits are visible instead of hidden
-- **Answer browser:** read the full AI answers behind every number, with the brand highlighted
-- **English / 한국어** switch for the whole interface
+- **Ranking table:** visibility, average order, consistency, positive tone and change
+- **Sentiment:** the tone of each AI's mentions side by side, with the labeler's live agreement with hand labels
+- **Per-question heatmap** and **English vs Korean** comparison
+- **Answer browser:** the full AI answers behind every number, with the brand highlighted
+- **Data health:** answers collected per AI per day, so gaps are visible instead of hidden
+- **English / 한국어**, light and dark mode, works on phones
 
 ## How it works
 
 ```mermaid
 flowchart LR
-    A[GitHub Actions<br/>daily schedule] --> B[run.py<br/>ask every model<br/>every question]
-    B --> C[(Supabase<br/>Postgres)]
+    A[GitHub Actions<br/>every day] --> B[run.py<br/>ask 3 AI models<br/>in parallel]
+    B --> C[(Supabase<br/>PostgreSQL)]
     C --> D[extract.py<br/>find brand mentions]
+    C --> S[sentiment.py<br/>label the tone]
     D --> C
+    S --> C
     C --> E[export_metrics.py<br/>compute metrics]
     E --> F[metrics.json<br/>answers.json]
     F --> G[Dashboard<br/>on Vercel]
-    C --> S[sentiment.py<br/>label the tone]
-    S --> C
 ```
 
-1. **Collect** (`run.py`). Sends every question to every model through its official API and saves the raw answer, token counts, cost and the exact model version that answered.
-2. **Extract** (`extract.py`). Matches each answer against `brands.yaml`, which lists every spelling of each brand (English and Korean). It keeps the order in which brands first appear. Because this step is deterministic and free, every run rebuilds it over the full history, so a fix to the brand list applies to all past answers.
-3. **Sentiment** (`sentiment.py`). For each brand an answer names, a cheap model labels the tone: positive (recommended or praised), neutral (just listed) or negative (criticized). Several answers go in one request, the reply is validated pair by pair, and each answer is labeled once. `python sentiment.py --score` compares the labels with hand labels: they agree on **89% of 100** hand-labeled mentions.
-4. **Export** (`export_metrics.py`). Computes the metrics and writes two JSON files that the dashboard reads. The job commits them, which triggers a redeploy.
+1. **Collect** (`run.py`). Sends every question to every model through its official API, the three models in parallel. Saves the raw answer, token counts, cost and the exact model version that answered.
+2. **Extract** (`extract.py`). Matches each answer against `brands.yaml`, which lists every spelling of each brand in English and Korean, and keeps the order in which brands first appear. It is deterministic and free, so every run rebuilds it over the full history: a fix to the brand list applies to all past answers.
+3. **Sentiment** (`sentiment.py`). For each brand an answer names, a cheap model labels the tone: positive (recommended or praised), neutral (just listed) or negative (criticized). Several answers go in one request, the reply is checked pair by pair, and each answer is labeled once.
+4. **Export** (`export_metrics.py`). Computes the metrics and writes the two JSON files the dashboard reads. The job commits them, which triggers a redeploy.
 
-### Making it reliable on a free tier
+### Reliable on a free tier
 
 Free API tiers fail often: daily quotas, per-minute limits, "model overloaded" errors and requests that hang. The collector is built so that one bad day doesn't stop the run or leave gaps:
 
@@ -72,13 +98,15 @@ Free API tiers fail often: daily quotas, per-minute limits, "model overloaded" e
 - **Time limit per model:** each model stops after 25 minutes and leaves the rest for the next run, so one slow provider can't get the whole job cancelled before it saves.
 - **Safe to re-run:** if the job runs twice in a day, questions already answered are skipped, and a failed answer is replaced as soon as a later attempt succeeds.
 
-### Checking the brand matcher's accuracy
+### Checking accuracy
 
 String matching is fast, but it has to be checked. `label.py` is a small terminal tool for hand-labeling answers (which brands appear, in what order, and the sentiment), and `accuracy.py` scores the extractor against those labels. On 21 hand-labeled answers, the matcher reached **100% precision and 95.6% recall**.
 
 `extract_llm.py` is a second, experimental extractor: an LLM reads each answer and returns brands plus sentiment, and every brand it returns must actually appear in the text. It is scored the same way.
 
 Matching rules come from real failure cases. English names must match whole words, so "Fritz" doesn't match "Fritzy". Korean names match inside longer words, because particles attach directly (스타벅스는, 스타벅스에서). The longest name wins when names overlap. Names that are ordinary words are avoided (bare "Mammoth", "cafe 24 hours", 카페24시).
+
+`python sentiment.py --score` compares the sentiment labels with the hand labels the same way: they agree on **89 of 100** mentions.
 
 ## Tracking your own category
 
@@ -105,15 +133,16 @@ DATABASE_URL=postgresql://...
 
 python run.py              # collect today's answers (a model with no key is skipped)
 python extract.py          # find brand mentions
+python sentiment.py        # label the tone of new mentions
 python export_metrics.py   # write dashboard/data/*.json
 python -m http.server -d dashboard   # open http://localhost:8000
 ```
 
-For the daily schedule, add the same values as **GitHub Actions secrets**. `.github/workflows/daily.yml` runs the three steps and commits the refreshed data.
+For the daily schedule, add the same values as **GitHub Actions secrets**. `.github/workflows/daily.yml` runs the four steps and commits the refreshed data.
 
 ### Cost
 
-Gemini runs on the free tier. GPT and Claude use their smallest models, at about $0.0003 to $0.0005 per answer. One day is 40 answers per model (20 questions plus 10 questions asked twice more), so both together cost about $1 a month.
+Gemini runs on the free tier. GPT and Claude use their smallest models, at about $0.0003 to $0.0005 per answer. A day is 40 answers per model (20 questions plus 10 asked twice more), and sentiment labeling adds a few cents a month, so the whole thing costs about $1 a month.
 
 ## Tests
 
@@ -127,9 +156,26 @@ The tests run on every push (`.github/workflows/tests.yml`). They cover:
 - brand matching edge cases in English and Korean
 - the metric math, checked against hand-computed values
 - the dashboard's weekly and monthly calculations, run against the real code in `index.html`
-- the collector's failure handling: version fallback, key rotation, rejected keys, quota exhaustion, the overload brake and repeat sampling
+- the collector's failure handling: version fallback, key rotation, rejected keys, quota exhaustion, the overload brake, the per-model time limit, parallel models and repeat sampling
+- parsing and validating the sentiment model's replies
 
 The collector tests use fake AI providers and a fake database, so they run in under a second and cost nothing.
+
+## Project structure
+
+| File | What it does |
+|---|---|
+| `config.yaml` | Questions, models, repeat sampling, time limits and the dashboard's words for the category |
+| `brands.yaml` | Every brand with all its spellings (English and Korean) |
+| `providers.py` | One small function per AI provider (Gemini, OpenAI, Anthropic) |
+| `run.py` | Daily collection: parallel models, fallback chain, retries, time limit |
+| `extract.py` | Brand matching and order of mention |
+| `sentiment.py` | Tone labeling, and `--score` against hand labels |
+| `export_metrics.py` | All metrics, written as JSON for the dashboard |
+| `label.py`, `accuracy.py` | Hand-labeling tool and accuracy scoring |
+| `dashboard/` | The static dashboard (`index.html`) and its data |
+| `tests/` | pytest suite and the dashboard tests |
+| `schema.sql` | Database tables |
 
 ## Limitations
 
@@ -140,9 +186,11 @@ The collector tests use fake AI providers and a fake database, so they run in un
 
 ## Roadmap
 
-- [ ] Search-enabled mode with cited sources per answer
 - [x] Sentiment on the dashboard
-- [x] Dashboard labels driven by config, so a new category needs no HTML edits
+- [x] Dashboard words driven by config, so a new category needs no HTML edits
+- [x] Brand report ("Track as") with share of voice and competitors
+- [ ] Search-enabled mode with cited sources per answer
+- [ ] Weekly report and drop alerts on Telegram
 - [ ] More models (Perplexity, Google AI Mode)
 
 ## Tech stack
@@ -151,4 +199,4 @@ The collector tests use fake AI providers and a fake database, so they run in un
 
 ---
 
-Built by [Umid](https://github.com/Umid-R), Inha University.
+Built by [Umid Rakhmatullaev](https://github.com/Umid-R), Inha University. More about the project on [my blog](https://umid-blog.vercel.app/blog/building-an-ai-visibility-tracker/).
