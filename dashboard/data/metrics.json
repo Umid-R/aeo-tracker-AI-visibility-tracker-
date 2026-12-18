@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-18T10:48:51+00:00",
+  "generated_at": "2026-12-18T18:01:50+00:00",
   "metric": "mention_rate",
   "extractor": "v1_string",
   "category": "Coffee chains in Korea",
@@ -161,128 +161,132 @@
     "gemini-flash": {
       "label": "Gemini Flash",
       "recent": {
-        "from": "2026-12-12",
-        "to": "2026-12-18",
+        "from": "2026-12-13",
+        "to": "2026-12-19",
         "days": 7,
-        "answers": 128,
-        "en_answers": 99,
-        "ko_answers": 29,
+        "answers": 111,
+        "en_answers": 87,
+        "ko_answers": 24,
         "lang": {
-          "Anthracite": {
-            "en": 9.1,
-            "ko": 3.4
-          },
-          "Blue Bottle": {
-            "en": 8.1,
-            "ko": 20.7
-          },
-          "Cafe 24": {
-            "en": 1.0,
+          "Touch Cafe": {
+            "en": 5.7,
             "ko": 0.0
-          },
-          "Fritz Coffee": {
-            "en": 27.3,
-            "ko": 10.3
-          },
-          "A Twosome Place": {
-            "en": 72.7,
-            "ko": 58.6
-          },
-          "Mammoth Coffee": {
-            "en": 20.2,
-            "ko": 41.4
-          },
-          "Compose Coffee": {
-            "en": 63.6,
-            "ko": 58.6
-          },
-          "Tom N Toms": {
-            "en": 17.2,
-            "ko": 17.2
-          },
-          "Coffee Bean": {
-            "en": 3.0,
-            "ko": 0.0
-          },
-          "Terarosa": {
-            "en": 19.2,
-            "ko": 17.2
           },
           "Billy Angel": {
-            "en": 7.1,
-            "ko": 3.4
-          },
-          "Momos Coffee": {
-            "en": 7.1,
-            "ko": 0.0
-          },
-          "Banapresso": {
-            "en": 4.0,
-            "ko": 6.9
-          },
-          "Sulbing": {
-            "en": 6.1,
-            "ko": 17.2
-          },
-          "Now Coffee": {
-            "en": 4.0,
-            "ko": 0.0
-          },
-          "Mega Coffee": {
-            "en": 73.7,
-            "ko": 58.6
+            "en": 6.9,
+            "ko": 4.2
           },
           "Cafe Knotted": {
-            "en": 6.1,
-            "ko": 13.8
+            "en": 5.7,
+            "ko": 12.5
           },
-          "Hollys": {
-            "en": 37.4,
-            "ko": 34.5
+          "Compose Coffee": {
+            "en": 63.2,
+            "ko": 62.5
           },
-          "Camel Coffee": {
-            "en": 1.0,
-            "ko": 3.4
-          },
-          "Touch Cafe": {
-            "en": 5.1,
+          "Cafe 24": {
+            "en": 1.1,
             "ko": 0.0
           },
-          "Pascucci": {
-            "en": 7.1,
-            "ko": 17.2
+          "Anthracite": {
+            "en": 10.3,
+            "ko": 4.2
           },
-          "Paik's Coffee": {
-            "en": 58.6,
-            "ko": 44.8
+          "Camel Coffee": {
+            "en": 1.1,
+            "ko": 4.2
           },
-          "The Venti": {
-            "en": 5.1,
-            "ko": 17.2
+          "A Twosome Place": {
+            "en": 72.4,
+            "ko": 58.3
+          },
+          "Mega Coffee": {
+            "en": 72.4,
+            "ko": 62.5
+          },
+          "Stories Coffee": {
+            "en": 1.1,
+            "ko": 0.0
+          },
+          "Momos Coffee": {
+            "en": 6.9,
+            "ko": 0.0
           },
           "Dessert 39": {
-            "en": 1.0,
-            "ko": 17.2
+            "en": 1.1,
+            "ko": 16.7
           },
-          "Ediya": {
-            "en": 29.3,
+          "Sulbing": {
+            "en": 5.7,
+            "ko": 16.7
+          },
+          "Pascucci": {
+            "en": 9.2,
+            "ko": 16.7
+          },
+          "Terarosa": {
+            "en": 19.5,
+            "ko": 16.7
+          },
+          "Banapresso": {
+            "en": 4.6,
+            "ko": 8.3
+          },
+          "Mammoth Coffee": {
+            "en": 20.7,
+            "ko": 41.7
+          },
+          "Angel-in-us": {
+            "en": 6.9,
+            "ko": 4.2
+          },
+          "Now Coffee": {
+            "en": 4.6,
+            "ko": 0.0
+          },
+          "Coffee Bean": {
+            "en": 2.3,
             "ko": 0.0
           },
           "The Liter": {
-            "en": 2.0,
+            "en": 2.3,
             "ko": 0.0
           },
           "Paul Bassett": {
-            "en": 39.4,
-            "ko": 34.5
+            "en": 37.9,
+            "ko": 37.5
           },
-          "Angel-in-us": {
-            "en": 7.1,
-            "ko": 3.4
+          "Ediya": {
+            "en": 27.6,
+            "ko": 0.0
+          },
+          "Blue Bottle": {
+            "en": 9.2,
+            "ko": 20.8
+          },
+          "Tom N Toms": {
+            "en": 18.4,
+            "ko": 16.7
+          },
+          "Fritz Coffee": {
+            "en": 27.6,
+            "ko": 8.3
+          },
+          "The Venti": {
+            "en": 4.6,
+            "ko": 16.7
+          },
+          "Paik's Coffee": {
+            "en": 56.3,
+            "ko": 45.8
+          },
+          "Hollys": {
+            "en": 35.6,
+            "ko": 33.3
           },
           "Starbucks": {
-            "en": 72.7,
-            "ko": 41.4
+            "en": 71.3,
+            "ko": 41.7
           }
         },
         "by_question": {
@@ -292,13 +296,14 @@
               "Fritz Coffee": 100.0,
               "Terarosa": 83.3,
               "Paul Bassett": 83.3,
+              "Anthracite": 66.7,
               "A Twosome Place": 100.0,
               "Starbucks": 100.0,
               "Mega Coffee": 83.3,
               "Compose Coffee": 83.3,
-              "Anthracite": 50.0,
               "Camel Coffee": 16.7,
-              "Paik's Coffee": 16.7
+              "Paik's Coffee": 16.7,
+              "Blue Bottle": 16.7
             }
           },
           "q02": {
@@ -313,16 +318,16 @@
             }
           },
           "q03": {
-            "answers": 7,
+            "answers": 6,
             "rates": {
               "Hollys": 100.0,
               "A Twosome Place": 100.0,
               "Starbucks": 100.0,
+              "Pascucci": 50.0,
               "Tom N Toms": 100.0,
-              "Mega Coffee": 42.9,
-              "Compose Coffee": 42.9,
-              "Paik's Coffee": 42.9,
-              "Pascucci": 42.9
+              "Mega Coffee": 33.3,
+              "Compose Coffee": 33.3,
+              "Paik's Coffee": 33.3
             }
           },
           "q04": {
@@ -331,233 +336,231 @@
               "Tom N Toms": 100.0,
               "Hollys": 100.0,
               "A Twosome Place": 83.3,
-              "Angel-in-us": 66.7,
+              "Starbucks": 50.0,
               "Now Coffee": 66.7,
               "Touch Cafe": 83.3,
-              "Starbucks": 50.0,
-              "Pascucci": 16.7,
+              "Angel-in-us": 50.0,
+              "Pascucci": 33.3,
               "Banapresso": 16.7,
-              "Cafe 24": 16.7
+              "Cafe 24": 16.7,
+              "Stories Coffee": 16.7
             }
           },
           "q05": {
-            "answers": 7,
+            "answers": 6,
             "rates": {
               "A Twosome Place": 100.0,
-              "Starbucks": 42.9,
-              "Ediya": 28.6,
-              "Hollys": 14.3,
               "Billy Angel": 100.0,
-              "Cafe Knotted": 85.7,
-              "Sulbing": 85.7,
-              "Paul Bassett": 14.3,
-              "Dessert 39": 14.3
+              "Cafe Knotted": 83.3,
+              "Sulbing": 83.3,
+              "Dessert 39": 16.7,
+              "Starbucks": 33.3,
+              "Ediya": 16.7
             }
           },
           "q06": {
-            "answers": 7,
+            "answers": 6,
             "rates": {
-              "Paul Bassett": 100.0,
-              "A Twosome Place": 100.0,
-              "Starbucks": 85.7,
-              "Hollys": 14.3,
-              "Mega Coffee": 100.0,
-              "Paik's Coffee": 71.4,
               "Fritz Coffee": 100.0,
-              "Terarosa": 85.7,
-              "Compose Coffee": 57.1,
-              "Ediya": 14.3
+              "Terarosa": 83.3,
+              "A Twosome Place": 100.0,
+              "Mega Coffee": 100.0,
+              "Paik's Coffee": 66.7,
+              "Paul Bassett": 100.0,
+              "Starbucks": 83.3,
+              "Compose Coffee": 66.7,
+              "Ediya": 16.7
             }
           },
           "q07": {
-            "answers": 7,
+            "answers": 6,
             "rates": {
               "Mega Coffee": 100.0,
-              "Compose Coffee": 85.7,
+              "Compose Coffee": 83.3,
               "Paik's Coffee": 100.0,
+              "Ediya": 66.7,
+              "Starbucks": 33.3,
               "Mammoth Coffee": 100.0,
-              "Ediya": 57.1,
-              "Starbucks": 28.6,
-              "Banapresso": 14.3,
-              "A Twosome Place": 14.3
+              "Banapresso": 16.7,
+              "A Twosome Place": 16.7
             }
           },
           "q08": {
-            "answers": 7,
+            "answers": 6,
             "rates": {
               "Starbucks": 100.0,
-              "Mega Coffee": 100.0,
               "A Twosome Place": 100.0,
+              "Mega Coffee": 100.0,
               "Compose Coffee": 100.0,
               "Paik's Coffee": 100.0,
               "Ediya": 100.0,
-              "Hollys": 85.7,
               "Paul Bassett": 100.0,
-              "Blue Bottle": 28.6,
-              "Tom N Toms": 14.3,
-              "Angel-in-us": 28.6,
-              "Pascucci": 14.3
+              "Hollys": 83.3,
+              "Blue Bottle": 16.7,
+              "Tom N Toms": 16.7,
+              "Angel-in-us": 33.3,
+              "Pascucci": 16.7
             }
           },
           "q09": {
+            "answers": 5,
+            "rates": {
+              "Starbucks": 100.0,
+              "Mega Coffee": 100.0,
+              "Compose Coffee": 100.0,
+              "A Twosome Place": 100.0,
+              "Ediya": 20.0,
+              "Paik's Coffee": 20.0,
+              "Paul Bassett": 60.0
+            }
+          },
+          "q10": {
+            "answers": 6,
+            "rates": {
+              "Fritz Coffee": 100.0,
+              "Anthracite": 50.0,
+              "A Twosome Place": 16.7,
+              "Mega Coffee": 16.7,
+              "Compose Coffee": 16.7,
+              "Starbucks": 16.7,
+              "Terarosa": 16.7,
+              "Paul Bassett": 16.7
+            }
+          },
+          "q11": {
             "answers": 6,
             "rates": {
               "Starbucks": 100.0,
               "Mega Coffee": 100.0,
-              "Compose Coffee": 100.0,
-              "A Twosome Place": 100.0,
-              "Ediya": 33.3,
-              "Paik's Coffee": 16.7,
-              "Paul Bassett": 50.0
-            }
-          },
-          "q10": {
-            "answers": 7,
-            "rates": {
-              "Fritz Coffee": 100.0,
-              "Anthracite": 57.1,
-              "A Twosome Place": 14.3,
-              "Mega Coffee": 14.3,
-              "Compose Coffee": 14.3,
-              "Starbucks": 14.3,
-              "Terarosa": 14.3,
-              "Paul Bassett": 14.3
-            }
-          },
-          "q11": {
-            "answers": 7,
-            "rates": {
               "Terarosa": 100.0,
               "Fritz Coffee": 100.0,
               "Momos Coffee": 100.0,
               "Paul Bassett": 100.0,
-              "A Twosome Place": 85.7,
-              "Starbucks": 100.0,
-              "Mega Coffee": 100.0,
-              "Paik's Coffee": 71.4,
-              "Hollys": 57.1,
-              "Blue Bottle": 57.1,
-              "Ediya": 28.6,
-              "Anthracite": 28.6,
-              "Compose Coffee": 14.3,
-              "Coffee Bean": 14.3
+              "A Twosome Place": 83.3,
+              "Hollys": 66.7,
+              "Blue Bottle": 66.7,
+              "Paik's Coffee": 66.7,
+              "Ediya": 33.3,
+              "Anthracite": 33.3,
+              "Compose Coffee": 16.7,
+              "Coffee Bean": 16.7
             }
           },
           "q12": {
-            "answers": 7,
+            "answers": 6,
             "rates": {
               "Hollys": 100.0,
               "A Twosome Place": 100.0,
               "Starbucks": 100.0,
-              "Coffee Bean": 28.6,
-              "Paul Bassett": 28.6,
-              "Mega Coffee": 71.4,
-              "Compose Coffee": 71.4,
-              "Paik's Coffee": 57.1,
-              "Tom N Toms": 42.9,
-              "Ediya": 14.3,
-              "Blue Bottle": 14.3,
-              "Pascucci": 14.3
+              "Tom N Toms": 50.0,
+              "Ediya": 16.7,
+              "Mega Coffee": 66.7,
+              "Compose Coffee": 66.7,
+              "Paul Bassett": 16.7,
+              "Paik's Coffee": 50.0,
+              "Blue Bottle": 16.7,
+              "Pascucci": 16.7,
+              "Coffee Bean": 16.7
             }
           },
           "q13": {
-            "answers": 6,
+            "answers": 5,
             "rates": {
               "Mega Coffee": 100.0,
-              "Starbucks": 83.3,
               "Mammoth Coffee": 100.0,
               "Compose Coffee": 100.0,
               "Paik's Coffee": 100.0,
-              "The Venti": 50.0,
-              "The Liter": 33.3,
-              "Banapresso": 16.7
+              "The Venti": 40.0,
+              "Starbucks": 80.0,
+              "The Liter": 40.0,
+              "Banapresso": 20.0
             }
           },
           "q14": {
-            "answers": 6,
+            "answers": 5,
             "rates": {
               "Starbucks": 100.0,
               "Mega Coffee": 100.0,
-              "Compose Coffee": 100.0,
               "Paik's Coffee": 100.0,
               "A Twosome Place": 100.0,
-              "Hollys": 83.3,
               "Paul Bassett": 100.0,
-              "Ediya": 66.7,
-              "Angel-in-us": 16.7,
-              "Pascucci": 16.7
+              "Hollys": 80.0,
+              "Compose Coffee": 100.0,
+              "Angel-in-us": 20.0,
+              "Pascucci": 20.0,
+              "Ediya": 60.0
             }
           },
           "q15": {
-            "answers": 6,
+            "answers": 5,
             "rates": {
               "Starbucks": 100.0,
               "Mega Coffee": 100.0,
               "Compose Coffee": 100.0,
-              "Paik's Coffee": 100.0,
               "A Twosome Place": 100.0,
+              "Paik's Coffee": 100.0,
               "Ediya": 100.0,
-              "Blue Bottle": 16.7
+              "Blue Bottle": 20.0
             }
           },
           "q16": {
-            "answers": 6,
+            "answers": 5,
             "rates": {
-              "Fritz Coffee": 50.0,
-              "Terarosa": 83.3,
-              "Blue Bottle": 100.0,
               "Paul Bassett": 100.0,
+              "Terarosa": 80.0,
               "Starbucks": 100.0,
-              "Hollys": 66.7,
               "A Twosome Place": 100.0,
-              "Mega Coffee": 83.3,
-              "Compose Coffee": 83.3,
-              "Camel Coffee": 16.7,
-              "Paik's Coffee": 16.7,
-              "Anthracite": 16.7
+              "Fritz Coffee": 40.0,
+              "Blue Bottle": 100.0,
+              "Mega Coffee": 100.0,
+              "Compose Coffee": 100.0,
+              "Hollys": 60.0,
+              "Camel Coffee": 20.0,
+              "Paik's Coffee": 20.0,
+              "Anthracite": 20.0
             }
           },
           "q17": {
-            "answers": 6,
+            "answers": 5,
             "rates": {
-              "Compose Coffee": 100.0,
               "Mammoth Coffee": 100.0,
+              "Compose Coffee": 100.0,
               "Mega Coffee": 100.0,
               "Paik's Coffee": 100.0,
-              "The Venti": 16.7
+              "The Venti": 20.0
             }
           },
           "q18": {
-            "answers": 6,
+            "answers": 5,
             "rates": {
               "Hollys": 100.0,
               "A Twosome Place": 100.0,
               "Starbucks": 100.0,
-              "Tom N Toms": 83.3,
-              "Pascucci": 83.3,
-              "Angel-in-us": 16.7
+              "Pascucci": 80.0,
+              "Angel-in-us": 20.0,
+              "Tom N Toms": 80.0
             }
           },
           "q19": {
-            "answers": 6,
+            "answers": 5,
             "rates": {
               "Mega Coffee": 100.0,
               "Compose Coffee": 100.0,
               "Paik's Coffee": 100.0,
               "Mammoth Coffee": 100.0,
-              "The Venti": 66.7,
-              "Banapresso": 33.3
+              "The Venti": 60.0,
+              "Banapresso": 40.0
             }
           },
           "q20": {
-            "answers": 5,
+            "answers": 4,
             "rates": {
               "A Twosome Place": 100.0,
               "Dessert 39": 100.0,
-              "Cafe Knotted": 80.0,
+              "Cafe Knotted": 75.0,
               "Sulbing": 100.0,
-              "Paul Bassett": 80.0,
-              "Billy Angel": 20.0
+              "Paul Bassett": 100.0,
+              "Billy Angel": 25.0
             }
           }
         }
@@ -585,7 +588,8 @@
           "2026-12-15",
           "2026-12-16",
           "2026-12-17",
-          "2026-12-18"
+          "2026-12-18",
+          "2026-12-19"
         ],
         "answers": [
           7,
@@ -609,7 +613,8 @@
           20,
           20,
           9,
-          20
+          20,
+          3
         ],
         "rates": {
           "Fritz Coffee": [
@@ -634,7 +639,8 @@
             20.0,
             20.0,
             33.3,
-            25.0
+            25.0,
+            33.3
           ],
           "Terarosa": [
             28.6,
@@ -658,7 +664,8 @@
             15.0,
             25.0,
             11.1,
-            15.0
+            15.0,
+            33.3
           ],
           "A Twosome Place": [
             71.4,
@@ -682,7 +689,8 @@
             70.0,
             75.0,
             55.6,
-            65.0
+            65.0,
+            66.7
           ],
           "Mega Coffee": [
             57.1,
@@ -706,7 +714,8 @@
             70.0,
             70.0,
             55.6,
-            70.0
+            70.0,
+            66.7
           ],
           "Compose Coffee": [
             57.1,
@@ -730,7 +739,8 @@
             70.0,
             65.0,
             22.2,
-            65.0
+            65.0,
+            66.7
           ],
           "Starbucks": [
             57.1,
@@ -754,7 +764,8 @@
             65.0,
             75.0,
             66.7,
-            60.0
+            60.0,
+            33.3
           ],
           "Blue Bottle": [
             14.3,
@@ -778,7 +789,8 @@
             20.0,
             10.0,
             0.0,
-            5.0
+            5.0,
+            33.3
           ],
           "Mammoth Coffee": [
             14.3,
@@ -802,7 +814,8 @@
             25.0,
             25.0,
             22.2,
-            25.0
+            25.0,
+            33.3
           ],
           "Paik's Coffee": [
             42.9,
@@ -826,7 +839,8 @@
             50.0,
             55.0,
             44.4,
-            55.0
+            55.0,
+            33.3
           ],
           "The Venti": [
             14.3,
@@ -850,7 +864,8 @@
             5.0,
             5.0,
             11.1,
-            10.0
+            10.0,
+            0.0
           ],
           "Hollys": [
             28.6,
@@ -874,7 +889,8 @@
             40.0,
             30.0,
             33.3,
-            35.0
+            35.0,
+            33.3
           ],
           "Pascucci": [
             28.6,
@@ -898,7 +914,8 @@
             15.0,
             15.0,
             0.0,
-            10.0
+            10.0,
+            33.3
           ],
           "Tom N Toms": [
             28.6,
@@ -922,7 +939,8 @@
             15.0,
             20.0,
             22.2,
-            20.0
+            20.0,
+            33.3
           ],
           "Angel-in-us": [
             14.3,
@@ -946,7 +964,8 @@
             0.0,
             10.0,
             11.1,
-            5.0
+            5.0,
+            0.0
           ],
           "Touch Cafe": [
             14.3,
@@ -970,7 +989,8 @@
             0.0,
             5.0,
             0.0,
-            5.0
+            5.0,
+            33.3
           ],
           "Stories Coffee": [
             14.3,
@@ -994,7 +1014,8 @@
             0.0,
             0.0,
             0.0,
-            0.0
+            0.0,
+            33.3
           ],
           "Billy Angel": [
             14.3,
@@ -1018,7 +1039,8 @@
             10.0,
             5.0,
             11.1,
-            5.0
+            5.0,
+            0.0
           ],
           "Cafe Knotted": [
             14.3,
@@ -1042,7 +1064,8 @@
             10.0,
             5.0,
             11.1,
-            5.0
+            5.0,
+            0.0
           ],
           "Cafe Layered": [
             14.3,
@@ -1060,6 +1083,7 @@
             5.0,
             0.0,
             5.0,
+            0.0,
             0.0,
             0.0,
             0.0,
@@ -1090,7 +1114,8 @@
             5.0,
             10.0,
             11.1,
-            10.0
+            10.0,
+            0.0
           ],
           "Paul Bassett": [
             14.3,
@@ -1114,7 +1139,8 @@
             40.0,
             40.0,
             33.3,
-            35.0
+            35.0,
+            33.3
           ],
           "Banapresso": [
             14.3,
@@ -1138,7 +1164,8 @@
             10.0,
             0.0,
             11.1,
-            5.0
+            5.0,
+            0.0
           ],
           "Anthracite": [
             0.0,
@@ -1162,7 +1189,8 @@
             5.0,
             5.0,
             11.1,
-            15.0
+            15.0,
+            33.3
           ],
           "Ediya": [
             0.0,
@@ -1186,7 +1214,8 @@
             25.0,
             20.0,
             22.2,
-            15.0
+            15.0,
+            0.0
           ],
           "Now Coffee": [
             0.0,
@@ -1210,7 +1239,8 @@
             0.0,
             5.0,
             0.0,
-            0.0
+            0.0,
+            33.3
           ],
           "Cafe 24": [
             0.0,
@@ -1234,11 +1264,13 @@
             0.0,
             0.0,
             0.0,
-            5.0
+            5.0,
+            0.0
           ],
           "Coffee a-ya": [
             0.0,
             7.1,
+            0.0,
             0.0,
             0.0,
             0.0,
@@ -1282,7 +1314,8 @@
             10.0,
             5.0,
             0.0,
-            5.0
+            5.0,
+            0.0
           ],
           "Momos Coffee": [
             0.0,
@@ -1306,7 +1339,8 @@
             5.0,
             5.0,
             11.1,
-            5.0
+            5.0,
+            0.0
           ],
           "Coffee Bean": [
             0.0,
@@ -1330,6 +1364,7 @@
             0.0,
             5.0,
             11.1,
+            0.0,
             0.0
           ],
           "The Liter": [
@@ -1354,7 +1389,8 @@
             5.0,
             0.0,
             0.0,
-            5.0
+            5.0,
+            0.0
           ],
           "Camel Coffee": [
             0.0,
@@ -1378,6 +1414,7 @@
             0.0,
             10.0,
             0.0,
+            0.0,
             0.0
           ]
         }
@@ -1388,13 +1425,13 @@
         "answers": 78
       },
       "end": {
-        "from": "2026-12-12",
-        "to": "2026-12-18",
-        "answers": 128
+        "from": "2026-12-13",
+        "to": "2026-12-19",
+        "answers": 111
       },
       "questions_compared": 20,
-      "total_answers": 355,
-      "days": 22,
+      "total_answers": 358,
+      "days": 23,
       "brands": [
         {
           "brand": "Mega Coffee",
@@ -1407,56 +1444,56 @@
         {
           "brand": "A Twosome Place",
           "start": 67.9,
-          "end": 69.5,
-          "change": 1.6,
+          "end": 69.4,
+          "change": 1.4,
           "order_start": 3.2,
-          "order_end": 3.3
+          "order_end": 3.4
         },
         {
           "brand": "Starbucks",
           "start": 64.1,
-          "end": 65.6,
-          "change": 1.5,
+          "end": 64.9,
+          "change": 0.8,
           "order_start": 2.9,
           "order_end": 2.7
         },
         {
           "brand": "Compose Coffee",
           "start": 65.4,
-          "end": 62.5,
-          "change": -2.9,
+          "end": 63.1,
+          "change": -2.3,
           "order_start": 4.6,
-          "order_end": 4.1
+          "order_end": 4.2
         },
         {
           "brand": "Paik's Coffee",
           "start": 61.5,
-          "end": 55.5,
-          "change": -6.1,
+          "end": 54.1,
+          "change": -7.5,
           "order_start": 5.5,
           "order_end": 5.1
         },
         {
           "brand": "Paul Bassett",
           "start": 33.3,
-          "end": 38.3,
-          "change": 4.9,
+          "end": 37.8,
+          "change": 4.5,
           "order_start": 4.2,
-          "order_end": 4.4
+          "order_end": 4.3
         },
         {
           "brand": "Hollys",
           "start": 29.5,
-          "end": 36.7,
-          "change": 7.2,
+          "end": 35.1,
+          "change": 5.6,
           "order_start": 3.3,
           "order_end": 3.4
         },
         {
           "brand": "Mammoth Coffee",
           "start": 21.8,
-          "end": 25.0,
-          "change": 3.2,
+          "end": 25.2,
+          "change": 3.4,
           "order_start": 3.2,
           "order_end": 2.9
         },
@@ -1464,169 +1501,177 @@
           "brand": "Fritz Coffee",
           "start": 29.5,
           "end": 23.4,
-          "change": -6.0,
+          "change": -6.1,
           "order_start": 3.1,
           "order_end": 2.6
         },
         {
           "brand": "Ediya",
           "start": 20.5,
-          "end": 22.7,
-          "change": 2.1,
+          "end": 21.6,
+          "change": 1.1,
           "order_start": 5.2,
-          "order_end": 6.2
+          "order_end": 6.4
         },
         {
           "brand": "Terarosa",
           "start": 16.7,
-          "end": 18.8,
-          "change": 2.1,
+          "end": 18.9,
+          "change": 2.3,
           "order_start": 4.2,
-          "order_end": 2.7
+          "order_end": 2.5
         },
         {
           "brand": "Tom N Toms",
           "start": 17.9,
-          "end": 17.2,
-          "change": -0.8,
+          "end": 18.0,
+          "change": 0.1,
           "order_start": 3.7,
           "order_end": 3.7
         },
         {
           "brand": "Blue Bottle",
           "start": 12.8,
-          "end": 10.9,
-          "change": -1.9,
+          "end": 11.7,
+          "change": -1.1,
           "order_start": 6.0,
-          "order_end": 6.1
+          "order_end": 6.4
         },
         {
           "brand": "Pascucci",
           "start": 20.5,
-          "end": 9.4,
-          "change": -11.1,
+          "end": 10.8,
+          "change": -9.7,
           "order_start": 4.4,
-          "order_end": 4.7
-        },
-        {
-          "brand": "Sulbing",
-          "start": 6.4,
-          "end": 8.6,
-          "change": 2.2,
-          "order_start": 4.8,
-          "order_end": 4.7
+          "order_end": 4.6
         },
         {
           "brand": "Anthracite",
           "start": 15.4,
-          "end": 7.8,
-          "change": -7.6,
+          "end": 9.0,
+          "change": -6.4,
           "order_start": 3.8,
+          "order_end": 4.9
+        },
+        {
+          "brand": "Sulbing",
+          "start": 6.4,
+          "end": 8.1,
+          "change": 1.7,
+          "order_start": 4.8,
           "order_end": 4.6
         },
         {
           "brand": "Cafe Knotted",
           "start": 7.7,
-          "end": 7.8,
-          "change": 0.1,
+          "end": 7.2,
+          "change": -0.5,
           "order_start": 3.7,
-          "order_end": 3.8
+          "order_end": 3.6
         },
         {
           "brand": "The Venti",
           "start": 5.1,
-          "end": 7.8,
-          "change": 2.7,
+          "end": 7.2,
+          "change": 2.1,
           "order_start": 6.2,
-          "order_end": 5.1
+          "order_end": 5.0
         },
         {
           "brand": "Angel-in-us",
           "start": 9.0,
-          "end": 6.2,
+          "end": 6.3,
           "change": -2.7,
           "order_start": 6.4,
-          "order_end": 5.2
+          "order_end": 5.4
         },
         {
           "brand": "Billy Angel",
           "start": 6.4,
-          "end": 6.2,
-          "change": -0.2,
+          "end": 6.3,
+          "change": -0.1,
           "order_start": 2.6,
-          "order_end": 3.2
-        },
-        {
-          "brand": "Momos Coffee",
-          "start": 3.8,
-          "end": 5.5,
-          "change": 1.6,
-          "order_start": 5.3,
-          "order_end": 4.7
+          "order_end": 3.0
         },
         {
           "brand": "Banapresso",
           "start": 11.5,
-          "end": 4.7,
-          "change": -6.9,
+          "end": 5.4,
+          "change": -6.1,
           "order_start": 4.3,
+          "order_end": 5.8
+        },
+        {
+          "brand": "Momos Coffee",
+          "start": 3.8,
+          "end": 5.4,
+          "change": 1.6,
+          "order_start": 5.3,
+          "order_end": 5.0
+        },
+        {
+          "brand": "Touch Cafe",
+          "start": 6.4,
+          "end": 4.5,
+          "change": -1.9,
+          "order_start": 5.6,
           "order_end": 5.8
         },
         {
           "brand": "Dessert 39",
           "start": 2.6,
-          "end": 4.7,
-          "change": 2.1,
+          "end": 4.5,
+          "change": 1.9,
           "order_start": 3.5,
-          "order_end": 2.3
-        },
-        {
-          "brand": "Touch Cafe",
-          "start": 6.4,
-          "end": 3.9,
-          "change": -2.5,
-          "order_start": 5.6,
-          "order_end": 5.8
+          "order_end": 2.4
         },
         {
           "brand": "Now Coffee",
           "start": 1.3,
-          "end": 3.1,
-          "change": 1.8,
+          "end": 3.6,
+          "change": 2.3,
           "order_start": 6.0,
           "order_end": 5.2
         },
         {
           "brand": "Coffee Bean",
           "start": 3.8,
-          "end": 2.3,
-          "change": -1.5,
+          "end": 1.8,
+          "change": -2.0,
           "order_start": 4.0,
-          "order_end": 5.3
+          "order_end": 6.0
         },
         {
           "brand": "Camel Coffee",
           "start": 2.6,
-          "end": 1.6,
-          "change": -1.0,
+          "end": 1.8,
+          "change": -0.8,
           "order_start": 3.5,
           "order_end": 5.5
         },
         {
           "brand": "The Liter",
           "start": 1.3,
-          "end": 1.6,
-          "change": 0.3,
+          "end": 1.8,
+          "change": 0.5,
           "order_start": 4.0,
           "order_end": 3.0
         },
         {
           "brand": "Cafe 24",
           "start": 2.6,
-          "end": 0.8,
-          "change": -1.8,
+          "end": 0.9,
+          "change": -1.7,
           "order_start": 7.0,
           "order_end": 5.0
+        },
+        {
+          "brand": "Stories Coffee",
+          "start": 1.3,
+          "end": 0.9,
+          "change": -0.4,
+          "order_start": 7.0,
+          "order_end": 7.0
         },
         {
           "brand": "Cafe Layered",
@@ -1643,32 +1688,12 @@
           "change": -1.3,
           "order_start": 9.0,
           "order_end": null
-        },
-        {
-          "brand": "Stories Coffee",
-          "start": 1.3,
-          "end": 0.0,
-          "change": -1.3,
-          "order_start": 7.0,
-          "order_end": null
         }
       ],
       "stability": {
         "groups": 25,
         "overall": 59.1,
         "brands": {
-          "Coffee Bean": {
-            "stability": 0.0,
-            "groups": 2
-          },
-          "Anthracite": {
-            "stability": 16.7,
-            "groups": 6
-          },
-          "Compose Coffee": {
-            "stability": 61.1,
-            "groups": 18
-          },
           "Terarosa": {
             "stability": 57.1,
             "groups": 7
@@ -1677,25 +1702,37 @@
             "stability": 75.0,
             "groups": 12
           },
-          "A Twosome Place": {
-            "stability": 94.1,
-            "groups": 17
-          },
           "Fritz Coffee": {
             "stability": 87.5,
             "groups": 8
           },
-          "Starbucks": {
-            "stability": 52.9,
+          "A Twosome Place": {
+            "stability": 94.1,
             "groups": 17
+          },
+          "Paik's Coffee": {
+            "stability": 56.2,
+            "groups": 16
           },
           "Mega Coffee": {
             "stability": 72.2,
             "groups": 18
           },
-          "Paik's Coffee": {
-            "stability": 56.2,
-            "groups": 16
+          "Starbucks": {
+            "stability": 52.9,
+            "groups": 17
+          },
+          "Compose Coffee": {
+            "stability": 61.1,
+            "groups": 18
+          },
+          "Coffee Bean": {
+            "stability": 0.0,
+            "groups": 2
+          },
+          "Anthracite": {
+            "stability": 16.7,
+            "groups": 6
           },
           "Banapresso": {
             "stability": 0.0,
@@ -1709,35 +1746,31 @@
             "stability": 0.0,
             "groups": 3
           },
-          "Hollys": {
-            "stability": 50.0,
-            "groups": 10
+          "Pascucci": {
+            "stability": 0.0,
+            "groups": 3
           },
           "Tom N Toms": {
             "stability": 33.3,
             "groups": 3
           },
-          "Pascucci": {
-            "stability": 0.0,
-            "groups": 3
-          },
-          "Cafe Layered": {
-            "stability": 0.0,
-            "groups": 3
+          "Hollys": {
+            "stability": 50.0,
+            "groups": 10
           },
           "Ediya": {
             "stability": 40.0,
             "groups": 5
           },
-          "Dessert 39": {
-            "stability": 50.0,
-            "groups": 4
+          "Cafe Layered": {
+            "stability": 0.0,
+            "groups": 3
           },
           "Billy Angel": {
             "stability": 100.0,
             "groups": 3
           },
-          "Sulbing": {
+          "Dessert 39": {
             "stability": 50.0,
             "groups": 4
           },
@@ -1745,13 +1778,17 @@
             "stability": 100.0,
             "groups": 5
           },
-          "Blue Bottle": {
+          "Sulbing": {
             "stability": 50.0,
             "groups": 4
           },
           "Angel-in-us": {
             "stability": 0.0,
             "groups": 2
+          },
+          "Blue Bottle": {
+            "stability": 50.0,
+            "groups": 4
           },
           "Camel Coffee": {
             "stability": 0.0,
@@ -1760,85 +1797,85 @@
         }
       },
       "sentiment": {
-        "rated": 766,
-        "mentions": 766,
+        "rated": 786,
+        "mentions": 786,
         "brands": {
           "A Twosome Place": {
-            "pos": 94.4,
+            "pos": 94.5,
             "neu": 0.0,
-            "neg": 5.6,
-            "n": 89,
-            "mentions": 89
+            "neg": 5.5,
+            "n": 91,
+            "mentions": 91
           },
           "Compose Coffee": {
-            "pos": 88.8,
+            "pos": 89.0,
             "neu": 0.0,
-            "neg": 11.2,
-            "n": 80,
-            "mentions": 80
+            "neg": 11.0,
+            "n": 82,
+            "mentions": 82
           },
           "Fritz Coffee": {
             "pos": 100.0,
             "neu": 0.0,
             "neg": 0.0,
-            "n": 30,
-            "mentions": 30
+            "n": 31,
+            "mentions": 31
           },
           "Mega Coffee": {
-            "pos": 80.0,
+            "pos": 80.4,
             "neu": 3.3,
-            "neg": 16.7,
-            "n": 90,
-            "mentions": 90
+            "neg": 16.3,
+            "n": 92,
+            "mentions": 92
           },
           "Paul Bassett": {
-            "pos": 93.9,
+            "pos": 94.0,
             "neu": 2.0,
-            "neg": 4.1,
-            "n": 49,
-            "mentions": 49
+            "neg": 4.0,
+            "n": 50,
+            "mentions": 50
           },
           "Starbucks": {
-            "pos": 57.1,
-            "neu": 22.6,
-            "neg": 20.2,
-            "n": 84,
-            "mentions": 84
+            "pos": 56.5,
+            "neu": 22.4,
+            "neg": 21.2,
+            "n": 85,
+            "mentions": 85
           },
           "Terarosa": {
             "pos": 100.0,
             "neu": 0.0,
             "neg": 0.0,
-            "n": 24,
-            "mentions": 24
+            "n": 25,
+            "mentions": 25
           },
           "Mammoth Coffee": {
             "pos": 100.0,
             "neu": 0.0,
             "neg": 0.0,
-            "n": 32,
-            "mentions": 32
+            "n": 33,
+            "mentions": 33
           },
           "Paik's Coffee": {
-            "pos": 74.6,
-            "neu": 7.0,
-            "neg": 18.3,
-            "n": 71,
-            "mentions": 71
+            "pos": 75.0,
+            "neu": 6.9,
+            "neg": 18.1,
+            "n": 72,
+            "mentions": 72
           },
           "Hollys": {
-            "pos": 87.2,
+            "pos": 87.5,
             "neu": 0.0,
-            "neg": 12.8,
-            "n": 47,
-            "mentions": 47
+            "neg": 12.5,
+            "n": 48,
+            "mentions": 48
           },
           "Tom N Toms": {
             "pos": 100.0,
             "neu": 0.0,
             "neg": 0.0,
-            "n": 22,
-            "mentions": 22
+            "n": 23,
+            "mentions": 23
           },
           "Angel-in-us": {
             "pos": 62.5,
@@ -1851,15 +1888,15 @@
             "pos": 100.0,
             "neu": 0.0,
             "neg": 0.0,
-            "n": 4,
-            "mentions": 4
+            "n": 5,
+            "mentions": 5
           },
           "Touch Cafe": {
             "pos": 100.0,
             "neu": 0.0,
             "neg": 0.0,
-            "n": 5,
-            "mentions": 5
+            "n": 6,
+            "mentions": 6
           },
           "Billy Angel": {
             "pos": 100.0,
@@ -1890,18 +1927,18 @@
             "mentions": 11
           },
           "Blue Bottle": {
-            "pos": 85.7,
-            "neu": 7.1,
-            "neg": 7.1,
-            "n": 14,
-            "mentions": 14
+            "pos": 86.7,
+            "neu": 6.7,
+            "neg": 6.7,
+            "n": 15,
+            "mentions": 15
           },
           "Anthracite": {
             "pos": 100.0,
             "neu": 0.0,
             "neg": 0.0,
-            "n": 10,
-            "mentions": 10
+            "n": 11,
+            "mentions": 11
           },
           "Momos Coffee": {
             "pos": 100.0,
@@ -1925,11 +1962,11 @@
             "mentions": 10
           },
           "Pascucci": {
-            "pos": 83.3,
-            "neu": 16.7,
+            "pos": 84.6,
+            "neu": 15.4,
             "neg": 0.0,
-            "n": 12,
-            "mentions": 12
+            "n": 13,
+            "mentions": 13
           },
           "Dessert 39": {
             "pos": 100.0,
@@ -1965,6 +2002,13 @@
             "neg": 0.0,
             "n": 1,
             "mentions": 1
+          },
+          "Stories Coffee": {
+            "pos": 100.0,
+            "neu": 0.0,
+            "neg": 0.0,
+            "n": 1,
+            "mentions": 1
           }
         }
       }
@@ -1972,104 +2016,104 @@
     "gpt-6-luna": {
       "label": "GPT 6 Luna",
       "recent": {
-        "from": "2026-12-12",
-        "to": "2026-12-18",
+        "from": "2026-12-13",
+        "to": "2026-12-19",
         "days": 7,
         "answers": 140,
         "en_answers": 105,
         "ko_answers": 35,
         "lang": {
-          "Hollys": {
-            "en": 23.8,
+          "Pascucci": {
+            "en": 0.0,
+            "ko": 5.7
+          },
+          "Terarosa": {
+            "en": 10.5,
+            "ko": 0.0
+          },
+          "Mammoth Coffee": {
+            "en": 5.7,
             "ko": 20.0
+          },
+          "Angel-in-us": {
+            "en": 1.9,
+            "ko": 0.0
+          },
+          "Billy Angel": {
+            "en": 1.0,
+            "ko": 5.7
+          },
+          "Cafe Knotted": {
+            "en": 1.0,
+            "ko": 8.6
+          },
+          "Compose Coffee": {
+            "en": 45.7,
+            "ko": 60.0
+          },
+          "Coffee Bean": {
+            "en": 0.0,
+            "ko": 2.9
           },
           "Anthracite": {
             "en": 5.7,
+            "ko": 0.0
+          },
+          "Ediya": {
+            "en": 19.0,
+            "ko": 20.0
+          },
+          "Paul Bassett": {
+            "en": 4.8,
             "ko": 0.0
           },
           "Blue Bottle": {
             "en": 0.0,
             "ko": 2.9
           },
+          "Tom N Toms": {
+            "en": 7.6,
+            "ko": 5.7
+          },
           "Fritz Coffee": {
             "en": 16.2,
             "ko": 0.0
           },
-          "Mammoth Coffee": {
-            "en": 4.8,
-            "ko": 22.9
+          "The Venti": {
+            "en": 11.4,
+            "ko": 14.3
           },
           "A Twosome Place": {
-            "en": 43.8,
+            "en": 42.9,
             "ko": 57.1
-          },
-          "Compose Coffee": {
-            "en": 45.7,
-            "ko": 60.0
-          },
-          "Tom N Toms": {
-            "en": 7.6,
-            "ko": 8.6
-          },
-          "Pascucci": {
-            "en": 0.0,
-            "ko": 2.9
           },
           "Paik's Coffee": {
             "en": 21.9,
-            "ko": 31.4
+            "ko": 37.1
           },
-          "The Venti": {
-            "en": 12.4,
-            "ko": 17.1
+          "Mega Coffee": {
+            "en": 55.2,
+            "ko": 65.7
           },
-          "Coffee Bean": {
-            "en": 0.0,
-            "ko": 2.9
-          },
-          "Dessert 39": {
-            "en": 3.8,
-            "ko": 20.0
-          },
-          "Ediya": {
-            "en": 20.0,
-            "ko": 20.0
-          },
-          "Terarosa": {
-            "en": 9.5,
-            "ko": 0.0
-          },
-          "Billy Angel": {
-            "en": 0.0,
-            "ko": 8.6
-          },
-          "Sulbing": {
-            "en": 2.9,
-            "ko": 20.0
-          },
-          "Paul Bassett": {
-            "en": 3.8,
-            "ko": 2.9
-          },
-          "Angel-in-us": {
-            "en": 1.9,
-            "ko": 0.0
+          "Hollys": {
+            "en": 22.9,
+            "ko": 22.9
           },
           "Momos Coffee": {
             "en": 1.0,
             "ko": 0.0
           },
           "Starbucks": {
-            "en": 47.6,
+            "en": 46.7,
             "ko": 37.1
           },
-          "Mega Coffee": {
-            "en": 54.3,
-            "ko": 65.7
+          "Dessert 39": {
+            "en": 2.9,
+            "ko": 20.0
           },
-          "Cafe Knotted": {
-            "en": 0.0,
-            "ko": 8.6
+          "Sulbing": {
+            "en": 2.9,
+            "ko": 20.0
           }
         },
         "by_question": {
@@ -2077,31 +2121,32 @@
             "answers": 7,
             "rates": {
               "Fritz Coffee": 85.7,
-              "Starbucks": 57.1,
-              "Compose Coffee": 28.6,
+              "Starbucks": 42.9,
               "Mega Coffee": 42.9,
               "Paul Bassett": 14.3,
               "A Twosome Place": 42.9,
-              "Terarosa": 28.6
+              "Terarosa": 42.9,
+              "Compose Coffee": 14.3
             }
           },
           "q02": {
             "answers": 7,
             "rates": {
-              "Mammoth Coffee": 71.4,
               "Mega Coffee": 85.7,
               "Compose Coffee": 100.0,
+              "Mammoth Coffee": 71.4,
               "The Venti": 14.3
             }
           },
           "q03": {
             "answers": 7,
             "rates": {
-              "Hollys": 100.0,
+              "Hollys": 85.7,
               "Starbucks": 71.4,
               "Ediya": 14.3,
               "Mega Coffee": 28.6,
-              "Compose Coffee": 14.3
+              "Compose Coffee": 14.3,
+              "A Twosome Place": 14.3
             }
           },
           "q04": {
@@ -2109,28 +2154,30 @@
             "rates": {
               "Tom N Toms": 100.0,
               "Hollys": 100.0,
-              "A Twosome Place": 85.7,
-              "Angel-in-us": 14.3,
-              "Starbucks": 28.6
+              "A Twosome Place": 71.4,
+              "Starbucks": 28.6,
+              "Angel-in-us": 14.3
             }
           },
           "q05": {
             "answers": 7,
             "rates": {
               "A Twosome Place": 100.0,
-              "Dessert 39": 57.1,
               "Sulbing": 42.9,
-              "Starbucks": 28.6
+              "Starbucks": 28.6,
+              "Dessert 39": 42.9,
+              "Billy Angel": 14.3,
+              "Cafe Knotted": 14.3
             }
           },
           "q06": {
             "answers": 7,
             "rates": {
-              "Compose Coffee": 57.1,
-              "Mega Coffee": 57.1,
+              "Compose Coffee": 42.9,
               "Terarosa": 14.3,
-              "Paik's Coffee": 71.4,
-              "A Twosome Place": 42.9,
+              "Mega Coffee": 57.1,
+              "Paik's Coffee": 85.7,
+              "A Twosome Place": 57.1,
               "Fritz Coffee": 28.6
             }
           },
@@ -2151,35 +2198,36 @@
               "Paik's Coffee": 100.0,
               "The Venti": 100.0,
               "A Twosome Place": 100.0,
-              "Hollys": 85.7,
+              "Hollys": 71.4,
               "Starbucks": 100.0,
               "Angel-in-us": 14.3,
-              "Tom N Toms": 14.3
+              "Tom N Toms": 14.3,
+              "Mammoth Coffee": 14.3
             }
           },
           "q09": {
             "answers": 7,
             "rates": {
               "Starbucks": 100.0,
-              "A Twosome Place": 14.3,
-              "Mega Coffee": 85.7,
-              "Compose Coffee": 85.7
+              "Mega Coffee": 100.0,
+              "Compose Coffee": 100.0
             }
           },
           "q10": {
             "answers": 7,
             "rates": {
               "Fritz Coffee": 100.0,
-              "Anthracite": 85.7
+              "Anthracite": 85.7,
+              "Starbucks": 14.3
             }
           },
           "q11": {
             "answers": 7,
             "rates": {
               "Terarosa": 100.0,
-              "Starbucks": 28.6,
-              "Paul Bassett": 42.9,
+              "Paul Bassett": 57.1,
               "Fritz Coffee": 28.6,
+              "Starbucks": 14.3,
               "Momos Coffee": 14.3
             }
           },
@@ -2188,7 +2236,7 @@
             "rates": {
               "Hollys": 28.6,
               "Starbucks": 100.0,
-              "A Twosome Place": 85.7,
+              "A Twosome Place": 71.4,
               "Ediya": 14.3,
               "Mega Coffee": 14.3,
               "Compose Coffee": 14.3
@@ -2198,8 +2246,8 @@
             "answers": 7,
             "rates": {
               "Mega Coffee": 100.0,
-              "The Venti": 71.4,
-              "Compose Coffee": 14.3,
+              "The Venti": 57.1,
+              "Compose Coffee": 28.6,
               "Paik's Coffee": 14.3
             }
           },
@@ -2209,10 +2257,10 @@
               "Starbucks": 100.0,
               "Mega Coffee": 100.0,
               "Compose Coffee": 100.0,
-              "Paik's Coffee": 71.4,
-              "Ediya": 71.4,
+              "Paik's Coffee": 57.1,
               "A Twosome Place": 100.0,
-              "Hollys": 42.9
+              "Hollys": 57.1,
+              "Ediya": 71.4
             }
           },
           "q15": {
@@ -2221,7 +2269,7 @@
               "Mega Coffee": 100.0,
               "Compose Coffee": 100.0,
               "Paik's Coffee": 57.1,
-              "Ediya": 100.0,
+              "Ediya": 85.7,
               "A Twosome Place": 85.7,
               "Starbucks": 100.0
             }
@@ -2230,7 +2278,6 @@
             "answers": 7,
             "rates": {
               "Starbucks": 100.0,
-              "Paul Bassett": 14.3,
               "A Twosome Place": 85.7,
               "Mega Coffee": 100.0,
               "Compose Coffee": 71.4,
@@ -2240,10 +2287,10 @@
           "q17": {
             "answers": 7,
             "rates": {
-              "Mammoth Coffee": 57.1,
-              "Compose Coffee": 100.0,
               "Mega Coffee": 100.0,
-              "Paik's Coffee": 71.4,
+              "Compose Coffee": 100.0,
+              "Paik's Coffee": 85.7,
+              "Mammoth Coffee": 42.9,
               "The Venti": 14.3
             }
           },
@@ -2251,10 +2298,10 @@
             "answers": 7,
             "rates": {
               "Hollys": 100.0,
-              "A Twosome Place": 100.0,
-              "Ediya": 100.0,
-              "Tom N Toms": 42.9,
               "Starbucks": 85.7,
+              "A Twosome Place": 100.0,
+              "Tom N Toms": 28.6,
+              "Ediya": 100.0,
               "Mega Coffee": 28.6,
               "Compose Coffee": 28.6,
               "Coffee Bean": 14.3
@@ -2265,8 +2312,8 @@
             "rates": {
               "Mega Coffee": 100.0,
               "Compose Coffee": 100.0,
-              "The Venti": 71.4,
-              "Paik's Coffee": 85.7,
+              "Paik's Coffee": 100.0,
+              "The Venti": 57.1,
               "Mammoth Coffee": 57.1
             }
           },
@@ -2274,11 +2321,12 @@
             "answers": 7,
             "rates": {
               "A Twosome Place": 100.0,
-              "Billy Angel": 42.9,
-              "Dessert 39": 100.0,
               "Sulbing": 100.0,
+              "Dessert 39": 100.0,
               "Cafe Knotted": 42.9,
-              "Pascucci": 14.3
+              "Pascucci": 28.6,
+              "Billy Angel": 28.6,
+              "Hollys": 14.3
             }
           }
         }
@@ -2304,9 +2352,11 @@
           "2026-12-15",
           "2026-12-16",
           "2026-12-17",
-          "2026-12-18"
+          "2026-12-18",
+          "2026-12-19"
         ],
         "answers": [
+          20,
           20,
           20,
           20,
@@ -2349,7 +2399,8 @@
             45.0,
             45.0,
             45.0,
-            40.0
+            40.0,
+            45.0
           ],
           "Fritz Coffee": [
             10.0,
@@ -2371,7 +2422,8 @@
             15.0,
             15.0,
             10.0,
-            15.0
+            15.0,
+            10.0
           ],
           "Terarosa": [
             15.0,
@@ -2393,7 +2445,8 @@
             10.0,
             10.0,
             5.0,
-            5.0
+            5.0,
+            10.0
           ],
           "Ediya": [
             20.0,
@@ -2415,7 +2468,8 @@
             20.0,
             25.0,
             20.0,
-            20.0
+            20.0,
+            15.0
           ],
           "Mega Coffee": [
             55.0,
@@ -2437,6 +2491,7 @@
             50.0,
             55.0,
             65.0,
+            60.0,
             60.0
           ],
           "Compose Coffee": [
@@ -2459,7 +2514,8 @@
             40.0,
             55.0,
             45.0,
-            65.0
+            65.0,
+            45.0
           ],
           "The Venti": [
             10.0,
@@ -2481,7 +2537,8 @@
             20.0,
             10.0,
             15.0,
-            10.0
+            10.0,
+            5.0
           ],
           "Hollys": [
             25.0,
@@ -2503,7 +2560,8 @@
             25.0,
             15.0,
             25.0,
-            20.0
+            20.0,
+            25.0
           ],
           "Tom N Toms": [
             5.0,
@@ -2525,6 +2583,7 @@
             10.0,
             5.0,
             10.0,
+            5.0,
             5.0
           ],
           "A Twosome Place": [
@@ -2547,7 +2606,8 @@
             45.0,
             50.0,
             55.0,
-            50.0
+            50.0,
+            45.0
           ],
           "Sulbing": [
             10.0,
@@ -2569,7 +2629,8 @@
             5.0,
             5.0,
             10.0,
-            10.0
+            10.0,
+            5.0
           ],
           "Paik's Coffee": [
             25.0,
@@ -2591,7 +2652,8 @@
             25.0,
             25.0,
             20.0,
-            35.0
+            35.0,
+            25.0
           ],
           "Anthracite": [
             5.0,
@@ -2613,6 +2675,7 @@
             5.0,
             5.0,
             0.0,
+            5.0,
             5.0
           ],
           "Paul Bassett": [
@@ -2635,7 +2698,8 @@
             5.0,
             0.0,
             5.0,
-            0.0
+            0.0,
+            5.0
           ],
           "Mammoth Coffee": [
             5.0,
@@ -2657,7 +2721,8 @@
             5.0,
             15.0,
             15.0,
-            5.0
+            5.0,
+            10.0
           ],
           "Dessert 39": [
             5.0,
@@ -2678,6 +2743,7 @@
             10.0,
             10.0,
             10.0,
+            5.0,
             5.0,
             5.0
           ],
@@ -2701,7 +2767,8 @@
             5.0,
             0.0,
             0.0,
-            0.0
+            0.0,
+            5.0
           ],
           "Pascucci": [
             5.0,
@@ -2723,7 +2790,8 @@
             0.0,
             0.0,
             0.0,
-            0.0
+            0.0,
+            5.0
           ],
           "Cafe Knotted": [
             0.0,
@@ -2744,6 +2812,7 @@
             0.0,
             0.0,
             0.0,
+            5.0,
             5.0,
             5.0
           ],
@@ -2767,7 +2836,8 @@
             0.0,
             0.0,
             5.0,
-            0.0
+            0.0,
+            5.0
           ],
           "Momos Coffee": [
             0.0,
@@ -2789,7 +2859,8 @@
             0.0,
             0.0,
             0.0,
-            5.0
+            5.0,
+            0.0
           ],
           "Coffee Bean": [
             0.0,
@@ -2809,6 +2880,7 @@
             0.0,
             0.0,
             5.0,
+            0.0,
             0.0,
             0.0,
             0.0
@@ -2833,7 +2905,8 @@
             0.0,
             0.0,
             0.0,
-            5.0
+            5.0,
+            0.0
           ]
         }
       },
@@ -2843,19 +2916,19 @@
         "answers": 140
       },
       "end": {
-        "from": "2026-12-12",
-        "to": "2026-12-18",
+        "from": "2026-12-13",
+        "to": "2026-12-19",
         "answers": 140
       },
       "questions_compared": 20,
-      "total_answers": 400,
-      "days": 20,
+      "total_answers": 420,
+      "days": 21,
       "brands": [
         {
           "brand": "Mega Coffee",
           "start": 56.4,
-          "end": 57.1,
-          "change": 0.7,
+          "end": 57.9,
+          "change": 1.4,
           "order_start": 1.9,
           "order_end": 1.8
         },
@@ -2870,26 +2943,26 @@
         {
           "brand": "A Twosome Place",
           "start": 40.7,
-          "end": 47.1,
-          "change": 6.4,
+          "end": 46.4,
+          "change": 5.7,
           "order_start": 2.8,
           "order_end": 3.0
         },
         {
           "brand": "Starbucks",
           "start": 45.0,
-          "end": 45.0,
-          "change": 0.0,
+          "end": 44.3,
+          "change": -0.7,
           "order_start": 2.9,
-          "order_end": 3.0
+          "order_end": 2.9
         },
         {
           "brand": "Paik's Coffee",
           "start": 20.0,
-          "end": 24.3,
-          "change": 4.3,
+          "end": 25.7,
+          "change": 5.7,
           "order_start": 3.3,
-          "order_end": 3.3
+          "order_end": 3.2
         },
         {
           "brand": "Hollys",
@@ -2897,23 +2970,15 @@
           "end": 22.9,
           "change": -2.9,
           "order_start": 3.1,
-          "order_end": 2.8
+          "order_end": 2.9
         },
         {
           "brand": "Ediya",
           "start": 13.6,
-          "end": 20.0,
-          "change": 6.4,
+          "end": 19.3,
+          "change": 5.7,
           "order_start": 3.4,
           "order_end": 3.6
-        },
-        {
-          "brand": "The Venti",
-          "start": 10.7,
-          "end": 13.6,
-          "change": 2.9,
-          "order_start": 4.1,
-          "order_end": 3.7
         },
         {
           "brand": "Fritz Coffee",
@@ -2924,28 +2989,28 @@
           "order_end": 1.4
         },
         {
+          "brand": "The Venti",
+          "start": 10.7,
+          "end": 12.1,
+          "change": 1.4,
+          "order_start": 4.1,
+          "order_end": 3.9
+        },
+        {
           "brand": "Mammoth Coffee",
           "start": 8.6,
           "end": 9.3,
           "change": 0.7,
           "order_start": 3.3,
-          "order_end": 2.2
+          "order_end": 2.7
         },
         {
-          "brand": "Tom N Toms",
-          "start": 7.9,
+          "brand": "Terarosa",
+          "start": 7.1,
           "end": 7.9,
-          "change": 0.0,
-          "order_start": 2.3,
-          "order_end": 2.5
-        },
-        {
-          "brand": "Dessert 39",
-          "start": 5.7,
-          "end": 7.9,
-          "change": 2.1,
-          "order_start": 2.2,
-          "order_end": 2.4
+          "change": 0.7,
+          "order_start": 1.3,
+          "order_end": 1.5
         },
         {
           "brand": "Sulbing",
@@ -2953,15 +3018,23 @@
           "end": 7.1,
           "change": -1.4,
           "order_start": 3.0,
-          "order_end": 2.9
+          "order_end": 2.8
         },
         {
-          "brand": "Terarosa",
-          "start": 7.1,
+          "brand": "Tom N Toms",
+          "start": 7.9,
           "end": 7.1,
-          "change": 0.0,
-          "order_start": 1.3,
-          "order_end": 1.4
+          "change": -0.7,
+          "order_start": 2.3,
+          "order_end": 2.3
+        },
+        {
+          "brand": "Dessert 39",
+          "start": 5.7,
+          "end": 7.1,
+          "change": 1.4,
+          "order_start": 2.2,
+          "order_end": 2.3
         },
         {
           "brand": "Anthracite",
@@ -2980,6 +3053,14 @@
           "order_end": 1.8
         },
         {
+          "brand": "Cafe Knotted",
+          "start": 2.9,
+          "end": 2.9,
+          "change": 0.0,
+          "order_start": 3.2,
+          "order_end": 3.8
+        },
+        {
           "brand": "Billy Angel",
           "start": 3.6,
           "end": 2.1,
@@ -2988,20 +3069,20 @@
           "order_end": 2.0
         },
         {
-          "brand": "Cafe Knotted",
-          "start": 2.9,
-          "end": 2.1,
-          "change": -0.7,
-          "order_start": 3.2,
-          "order_end": 4.0
-        },
-        {
           "brand": "Angel-in-us",
           "start": 2.1,
           "end": 1.4,
           "change": -0.7,
           "order_start": 5.0,
-          "order_end": 6.0
+          "order_end": 5.5
+        },
+        {
+          "brand": "Pascucci",
+          "start": 0.7,
+          "end": 1.4,
+          "change": 0.7,
+          "order_start": 5.0,
+          "order_end": 4.5
         },
         {
           "brand": "Momos Coffee",
@@ -3010,14 +3091,6 @@
           "change": 0.0,
           "order_start": 2.0,
           "order_end": 2.0
-        },
-        {
-          "brand": "Pascucci",
-          "start": 0.7,
-          "end": 0.7,
-          "change": 0.0,
-          "order_start": 5.0,
-          "order_end": 5.0
         },
         {
           "brand": "Blue Bottle",
@@ -3037,80 +3110,80 @@
         }
       ],
       "stability": {
-        "groups": 70,
-        "overall": 48.2,
+        "groups": 80,
+        "overall": 48.1,
         "brands": {
-          "Starbucks": {
-            "stability": 62.1,
-            "groups": 29
-          },
           "Terarosa": {
             "stability": 0.0,
-            "groups": 5
+            "groups": 7
           },
           "Paul Bassett": {
             "stability": 0.0,
-            "groups": 10
+            "groups": 11
           },
           "Fritz Coffee": {
-            "stability": 45.0,
-            "groups": 20
-          },
-          "Compose Coffee": {
-            "stability": 56.1,
-            "groups": 41
-          },
-          "Mega Coffee": {
-            "stability": 58.3,
-            "groups": 48
-          },
-          "Mammoth Coffee": {
-            "stability": 12.5,
-            "groups": 16
-          },
-          "Paik's Coffee": {
-            "stability": 47.8,
+            "stability": 43.5,
             "groups": 23
           },
-          "Hollys": {
-            "stability": 57.9,
+          "Mega Coffee": {
+            "stability": 61.1,
+            "groups": 54
+          },
+          "Starbucks": {
+            "stability": 63.6,
+            "groups": 33
+          },
+          "Compose Coffee": {
+            "stability": 57.4,
+            "groups": 47
+          },
+          "Mammoth Coffee": {
+            "stability": 15.8,
             "groups": 19
           },
+          "Paik's Coffee": {
+            "stability": 48.1,
+            "groups": 27
+          },
+          "Hollys": {
+            "stability": 50.0,
+            "groups": 22
+          },
           "A Twosome Place": {
-            "stability": 73.7,
-            "groups": 38
-          },
-          "Dessert 39": {
-            "stability": 46.2,
-            "groups": 13
-          },
-          "Sulbing": {
-            "stability": 53.8,
-            "groups": 13
-          },
-          "Billy Angel": {
-            "stability": 0.0,
-            "groups": 6
+            "stability": 71.1,
+            "groups": 45
           },
           "Cafe Knotted": {
             "stability": 0.0,
-            "groups": 9
+            "groups": 11
+          },
+          "Billy Angel": {
+            "stability": 0.0,
+            "groups": 7
+          },
+          "Dessert 39": {
+            "stability": 46.7,
+            "groups": 15
+          },
+          "Sulbing": {
+            "stability": 53.3,
+            "groups": 15
           },
           "Ediya": {
-            "stability": 87.5,
-            "groups": 8
+            "stability": 80.0,
+            "groups": 10
           },
           "Angel-in-us": {
             "stability": 0.0,
             "groups": 4
           },
           "The Venti": {
-            "stability": 53.3,
-            "groups": 15
+            "stability": 50.0,
+            "groups": 18
           },
           "Anthracite": {
-            "stability": 28.6,
-            "groups": 7
+            "stability": 37.5,
+            "groups": 8
           },
           "Blue Bottle": {
             "stability": 0.0,
@@ -3118,7 +3191,7 @@
           },
           "Pascucci": {
             "stability": 0.0,
-            "groups": 2
+            "groups": 3
           },
           "Tom N Toms": {
             "stability": 0.0,
@@ -3127,148 +3200,148 @@
         }
       },
       "sentiment": {
-        "rated": 486,
-        "mentions": 486,
+        "rated": 554,
+        "mentions": 554,
         "brands": {
           "Compose Coffee": {
-            "pos": 91.3,
-            "neu": 7.2,
-            "neg": 1.4,
-            "n": 69,
-            "mentions": 69
+            "pos": 89.7,
+            "neu": 9.0,
+            "neg": 1.3,
+            "n": 78,
+            "mentions": 78
           },
           "Fritz Coffee": {
             "pos": 100.0,
             "neu": 0.0,
             "neg": 0.0,
-            "n": 17,
-            "mentions": 17
+            "n": 19,
+            "mentions": 19
           },
           "Mega Coffee": {
-            "pos": 91.2,
-            "neu": 6.2,
-            "neg": 2.5,
-            "n": 80,
-            "mentions": 80
+            "pos": 91.3,
+            "neu": 6.5,
+            "neg": 2.2,
+            "n": 92,
+            "mentions": 92
           },
           "Starbucks": {
-            "pos": 82.5,
-            "neu": 12.7,
-            "neg": 4.8,
-            "n": 63,
-            "mentions": 63
+            "pos": 81.9,
+            "neu": 13.9,
+            "neg": 4.2,
+            "n": 72,
+            "mentions": 72
           },
           "Mammoth Coffee": {
-            "pos": 100.0,
-            "neu": 0.0,
+            "pos": 93.3,
+            "neu": 6.7,
             "neg": 0.0,
-            "n": 13,
-            "mentions": 13
+            "n": 15,
+            "mentions": 15
           },
           "Hollys": {
-            "pos": 84.4,
-            "neu": 15.6,
+            "pos": 83.8,
+            "neu": 16.2,
             "neg": 0.0,
-            "n": 32,
-            "mentions": 32
+            "n": 37,
+            "mentions": 37
           },
           "A Twosome Place": {
-            "pos": 87.9,
-            "neu": 10.6,
-            "neg": 1.5,
-            "n": 66,
-            "mentions": 66
+            "pos": 88.0,
+            "neu": 10.7,
+            "neg": 1.3,
+            "n": 75,
+            "mentions": 75
           },
           "Angel-in-us": {
             "pos": 100.0,
             "neu": 0.0,
             "neg": 0.0,
-            "n": 2,
-            "mentions": 2
+            "n": 3,
+            "mentions": 3
           },
           "Tom N Toms": {
-            "pos": 90.9,
-            "neu": 9.1,
+            "pos": 91.7,
+            "neu": 8.3,
             "neg": 0.0,
-            "n": 11,
-            "mentions": 11
+            "n": 12,
+            "mentions": 12
           },
           "Dessert 39": {
             "pos": 100.0,
             "neu": 0.0,
             "neg": 0.0,
-            "n": 11,
-            "mentions": 11
+            "n": 12,
+            "mentions": 12
           },
           "Ediya": {
-            "pos": 64.3,
-            "neu": 35.7,
+            "pos": 61.3,
+            "neu": 38.7,
             "neg": 0.0,
-            "n": 28,
-            "mentions": 28
+            "n": 31,
+            "mentions": 31
           },
           "Paik's Coffee": {
-            "pos": 85.3,
-            "neu": 14.7,
+            "pos": 82.1,
+            "neu": 17.9,
             "neg": 0.0,
-            "n": 34,
-            "mentions": 34
+            "n": 39,
+            "mentions": 39
           },
           "The Venti": {
-            "pos": 84.2,
-            "neu": 15.8,
+            "pos": 80.0,
+            "neu": 20.0,
             "neg": 0.0,
-            "n": 19,
-            "mentions": 19
+            "n": 20,
+            "mentions": 20
           },
           "Anthracite": {
+            "pos": 100.0,
+            "neu": 0.0,
+            "neg": 0.0,
+            "n": 7,
+            "mentions": 7
+          },
+          "Terarosa": {
+            "pos": 100.0,
+            "neu": 0.0,
+            "neg": 0.0,
+            "n": 12,
+            "mentions": 12
+          },
+          "Paul Bassett": {
             "pos": 100.0,
             "neu": 0.0,
             "neg": 0.0,
             "n": 6,
             "mentions": 6
           },
-          "Terarosa": {
-            "pos": 100.0,
-            "neu": 0.0,
-            "neg": 0.0,
-            "n": 10,
-            "mentions": 10
-          },
-          "Paul Bassett": {
-            "pos": 100.0,
-            "neu": 0.0,
-            "neg": 0.0,
-            "n": 5,
-            "mentions": 5
-          },
           "Billy Angel": {
             "pos": 100.0,
             "neu": 0.0,
             "neg": 0.0,
-            "n": 3,
-            "mentions": 3
+            "n": 4,
+            "mentions": 4
           },
           "Sulbing": {
-            "pos": 90.0,
-            "neu": 10.0,
+            "pos": 90.9,
+            "neu": 9.1,
             "neg": 0.0,
-            "n": 10,
-            "mentions": 10
+            "n": 11,
+            "mentions": 11
           },
           "Cafe Knotted": {
             "pos": 100.0,
             "neu": 0.0,
             "neg": 0.0,
-            "n": 3,
-            "mentions": 3
+            "n": 4,
+            "mentions": 4
           },
           "Pascucci": {
             "pos": 100.0,
             "neu": 0.0,
             "neg": 0.0,
-            "n": 1,
-            "mentions": 1
+            "n": 2,
+            "mentions": 2
           },
           "Coffee Bean": {
             "pos": 100.0,
@@ -3297,100 +3370,100 @@
     "claude-haiku-5-5": {
       "label": "Claude Haiku 5.5",
       "recent": {
-        "from": "2026-12-12",
-        "to": "2026-12-18",
+        "from": "2026-12-13",
+        "to": "2026-12-19",
         "days": 7,
         "answers": 140,
         "en_answers": 105,
         "ko_answers": 35,
         "lang": {
-          "Anthracite": {
-            "en": 20.0,
-            "ko": 5.7
-          },
-          "Blue Bottle": {
-            "en": 2.9,
-            "ko": 34.3
-          },
-          "A Twosome Place": {
-            "en": 62.9,
-            "ko": 60.0
-          },
-          "Fritz Coffee": {
-            "en": 24.8,
-            "ko": 8.6
-          },
-          "Mammoth Coffee": {
-            "en": 1.9,
+          "Cafe Knotted": {
+            "en": 0.0,
             "ko": 17.1
           },
           "Compose Coffee": {
             "en": 84.8,
             "ko": 85.7
           },
-          "Tom N Toms": {
-            "en": 4.8,
-            "ko": 0.0
-          },
-          "Coffee Bean": {
-            "en": 13.3,
+          "Anthracite": {
+            "en": 20.0,
             "ko": 5.7
           },
-          "Terarosa": {
-            "en": 25.7,
-            "ko": 17.1
-          },
-          "Momos Coffee": {
-            "en": 1.0,
-            "ko": 0.0
-          },
-          "Sulbing": {
-            "en": 3.8,
-            "ko": 8.6
-          },
-          "Banapresso": {
-            "en": 0.0,
-            "ko": 8.6
+          "A Twosome Place": {
+            "en": 62.9,
+            "ko": 60.0
           },
           "Mega Coffee": {
             "en": 76.2,
             "ko": 85.7
           },
-          "Cafe Knotted": {
-            "en": 0.0,
-            "ko": 17.1
-          },
-          "Hollys": {
-            "en": 53.3,
-            "ko": 11.4
-          },
-          "Pascucci": {
+          "Momos Coffee": {
             "en": 1.0,
-            "ko": 5.7
-          },
-          "Paik's Coffee": {
-            "en": 60.0,
-            "ko": 62.9
-          },
-          "The Venti": {
-            "en": 15.2,
-            "ko": 34.3
+            "ko": 0.0
           },
           "Dessert 39": {
             "en": 0.0,
             "ko": 8.6
           },
-          "Ediya": {
-            "en": 74.3,
-            "ko": 85.7
+          "Sulbing": {
+            "en": 3.8,
+            "ko": 8.6
           },
-          "Paul Bassett": {
-            "en": 5.7,
-            "ko": 34.3
+          "Pascucci": {
+            "en": 1.0,
+            "ko": 5.7
+          },
+          "Terarosa": {
+            "en": 26.7,
+            "ko": 17.1
+          },
+          "Banapresso": {
+            "en": 0.0,
+            "ko": 5.7
           },
           "Angel-in-us": {
-            "en": 5.7,
+            "en": 3.8,
             "ko": 2.9
+          },
+          "Mammoth Coffee": {
+            "en": 1.9,
+            "ko": 11.4
+          },
+          "Coffee Bean": {
+            "en": 12.4,
+            "ko": 2.9
+          },
+          "Ediya": {
+            "en": 74.3,
+            "ko": 82.9
+          },
+          "Blue Bottle": {
+            "en": 2.9,
+            "ko": 42.9
+          },
+          "Paul Bassett": {
+            "en": 4.8,
+            "ko": 34.3
+          },
+          "Tom N Toms": {
+            "en": 3.8,
+            "ko": 0.0
+          },
+          "Fritz Coffee": {
+            "en": 25.7,
+            "ko": 8.6
+          },
+          "The Venti": {
+            "en": 15.2,
+            "ko": 34.3
+          },
+          "Paik's Coffee": {
+            "en": 61.0,
+            "ko": 60.0
+          },
+          "Hollys": {
+            "en": 52.4,
+            "ko": 11.4
           },
           "Starbucks": {
             "en": 80.0,
@@ -3401,17 +3474,17 @@
           "q01": {
             "answers": 7,
             "rates": {
-              "Compose Coffee": 100.0,
-              "Mega Coffee": 71.4,
-              "A Twosome Place": 71.4,
-              "Starbucks": 100.0,
               "Terarosa": 100.0,
-              "Blue Bottle": 42.9,
               "Fritz Coffee": 100.0,
               "Anthracite": 85.7,
+              "Blue Bottle": 42.9,
+              "Starbucks": 100.0,
+              "Compose Coffee": 100.0,
+              "Mega Coffee": 57.1,
               "Paik's Coffee": 28.6,
+              "A Twosome Place": 57.1,
               "Ediya": 71.4,
-              "Paul Bassett": 28.6,
+              "Paul Bassett": 42.9,
               "Hollys": 14.3
             }
           },
@@ -3420,48 +3493,47 @@
             "rates": {
               "Compose Coffee": 100.0,
               "Mega Coffee": 100.0,
-              "The Venti": 42.9,
               "Paik's Coffee": 100.0,
               "Ediya": 85.7,
-              "A Twosome Place": 100.0,
               "Hollys": 85.7,
+              "A Twosome Place": 100.0,
               "Starbucks": 100.0,
-              "Mammoth Coffee": 28.6
+              "Mammoth Coffee": 28.6,
+              "The Venti": 42.9
             }
           },
           "q03": {
             "answers": 7,
             "rates": {
+              "A Twosome Place": 100.0,
+              "Ediya": 85.7,
+              "Starbucks": 100.0,
+              "Hollys": 100.0,
               "Mega Coffee": 71.4,
               "Compose Coffee": 71.4,
-              "Paik's Coffee": 42.9,
-              "Hollys": 100.0,
-              "A Twosome Place": 100.0,
-              "Starbucks": 100.0,
-              "Ediya": 71.4
+              "Paik's Coffee": 28.6
             }
           },
           "q04": {
             "answers": 7,
             "rates": {
-              "Mega Coffee": 100.0,
-              "Compose Coffee": 71.4,
+              "Ediya": 85.7,
+              "Paik's Coffee": 71.4,
+              "The Venti": 42.9,
               "A Twosome Place": 85.7,
               "Hollys": 100.0,
-              "Ediya": 100.0,
               "Starbucks": 100.0,
-              "Coffee Bean": 14.3,
-              "Paik's Coffee": 71.4,
-              "The Venti": 28.6
+              "Mega Coffee": 100.0,
+              "Compose Coffee": 71.4
             }
           },
           "q05": {
             "answers": 7,
             "rates": {
-              "A Twosome Place": 71.4,
               "Sulbing": 57.1,
-              "Angel-in-us": 42.9,
-              "Starbucks": 42.9
+              "A Twosome Place": 71.4,
+              "Starbucks": 57.1,
+              "Angel-in-us": 28.6
             }
           },
           "q06": {
@@ -3469,13 +3541,12 @@
             "rates": {
               "Compose Coffee": 100.0,
               "Ediya": 100.0,
-              "Paul Bassett": 14.3,
-              "Starbucks": 28.6,
               "Fritz Coffee": 85.7,
-              "Anthracite": 42.9,
-              "Terarosa": 71.4,
-              "Mega Coffee": 57.1,
-              "Paik's Coffee": 71.4,
+              "Terarosa": 85.7,
+              "Mega Coffee": 71.4,
+              "Paik's Coffee": 85.7,
+              "Starbucks": 14.3,
+              "Anthracite": 28.6,
               "Hollys": 28.6
             }
           },
@@ -3487,23 +3558,23 @@
               "Starbucks": 28.6,
               "A Twosome Place": 14.3,
               "Paik's Coffee": 28.6,
-              "Ediya": 14.3
+              "Ediya": 28.6
             }
           },
           "q08": {
             "answers": 7,
             "rates": {
-              "Starbucks": 100.0,
+              "Ediya": 100.0,
               "Mega Coffee": 100.0,
               "Compose Coffee": 100.0,
-              "Ediya": 100.0,
               "Paik's Coffee": 100.0,
+              "Starbucks": 100.0,
               "A Twosome Place": 100.0,
               "Hollys": 100.0,
-              "Angel-in-us": 42.9,
-              "The Venti": 57.1,
-              "Tom N Toms": 57.1,
-              "Coffee Bean": 71.4,
+              "Coffee Bean": 85.7,
+              "Tom N Toms": 42.9,
+              "Angel-in-us": 28.6,
+              "The Venti": 42.9,
               "Paul Bassett": 14.3
             }
           },
@@ -3511,11 +3582,11 @@
             "answers": 7,
             "rates": {
               "Starbucks": 100.0,
+              "A Twosome Place": 71.4,
+              "Ediya": 85.7,
               "Mega Coffee": 100.0,
               "Compose Coffee": 100.0,
-              "Ediya": 100.0,
-              "A Twosome Place": 71.4,
-              "Paik's Coffee": 85.7,
+              "Paik's Coffee": 100.0,
               "Coffee Bean": 28.6,
               "Hollys": 42.9
             }
@@ -3523,30 +3594,30 @@
           "q10": {
             "answers": 7,
             "rates": {
+              "Fritz Coffee": 100.0,
               "Terarosa": 100.0,
+              "Anthracite": 85.7,
+              "Starbucks": 14.3,
               "Compose Coffee": 57.1,
-              "Ediya": 42.9,
               "Paik's Coffee": 57.1,
-              "Fritz Coffee": 85.7,
-              "Anthracite": 71.4,
-              "Starbucks": 14.3
+              "Ediya": 42.9
             }
           },
           "q11": {
             "answers": 7,
             "rates": {
               "Terarosa": 100.0,
-              "Fritz Coffee": 100.0,
               "Anthracite": 100.0,
-              "Paul Bassett": 28.6,
-              "Starbucks": 100.0,
+              "Fritz Coffee": 100.0,
+              "Paik's Coffee": 42.9,
               "Compose Coffee": 100.0,
+              "Starbucks": 100.0,
               "Ediya": 100.0,
-              "Hollys": 71.4,
+              "A Twosome Place": 85.7,
+              "Hollys": 57.1,
               "Mega Coffee": 71.4,
-              "Paik's Coffee": 28.6,
-              "A Twosome Place": 71.4,
               "Momos Coffee": 14.3,
+              "Paul Bassett": 14.3,
               "Coffee Bean": 14.3
             }
           },
@@ -3556,10 +3627,9 @@
               "A Twosome Place": 100.0,
               "Hollys": 85.7,
               "Starbucks": 100.0,
-              "Coffee Bean": 14.3,
+              "Ediya": 100.0,
               "Compose Coffee": 100.0,
               "Mega Coffee": 100.0,
-              "Ediya": 100.0,
               "The Venti": 14.3,
               "Paik's Coffee": 28.6
             }
@@ -3568,10 +3638,10 @@
             "answers": 7,
             "rates": {
               "Mega Coffee": 100.0,
-              "Starbucks": 100.0,
               "Compose Coffee": 100.0,
+              "Starbucks": 100.0,
               "Ediya": 28.6,
-              "Paik's Coffee": 57.1,
+              "Paik's Coffee": 42.9,
               "Hollys": 14.3,
               "A Twosome Place": 14.3
             }
@@ -3584,24 +3654,24 @@
               "Compose Coffee": 71.4,
               "Paik's Coffee": 100.0,
               "Ediya": 100.0,
-              "Hollys": 57.1,
               "A Twosome Place": 42.9,
               "The Venti": 28.6,
+              "Hollys": 57.1,
               "Terarosa": 14.3
             }
           },
           "q15": {
             "answers": 7,
             "rates": {
-              "Mega Coffee": 100.0,
               "Compose Coffee": 100.0,
+              "Mega Coffee": 100.0,
               "Paik's Coffee": 100.0,
               "Ediya": 100.0,
-              "The Venti": 57.1,
               "Hollys": 100.0,
+              "Coffee Bean": 57.1,
               "A Twosome Place": 100.0,
               "Starbucks": 85.7,
-              "Coffee Bean": 57.1,
+              "The Venti": 57.1,
               "Tom N Toms": 14.3,
               "Pascucci": 14.3
             }
@@ -3610,17 +3680,16 @@
             "answers": 7,
             "rates": {
               "Blue Bottle": 100.0,
-              "Paul Bassett": 57.1,
-              "Coffee Bean": 14.3,
-              "Starbucks": 100.0,
-              "A Twosome Place": 57.1,
-              "Ediya": 71.4,
-              "Mega Coffee": 100.0,
-              "Compose Coffee": 100.0,
-              "Paik's Coffee": 71.4,
-              "Terarosa": 85.7,
+              "Terarosa": 71.4,
               "Fritz Coffee": 42.9,
+              "Starbucks": 100.0,
+              "Compose Coffee": 100.0,
+              "Mega Coffee": 100.0,
+              "Paik's Coffee": 57.1,
+              "Ediya": 71.4,
+              "Paul Bassett": 57.1,
               "Anthracite": 28.6,
+              "A Twosome Place": 57.1,
               "Hollys": 14.3,
               "Angel-in-us": 14.3
             }
@@ -3629,7 +3698,6 @@
             "answers": 7,
             "rates": {
               "Compose Coffee": 100.0,
-              "Mammoth Coffee": 42.9,
               "Mega Coffee": 100.0,
               "Paik's Coffee": 100.0,
               "The Venti": 85.7,
@@ -3637,6 +3705,7 @@
               "Starbucks": 14.3,
               "A Twosome Place": 14.3,
               "Blue Bottle": 14.3,
+              "Mammoth Coffee": 28.6,
               "Banapresso": 28.6
             }
           },
@@ -3645,13 +3714,13 @@
             "rates": {
               "Starbucks": 100.0,
               "Ediya": 100.0,
-              "Mega Coffee": 100.0,
-              "Paik's Coffee": 28.6,
-              "Compose Coffee": 100.0,
               "A Twosome Place": 85.7,
+              "Mega Coffee": 100.0,
+              "Compose Coffee": 100.0,
+              "Paik's Coffee": 28.6,
               "Hollys": 14.3,
               "Pascucci": 14.3,
-              "Blue Bottle": 42.9,
+              "Blue Bottle": 57.1,
               "Coffee Bean": 14.3,
               "Paul Bassett": 14.3
             }
@@ -3661,14 +3730,14 @@
             "rates": {
               "Mega Coffee": 100.0,
               "Compose Coffee": 100.0,
-              "Mammoth Coffee": 42.9,
-              "The Venti": 71.4,
               "Paik's Coffee": 100.0,
-              "Banapresso": 14.3,
               "Ediya": 100.0,
-              "Starbucks": 57.1,
+              "Starbucks": 71.4,
               "A Twosome Place": 42.9,
-              "Hollys": 28.6
+              "The Venti": 71.4,
+              "Hollys": 28.6,
+              "Mammoth Coffee": 28.6,
+              "Blue Bottle": 14.3
             }
           },
           "q20": {
@@ -3676,17 +3745,18 @@
             "rates": {
               "Paul Bassett": 100.0,
               "A Twosome Place": 100.0,
-              "Cafe Knotted": 85.7,
-              "Dessert 39": 42.9,
-              "Starbucks": 42.9,
-              "Ediya": 57.1,
               "Sulbing": 42.9,
+              "Cafe Knotted": 85.7,
+              "Ediya": 42.9,
+              "Starbucks": 28.6,
               "Compose Coffee": 28.6,
               "Mega Coffee": 28.6,
               "Pascucci": 14.3,
-              "Blue Bottle": 14.3,
+              "Blue Bottle": 28.6,
+              "Dessert 39": 42.9,
               "The Venti": 14.3,
-              "Paik's Coffee": 14.3
+              "Paik's Coffee": 14.3,
+              "Terarosa": 14.3
             }
           }
         }
@@ -3712,7 +3782,8 @@
           "2026-12-15",
           "2026-12-16",
           "2026-12-17",
-          "2026-12-18"
+          "2026-12-18",
+          "2026-12-19"
         ],
         "answers": [
           20,
@@ -3726,6 +3797,7 @@
           20,
           20,
           15,
+          20,
           20,
           20,
           20,
@@ -3757,7 +3829,8 @@
             25.0,
             25.0,
             25.0,
-            20.0
+            20.0,
+            25.0
           ],
           "Fritz Coffee": [
             15.0,
@@ -3778,6 +3851,7 @@
             20.0,
             20.0,
             25.0,
+            20.0,
             20.0,
             20.0
           ],
@@ -3801,7 +3875,8 @@
             90.0,
             85.0,
             80.0,
-            85.0
+            85.0,
+            90.0
           ],
           "Mega Coffee": [
             75.0,
@@ -3822,6 +3897,7 @@
             90.0,
             75.0,
             65.0,
+            80.0,
             80.0,
             80.0
           ],
@@ -3845,6 +3921,7 @@
             65.0,
             70.0,
             75.0,
+            75.0,
             75.0
           ],
           "A Twosome Place": [
@@ -3867,7 +3944,8 @@
             60.0,
             55.0,
             65.0,
-            55.0
+            55.0,
+            60.0
           ],
           "Angel-in-us": [
             5.0,
@@ -3889,6 +3967,7 @@
             5.0,
             0.0,
             10.0,
+            0.0,
             0.0
           ],
           "Paik's Coffee": [
@@ -3911,6 +3990,7 @@
             65.0,
             65.0,
             65.0,
+            55.0,
             55.0
           ],
           "Ediya": [
@@ -3933,7 +4013,8 @@
             80.0,
             85.0,
             80.0,
-            70.0
+            70.0,
+            75.0
           ],
           "Hollys": [
             40.0,
@@ -3955,7 +4036,8 @@
             45.0,
             45.0,
             45.0,
-            40.0
+            40.0,
+            35.0
           ],
           "Mammoth Coffee": [
             10.0,
@@ -3977,7 +4059,8 @@
             10.0,
             5.0,
             5.0,
-            5.0
+            5.0,
+            0.0
           ],
           "Sulbing": [
             5.0,
@@ -3997,6 +4080,7 @@
             10.0,
             5.0,
             0.0,
+            5.0,
             5.0,
             5.0,
             5.0
@@ -4021,6 +4105,7 @@
             25.0,
             15.0,
             15.0,
+            15.0,
             15.0
           ],
           "Paul Bassett": [
@@ -4043,7 +4128,8 @@
             10.0,
             10.0,
             5.0,
-            20.0
+            20.0,
+            15.0
           ],
           "The Venti": [
             20.0,
@@ -4065,7 +4151,8 @@
             25.0,
             15.0,
             20.0,
-            15.0
+            15.0,
+            25.0
           ],
           "Tom N Toms": [
             5.0,
@@ -4086,6 +4173,7 @@
             10.0,
             0.0,
             5.0,
+            0.0,
             0.0,
             0.0
           ],
@@ -4109,7 +4197,8 @@
             15.0,
             5.0,
             10.0,
-            10.0
+            10.0,
+            25.0
           ],
           "Banapresso": [
             10.0,
@@ -4131,7 +4220,8 @@
             0.0,
             5.0,
             0.0,
-            5.0
+            5.0,
+            0.0
           ],
           "Dessert 39": [
             5.0,
@@ -4153,7 +4243,8 @@
             5.0,
             5.0,
             0.0,
-            0.0
+            0.0,
+            5.0
           ],
           "Cafe Knotted": [
             0.0,
@@ -4174,6 +4265,7 @@
             5.0,
             5.0,
             0.0,
+            5.0,
             5.0,
             5.0
           ],
@@ -4197,7 +4289,8 @@
             15.0,
             10.0,
             10.0,
-            0.0
+            0.0,
+            5.0
           ],
           "Momos Coffee": [
             0.0,
@@ -4219,6 +4312,7 @@
             0.0,
             0.0,
             0.0,
+            0.0,
             0.0
           ],
           "Dunkin": [
@@ -4227,6 +4321,7 @@
             0.0,
             0.0,
             5.0,
+            0.0,
             0.0,
             0.0,
             0.0,
@@ -4263,6 +4358,7 @@
             10.0,
             0.0,
             0.0,
+            0.0,
             0.0
           ]
         }
@@ -4273,13 +4369,13 @@
         "answers": 140
       },
       "end": {
-        "from": "2026-12-12",
-        "to": "2026-12-18",
+        "from": "2026-12-13",
+        "to": "2026-12-19",
         "answers": 140
       },
       "questions_compared": 20,
-      "total_answers": 395,
-      "days": 20,
+      "total_answers": 415,
+      "days": 21,
       "brands": [
         {
           "brand": "Compose Coffee",
@@ -4300,10 +4396,10 @@
         {
           "brand": "Ediya",
           "start": 75.0,
-          "end": 77.1,
-          "change": 2.1,
+          "end": 76.4,
+          "change": 1.4,
           "order_start": 3.9,
-          "order_end": 4.2
+          "order_end": 4.1
         },
         {
           "brand": "Starbucks",
@@ -4311,7 +4407,7 @@
           "end": 75.7,
           "change": -1.4,
           "order_start": 3.9,
-          "order_end": 3.8
+          "order_end": 3.7
         },
         {
           "brand": "A Twosome Place",
@@ -4319,7 +4415,7 @@
           "end": 62.1,
           "change": 0.7,
           "order_start": 4.3,
-          "order_end": 4.7
+          "order_end": 4.8
         },
         {
           "brand": "Paik's Coffee",
@@ -4327,31 +4423,31 @@
           "end": 60.7,
           "change": 5.7,
           "order_start": 4.4,
-          "order_end": 4.3
+          "order_end": 4.2
         },
         {
           "brand": "Hollys",
           "start": 43.6,
-          "end": 42.9,
-          "change": -0.7,
+          "end": 42.1,
+          "change": -1.4,
           "order_start": 5.2,
-          "order_end": 5.5
+          "order_end": 5.6
         },
         {
           "brand": "Terarosa",
           "start": 22.1,
-          "end": 23.6,
-          "change": 1.4,
+          "end": 24.3,
+          "change": 2.1,
           "order_start": 1.7,
-          "order_end": 2.2
+          "order_end": 2.0
         },
         {
           "brand": "Fritz Coffee",
           "start": 17.1,
-          "end": 20.7,
-          "change": 3.6,
+          "end": 21.4,
+          "change": 4.3,
           "order_start": 3.0,
-          "order_end": 2.7
+          "order_end": 2.6
         },
         {
           "brand": "The Venti",
@@ -4359,7 +4455,7 @@
           "end": 20.0,
           "change": 0.0,
           "order_start": 5.0,
-          "order_end": 4.9
+          "order_end": 4.7
         },
         {
           "brand": "Anthracite",
@@ -4367,39 +4463,31 @@
           "end": 16.4,
           "change": 4.3,
           "order_start": 3.1,
-          "order_end": 3.6
-        },
-        {
-          "brand": "Paul Bassett",
-          "start": 15.7,
-          "end": 12.9,
-          "change": -2.9,
-          "order_start": 3.9,
-          "order_end": 3.9
-        },
-        {
-          "brand": "Coffee Bean",
-          "start": 3.6,
-          "end": 11.4,
-          "change": 7.9,
-          "order_start": 7.8,
-          "order_end": 7.4
+          "order_end": 3.3
         },
         {
           "brand": "Blue Bottle",
           "start": 11.4,
-          "end": 10.7,
-          "change": -0.7,
+          "end": 12.9,
+          "change": 1.4,
           "order_start": 3.1,
-          "order_end": 3.3
+          "order_end": 3.9
         },
         {
-          "brand": "Mammoth Coffee",
-          "start": 5.0,
-          "end": 5.7,
-          "change": 0.7,
-          "order_start": 3.1,
-          "order_end": 2.6
+          "brand": "Paul Bassett",
+          "start": 15.7,
+          "end": 12.1,
+          "change": -3.6,
+          "order_start": 3.9,
+          "order_end": 4.2
+        },
+        {
+          "brand": "Coffee Bean",
+          "start": 3.6,
+          "end": 10.0,
+          "change": 6.4,
+          "order_start": 7.8,
+          "order_end": 8.1
         },
         {
           "brand": "Sulbing",
@@ -4407,15 +4495,15 @@
           "end": 5.0,
           "change": -2.1,
           "order_start": 2.3,
-          "order_end": 2.6
+          "order_end": 2.4
         },
         {
-          "brand": "Angel-in-us",
-          "start": 5.7,
-          "end": 5.0,
+          "brand": "Mammoth Coffee",
+          "start": 5.0,
+          "end": 4.3,
           "change": -0.7,
-          "order_start": 5.9,
-          "order_end": 6.1
+          "order_start": 3.1,
+          "order_end": 2.7
         },
         {
           "brand": "Cafe Knotted",
@@ -4426,20 +4514,20 @@
           "order_end": 4.0
         },
         {
-          "brand": "Tom N Toms",
-          "start": 2.9,
+          "brand": "Angel-in-us",
+          "start": 5.7,
           "end": 3.6,
-          "change": 0.7,
-          "order_start": 8.2,
-          "order_end": 8.8
+          "change": -2.1,
+          "order_start": 5.9,
+          "order_end": 6.4
         },
         {
-          "brand": "Banapresso",
-          "start": 2.1,
-          "end": 2.1,
+          "brand": "Tom N Toms",
+          "start": 2.9,
+          "end": 2.9,
           "change": 0.0,
-          "order_start": 6.3,
-          "order_end": 6.0
+          "order_start": 8.2,
+          "order_end": 8.5
         },
         {
           "brand": "Dessert 39",
@@ -4456,6 +4544,14 @@
           "change": 1.4,
           "order_start": 7.0,
           "order_end": 6.3
+        },
+        {
+          "brand": "Banapresso",
+          "start": 2.1,
+          "end": 1.4,
+          "change": -0.7,
+          "order_start": 6.3,
+          "order_end": 6.0
         },
         {
           "brand": "Momos Coffee",
@@ -4475,88 +4571,88 @@
         }
       ],
       "stability": {
-        "groups": 70,
-        "overall": 50.9,
+        "groups": 80,
+        "overall": 51.8,
         "brands": {
-          "Anthracite": {
-            "stability": 24.0,
-            "groups": 25
-          },
-          "Blue Bottle": {
-            "stability": 38.9,
-            "groups": 18
-          },
-          "Compose Coffee": {
-            "stability": 85.0,
-            "groups": 60
-          },
           "Terarosa": {
-            "stability": 64.3,
-            "groups": 28
+            "stability": 60.6,
+            "groups": 33
           },
           "Paul Bassett": {
-            "stability": 36.0,
-            "groups": 25
+            "stability": 34.5,
+            "groups": 29
+          },
+          "Blue Bottle": {
+            "stability": 38.1,
+            "groups": 21
           },
           "Fritz Coffee": {
-            "stability": 51.9,
-            "groups": 27
+            "stability": 51.6,
+            "groups": 31
           },
           "A Twosome Place": {
-            "stability": 54.7,
-            "groups": 53
-          },
-          "Starbucks": {
-            "stability": 60.0,
-            "groups": 60
-          },
-          "Mega Coffee": {
-            "stability": 64.3,
-            "groups": 56
+            "stability": 57.4,
+            "groups": 61
           },
           "Paik's Coffee": {
-            "stability": 47.4,
-            "groups": 57
+            "stability": 48.4,
+            "groups": 64
           },
-          "Hollys": {
-            "stability": 60.7,
-            "groups": 28
+          "Mega Coffee": {
+            "stability": 65.1,
+            "groups": 63
+          },
+          "Starbucks": {
+            "stability": 59.4,
+            "groups": 69
+          },
+          "Compose Coffee": {
+            "stability": 86.8,
+            "groups": 68
+          },
+          "Anthracite": {
+            "stability": 25.9,
+            "groups": 27
           },
           "Ediya": {
-            "stability": 51.6,
-            "groups": 62
+            "stability": 55.7,
+            "groups": 70
           },
           "The Venti": {
-            "stability": 30.0,
-            "groups": 20
+            "stability": 31.8,
+            "groups": 22
+          },
+          "Hollys": {
+            "stability": 59.4,
+            "groups": 32
           },
           "Angel-in-us": {
             "stability": 0.0,
-            "groups": 11
+            "groups": 12
           },
           "Sulbing": {
-            "stability": 15.4,
-            "groups": 13
+            "stability": 21.4,
+            "groups": 14
+          },
+          "Coffee Bean": {
+            "stability": 44.4,
+            "groups": 9
           },
           "Tom N Toms": {
             "stability": 0.0,
-            "groups": 7
-          },
-          "Coffee Bean": {
-            "stability": 37.5,
             "groups": 8
           },
           "Cafe Knotted": {
-            "stability": 33.3,
-            "groups": 9
-          },
-          "Mammoth Coffee": {
-            "stability": 10.0,
+            "stability": 30.0,
             "groups": 10
           },
+          "Mammoth Coffee": {
+            "stability": 8.3,
+            "groups": 12
+          },
           "Dessert 39": {
-            "stability": 33.3,
-            "groups": 6
+            "stability": 28.6,
+            "groups": 7
           },
           "Cafe Droptop": {
             "stability": 0.0,
@@ -4568,104 +4664,104 @@
           },
           "Banapresso": {
             "stability": 0.0,
-            "groups": 3
+            "groups": 4
           }
         }
       },
       "sentiment": {
-        "rated": 880,
-        "mentions": 880,
+        "rated": 1003,
+        "mentions": 1003,
         "brands": {
           "A Twosome Place": {
-            "pos": 73.6,
-            "neu": 19.5,
-            "neg": 6.9,
-            "n": 87,
-            "mentions": 87
+            "pos": 75.8,
+            "neu": 18.2,
+            "neg": 6.1,
+            "n": 99,
+            "mentions": 99
           },
           "Anthracite": {
             "pos": 100.0,
             "neu": 0.0,
             "neg": 0.0,
-            "n": 23,
-            "mentions": 23
+            "n": 26,
+            "mentions": 26
           },
           "Blue Bottle": {
-            "pos": 93.3,
+            "pos": 95.0,
             "neu": 0.0,
-            "neg": 6.7,
-            "n": 15,
-            "mentions": 15
+            "neg": 5.0,
+            "n": 20,
+            "mentions": 20
           },
           "Compose Coffee": {
-            "pos": 89.9,
-            "neu": 8.4,
-            "neg": 1.7,
-            "n": 119,
-            "mentions": 119
+            "pos": 90.5,
+            "neu": 7.3,
+            "neg": 2.2,
+            "n": 137,
+            "mentions": 137
           },
           "Fritz Coffee": {
-            "pos": 100.0,
-            "neu": 0.0,
-            "neg": 0.0,
-            "n": 29,
-            "mentions": 29
-          },
-          "Mega Coffee": {
-            "pos": 86.4,
-            "neu": 9.1,
-            "neg": 4.5,
-            "n": 110,
-            "mentions": 110
-          },
-          "Starbucks": {
-            "pos": 70.8,
-            "neu": 17.0,
-            "neg": 12.3,
-            "n": 106,
-            "mentions": 106
-          },
-          "Terarosa": {
             "pos": 100.0,
             "neu": 0.0,
             "neg": 0.0,
             "n": 33,
             "mentions": 33
           },
+          "Mega Coffee": {
+            "pos": 87.3,
+            "neu": 7.9,
+            "neg": 4.8,
+            "n": 126,
+            "mentions": 126
+          },
+          "Starbucks": {
+            "pos": 71.9,
+            "neu": 16.5,
+            "neg": 11.6,
+            "n": 121,
+            "mentions": 121
+          },
+          "Terarosa": {
+            "pos": 100.0,
+            "neu": 0.0,
+            "neg": 0.0,
+            "n": 38,
+            "mentions": 38
+          },
           "Ediya": {
-            "pos": 80.6,
-            "neu": 13.9,
-            "neg": 5.6,
-            "n": 108,
-            "mentions": 108
+            "pos": 82.1,
+            "neu": 13.0,
+            "neg": 4.9,
+            "n": 123,
+            "mentions": 123
           },
           "Hollys": {
-            "pos": 58.3,
-            "neu": 31.7,
-            "neg": 10.0,
-            "n": 60,
-            "mentions": 60
+            "pos": 61.2,
+            "neu": 29.9,
+            "neg": 9.0,
+            "n": 67,
+            "mentions": 67
           },
           "Paik's Coffee": {
-            "pos": 84.7,
-            "neu": 15.3,
+            "pos": 85.4,
+            "neu": 14.6,
             "neg": 0.0,
-            "n": 85,
-            "mentions": 85
+            "n": 96,
+            "mentions": 96
           },
           "The Venti": {
-            "pos": 75.0,
-            "neu": 25.0,
+            "pos": 75.8,
+            "neu": 24.2,
             "neg": 0.0,
-            "n": 28,
-            "mentions": 28
+            "n": 33,
+            "mentions": 33
           },
           "Coffee Bean": {
-            "pos": 50.0,
-            "neu": 43.8,
-            "neg": 6.2,
-            "n": 16,
-            "mentions": 16
+            "pos": 47.1,
+            "neu": 47.1,
+            "neg": 5.9,
+            "n": 17,
+            "mentions": 17
           },
           "Angel-in-us": {
             "pos": 85.7,
@@ -4678,15 +4774,15 @@
             "pos": 100.0,
             "neu": 0.0,
             "neg": 0.0,
-            "n": 7,
-            "mentions": 7
+            "n": 8,
+            "mentions": 8
           },
           "Paul Bassett": {
-            "pos": 94.4,
-            "neu": 5.6,
+            "pos": 95.2,
+            "neu": 4.8,
             "neg": 0.0,
-            "n": 18,
-            "mentions": 18
+            "n": 21,
+            "mentions": 21
           },
           "Tom N Toms": {
             "pos": 40.0,
@@ -4713,15 +4809,15 @@
             "pos": 100.0,
             "neu": 0.0,
             "neg": 0.0,
-            "n": 6,
-            "mentions": 6
+            "n": 7,
+            "mentions": 7
           },
           "Dessert 39": {
             "pos": 100.0,
             "neu": 0.0,
             "neg": 0.0,
-            "n": 3,
-            "mentions": 3
+            "n": 4,
+            "mentions": 4
           },
           "Momos Coffee": {
             "pos": 100.0,
@@ -4760,7 +4856,8 @@
       "2026-12-15",
       "2026-12-16",
       "2026-12-17",
-      "2026-12-18"
+      "2026-12-18",
+      "2026-12-19"
     ],
     "expected": 20,
     "expected_repeats": 20,
@@ -4789,6 +4886,11 @@
         {
           "ok": 15,
           "rep": 0,
+          "failed": 0
+        },
+        {
+          "ok": 20,
+          "rep": 20,
           "failed": 0
         },
         {
@@ -4907,6 +5009,11 @@
           "ok": 20,
           "rep": 0,
           "failed": 20
+        },
+        {
+          "ok": 3,
+          "rep": 0,
+          "failed": 1
         }
       ],
       "gpt-6-luna": [
@@ -4918,6 +5025,11 @@
         {
           "ok": 20,
           "rep": 0,
+          "failed": 0
+        },
+        {
+          "ok": 20,
+          "rep": 20,
           "failed": 0
         },
         {
@@ -5027,7 +5139,7 @@
   ],
   "others": {
     "delivery": {
-      "generated_at": "2026-12-18T10:48:52+00:00",
+      "generated_at": "2026-12-18T18:01:50+00:00",
       "metric": "mention_rate",
       "extractor": "v1_string",
       "category": "Food delivery apps in Korea",
@@ -5117,6 +5229,7 @@
         "Ddangyo": "땡겨요",
         "Shuttle Delivery": "셔틀딜리버리",
         "Baedal Teukgeup": "배달특급",
+        "Seoul Baedal+": "서울배달+",
         "Mukkebi": "먹깨비",
         "Kakao Order": "카카오톡 주문하기",
         "Naver Order": "네이버 주문",
@@ -5130,59 +5243,60 @@
           "label": "GPT 6 Luna",
           "recent": {
             "from": "2026-12-18",
-            "to": "2026-12-18",
-            "days": 1,
-            "answers": 12,
-            "en_answers": 8,
-            "ko_answers": 4,
+            "to": "2026-12-19",
+            "days": 2,
+            "answers": 24,
+            "en_answers": 16,
+            "ko_answers": 8,
             "lang": {
-              "Yogiyo": {
-                "en": 50.0,
-                "ko": 100.0
-              },
-              "Baemin": {
-                "en": 100.0,
-                "ko": 100.0
-              },
               "Coupang Eats": {
-                "en": 100.0,
+                "en": 93.8,
                 "ko": 100.0
-              },
-              "Shuttle Delivery": {
-                "en": 37.5,
-                "ko": 0.0
               },
               "Ddangyo": {
                 "en": 0.0,
                 "ko": 50.0
+              },
+              "Yogiyo": {
+                "en": 50.0,
+                "ko": 87.5
+              },
+              "Shuttle Delivery": {
+                "en": 31.2,
+                "ko": 0.0
+              },
+              "Baemin": {
+                "en": 100.0,
+                "ko": 100.0
               }
             },
             "by_question": {
               "d01": {
-                "answers": 1,
+                "answers": 2,
                 "rates": {
                   "Baemin": 100.0,
                   "Coupang Eats": 100.0,
-                  "Shuttle Delivery": 100.0
+                  "Shuttle Delivery": 50.0,
+                  "Yogiyo": 50.0
                 }
               },
               "d02": {
-                "answers": 1,
+                "answers": 2,
                 "rates": {
                   "Coupang Eats": 100.0,
                   "Baemin": 100.0
                 }
               },
               "d03": {
-                "answers": 1,
+                "answers": 2,
                 "rates": {
                   "Shuttle Delivery": 100.0,
                   "Baemin": 100.0,
-                  "Coupang Eats": 100.0
+                  "Coupang Eats": 50.0
                 }
               },
               "d04": {
-                "answers": 1,
+                "answers": 2,
                 "rates": {
                   "Baemin": 100.0,
                   "Shuttle Delivery": 100.0,
@@ -5191,22 +5305,22 @@
                 }
               },
               "d05": {
-                "answers": 1,
+                "answers": 2,
                 "rates": {
                   "Coupang Eats": 100.0,
                   "Baemin": 100.0
                 }
               },
               "d06": {
-                "answers": 1,
+                "answers": 2,
                 "rates": {
                   "Baemin": 100.0,
                   "Coupang Eats": 100.0,
-                  "Yogiyo": 100.0
+                  "Yogiyo": 50.0
                 }
               },
               "d07": {
-                "answers": 1,
+                "answers": 2,
                 "rates": {
                   "Baemin": 100.0,
                   "Coupang Eats": 100.0,
@@ -5214,7 +5328,7 @@
                 }
               },
               "d08": {
-                "answers": 1,
+                "answers": 2,
                 "rates": {
                   "Baemin": 100.0,
                   "Coupang Eats": 100.0,
@@ -5222,7 +5336,7 @@
                 }
               },
               "d09": {
-                "answers": 1,
+                "answers": 2,
                 "rates": {
                   "Baemin": 100.0,
                   "Coupang Eats": 100.0,
@@ -5230,54 +5344,62 @@
                 }
               },
               "d10": {
-                "answers": 1,
+                "answers": 2,
                 "rates": {
                   "Coupang Eats": 100.0,
                   "Baemin": 100.0,
-                  "Yogiyo": 100.0,
+                  "Yogiyo": 50.0,
                   "Ddangyo": 100.0
                 }
               },
               "d11": {
-                "answers": 1,
+                "answers": 2,
                 "rates": {
                   "Baemin": 100.0,
                   "Coupang Eats": 100.0,
                   "Yogiyo": 100.0,
-                  "Ddangyo": 100.0
+                  "Ddangyo": 50.0
                 }
               },
               "d12": {
-                "answers": 1,
+                "answers": 2,
                 "rates": {
                   "Yogiyo": 100.0,
                   "Coupang Eats": 100.0,
-                  "Baemin": 100.0
+                  "Baemin": 100.0,
+                  "Ddangyo": 50.0
                 }
               }
             }
           },
           "daily": {
             "dates": [
-              "2026-12-18"
+              "2026-12-18",
+              "2026-12-19"
             ],
             "answers": [
+              12,
               12
             ],
             "rates": {
               "Baemin": [
+                100.0,
                 100.0
               ],
               "Coupang Eats": [
-                100.0
+                100.0,
+                91.7
               ],
               "Shuttle Delivery": [
-                25.0
+                25.0,
+                16.7
               ],
               "Yogiyo": [
-                66.7
+                66.7,
+                58.3
               ],
               "Ddangyo": [
+                16.7,
                 16.7
               ]
             }
@@ -5288,13 +5410,13 @@
             "answers": 12
           },
           "end": {
-            "from": "2026-12-18",
-            "to": "2026-12-18",
+            "from": "2026-12-19",
+            "to": "2026-12-19",
             "answers": 12
           },
           "questions_compared": 12,
-          "total_answers": 12,
-          "days": 1,
+          "total_answers": 24,
+          "days": 2,
           "brands": [
             {
               "brand": "Baemin",
@@ -5302,29 +5424,29 @@
               "end": 100.0,
               "change": 0.0,
               "order_start": 1.5,
-              "order_end": 1.5
+              "order_end": 1.6
             },
             {
               "brand": "Coupang Eats",
               "start": 100.0,
-              "end": 100.0,
-              "change": 0.0,
+              "end": 91.7,
+              "change": -8.3,
               "order_start": 2.0,
-              "order_end": 2.0
+              "order_end": 1.7
             },
             {
               "brand": "Yogiyo",
               "start": 66.7,
-              "end": 66.7,
-              "change": 0.0,
+              "end": 58.3,
+              "change": -8.3,
               "order_start": 2.8,
-              "order_end": 2.8
+              "order_end": 2.7
             },
             {
               "brand": "Shuttle Delivery",
               "start": 25.0,
-              "end": 25.0,
-              "change": 0.0,
+              "end": 16.7,
+              "change": -8.3,
               "order_start": 2.0,
               "order_end": 2.0
             },
@@ -5334,47 +5456,47 @@
               "end": 16.7,
               "change": 0.0,
               "order_start": 4.0,
-              "order_end": 4.0
+              "order_end": 3.5
             }
           ],
           "sentiment": {
-            "rated": 37,
-            "mentions": 37,
+            "rated": 71,
+            "mentions": 71,
             "brands": {
               "Baemin": {
                 "pos": 91.7,
                 "neu": 8.3,
                 "neg": 0.0,
-                "n": 12,
-                "mentions": 12
+                "n": 24,
+                "mentions": 24
               },
               "Coupang Eats": {
-                "pos": 91.7,
-                "neu": 8.3,
+                "pos": 87.0,
+                "neu": 13.0,
                 "neg": 0.0,
-                "n": 12,
-                "mentions": 12
+                "n": 23,
+                "mentions": 23
               },
               "Shuttle Delivery": {
                 "pos": 100.0,
                 "neu": 0.0,
                 "neg": 0.0,
-                "n": 3,
-                "mentions": 3
+                "n": 5,
+                "mentions": 5
               },
               "Yogiyo": {
-                "pos": 87.5,
-                "neu": 12.5,
+                "pos": 86.7,
+                "neu": 13.3,
                 "neg": 0.0,
-                "n": 8,
-                "mentions": 8
+                "n": 15,
+                "mentions": 15
               },
               "Ddangyo": {
                 "pos": 100.0,
                 "neu": 0.0,
                 "neg": 0.0,
-                "n": 2,
-                "mentions": 2
+                "n": 4,
+                "mentions": 4
               }
             }
           }
@@ -5383,36 +5505,40 @@
           "label": "Claude Haiku 5.5",
           "recent": {
             "from": "2026-12-18",
-            "to": "2026-12-18",
-            "days": 1,
-            "answers": 12,
-            "en_answers": 8,
-            "ko_answers": 4,
+            "to": "2026-12-19",
+            "days": 2,
+            "answers": 24,
+            "en_answers": 16,
+            "ko_answers": 8,
             "lang": {
-              "Yogiyo": {
-                "en": 100.0,
-                "ko": 100.0
-              },
-              "Baemin": {
-                "en": 100.0,
-                "ko": 100.0
-              },
-              "Baedal Teukgeup": {
-                "en": 12.5,
-                "ko": 0.0
-              },
               "Coupang Eats": {
                 "en": 100.0,
                 "ko": 100.0
               },
+              "Seoul Baedal+": {
+                "en": 6.2,
+                "ko": 0.0
+              },
               "Ddangyo": {
                 "en": 12.5,
-                "ko": 25.0
+                "ko": 37.5
+              },
+              "Yogiyo": {
+                "en": 100.0,
+                "ko": 100.0
+              },
+              "Baedal Teukgeup": {
+                "en": 6.2,
+                "ko": 0.0
+              },
+              "Baemin": {
+                "en": 100.0,
+                "ko": 100.0
               }
             },
             "by_question": {
               "d01": {
-                "answers": 1,
+                "answers": 2,
                 "rates": {
                   "Baemin": 100.0,
                   "Coupang Eats": 100.0,
@@ -5420,17 +5546,18 @@
                 }
               },
               "d02": {
-                "answers": 1,
+                "answers": 2,
                 "rates": {
                   "Ddangyo": 100.0,
-                  "Baedal Teukgeup": 100.0,
+                  "Baedal Teukgeup": 50.0,
+                  "Seoul Baedal+": 50.0,
                   "Baemin": 100.0,
                   "Coupang Eats": 100.0,
                   "Yogiyo": 100.0
                 }
               },
               "d03": {
-                "answers": 1,
+                "answers": 2,
                 "rates": {
                   "Coupang Eats": 100.0,
                   "Baemin": 100.0,
@@ -5438,7 +5565,7 @@
                 }
               },
               "d04": {
-                "answers": 1,
+                "answers": 2,
                 "rates": {
                   "Baemin": 100.0,
                   "Coupang Eats": 100.0,
@@ -5446,7 +5573,7 @@
                 }
               },
               "d05": {
-                "answers": 1,
+                "answers": 2,
                 "rates": {
                   "Coupang Eats": 100.0,
                   "Baemin": 100.0,
@@ -5454,7 +5581,7 @@
                 }
               },
               "d06": {
-                "answers": 1,
+                "answers": 2,
                 "rates": {
                   "Baemin": 100.0,
                   "Yogiyo": 100.0,
@@ -5462,7 +5589,7 @@
                 }
               },
               "d07": {
-                "answers": 1,
+                "answers": 2,
                 "rates": {
                   "Baemin": 100.0,
                   "Coupang Eats": 100.0,
@@ -5470,7 +5597,7 @@
                 }
               },
               "d08": {
-                "answers": 1,
+                "answers": 2,
                 "rates": {
                   "Baemin": 100.0,
                   "Coupang Eats": 100.0,
@@ -5478,7 +5605,7 @@
                 }
               },
               "d09": {
-                "answers": 1,
+                "answers": 2,
                 "rates": {
                   "Baemin": 100.0,
                   "Coupang Eats": 100.0,
@@ -5486,7 +5613,7 @@
                 }
               },
               "d10": {
-                "answers": 1,
+                "answers": 2,
                 "rates": {
                   "Baemin": 100.0,
                   "Coupang Eats": 100.0,
@@ -5495,7 +5622,7 @@
                 }
               },
               "d11": {
-                "answers": 1,
+                "answers": 2,
                 "rates": {
                   "Baemin": 100.0,
                   "Coupang Eats": 100.0,
@@ -5503,37 +5630,49 @@
                 }
               },
               "d12": {
-                "answers": 1,
+                "answers": 2,
                 "rates": {
                   "Baemin": 100.0,
                   "Coupang Eats": 100.0,
-                  "Yogiyo": 100.0
+                  "Yogiyo": 100.0,
+                  "Ddangyo": 50.0
                 }
               }
             }
           },
           "daily": {
             "dates": [
-              "2026-12-18"
+              "2026-12-18",
+              "2026-12-19"
             ],
             "answers": [
+              12,
               12
             ],
             "rates": {
               "Baemin": [
+                100.0,
                 100.0
               ],
               "Coupang Eats": [
+                100.0,
                 100.0
               ],
               "Yogiyo": [
+                100.0,
                 100.0
               ],
               "Ddangyo": [
-                16.7
+                16.7,
+                25.0
               ],
               "Baedal Teukgeup": [
-                8.3
+                8.3,
+                0.0
+              ],
+              "Seoul Baedal+": [
+                8.3,
+                0.0
               ]
             }
           },
@@ -5543,79 +5682,87 @@
             "answers": 12
           },
           "end": {
-            "from": "2026-12-18",
-            "to": "2026-12-18",
+            "from": "2026-12-19",
+            "to": "2026-12-19",
             "answers": 12
           },
           "questions_compared": 12,
-          "total_answers": 12,
-          "days": 1,
+          "total_answers": 24,
+          "days": 2,
           "brands": [
             {
               "brand": "Baemin",
               "start": 100.0,
               "end": 100.0,
               "change": 0.0,
-              "order_start": 1.3,
-              "order_end": 1.3
+              "order_start": 1.4,
+              "order_end": 1.4
             },
             {
               "brand": "Coupang Eats",
               "start": 100.0,
               "end": 100.0,
               "change": 0.0,
-              "order_start": 2.1,
-              "order_end": 2.1
+              "order_start": 2.2,
+              "order_end": 1.8
             },
             {
               "brand": "Yogiyo",
               "start": 100.0,
               "end": 100.0,
               "change": 0.0,
-              "order_start": 3.1,
-              "order_end": 3.1
+              "order_start": 3.2,
+              "order_end": 3.2
             },
             {
               "brand": "Ddangyo",
               "start": 16.7,
-              "end": 16.7,
-              "change": 0.0,
+              "end": 25.0,
+              "change": 8.3,
               "order_start": 2.5,
-              "order_end": 2.5
+              "order_end": 2.7
             },
             {
               "brand": "Baedal Teukgeup",
               "start": 8.3,
-              "end": 8.3,
-              "change": 0.0,
+              "end": 0.0,
+              "change": -8.3,
               "order_start": 2.0,
-              "order_end": 2.0
+              "order_end": null
+            },
+            {
+              "brand": "Seoul Baedal+",
+              "start": 8.3,
+              "end": 0.0,
+              "change": -8.3,
+              "order_start": 3.0,
+              "order_end": null
             }
           ],
           "sentiment": {
-            "rated": 39,
-            "mentions": 39,
+            "rated": 78,
+            "mentions": 79,
             "brands": {
               "Baemin": {
                 "pos": 100.0,
                 "neu": 0.0,
                 "neg": 0.0,
-                "n": 12,
-                "mentions": 12
+                "n": 24,
+                "mentions": 24
               },
               "Coupang Eats": {
-                "pos": 100.0,
-                "neu": 0.0,
+                "pos": 95.8,
+                "neu": 4.2,
                 "neg": 0.0,
-                "n": 12,
-                "mentions": 12
+                "n": 24,
+                "mentions": 24
               },
               "Yogiyo": {
-                "pos": 83.3,
-                "neu": 8.3,
+                "pos": 79.2,
+                "neu": 12.5,
                 "neg": 8.3,
-                "n": 12,
-                "mentions": 12
+                "n": 24,
+                "mentions": 24
               },
               "Baedal Teukgeup": {
                 "pos": 100.0,
@@ -5628,8 +5775,8 @@
                 "pos": 100.0,
                 "neu": 0.0,
                 "neg": 0.0,
-                "n": 2,
-                "mentions": 2
+                "n": 5,
+                "mentions": 5
               }
             }
           }
@@ -5644,6 +5791,14 @@
             "en_answers": 6,
             "ko_answers": 1,
             "lang": {
+              "Ddangyo": {
+                "en": 33.3,
+                "ko": 0.0
+              },
+              "Coupang Eats": {
+                "en": 100.0,
+                "ko": 100.0
+              },
               "Yogiyo": {
                 "en": 83.3,
                 "ko": 100.0
@@ -5655,14 +5810,6 @@
               "Baemin": {
                 "en": 100.0,
                 "ko": 100.0
-              },
-              "Coupang Eats": {
-                "en": 100.0,
-                "ko": 100.0
-              },
-              "Ddangyo": {
-                "en": 33.3,
-                "ko": 0.0
               }
             },
             "by_question": {
@@ -5858,12 +6005,18 @@
       },
       "health": {
         "dates": [
-          "2026-12-18"
+          "2026-12-18",
+          "2026-12-19"
         ],
         "expected": 12,
         "expected_repeats": 0,
         "models": {
           "claude-haiku-5-5": [
+            {
+              "ok": 12,
+              "rep": 0,
+              "failed": 0
+            },
             {
               "ok": 12,
               "rep": 0,
@@ -5875,9 +6028,15 @@
               "ok": 7,
               "rep": 0,
               "failed": 5
-            }
+            },
+            null
           ],
           "gpt-6-luna": [
+            {
+              "ok": 12,
+              "rep": 0,
+              "failed": 0
+            },
             {
               "ok": 12,
               "rep": 0,
