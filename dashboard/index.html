@@ -47,6 +47,14 @@
   .brandmark small { display: block; font-size: 12px; color: var(--faint); font-weight: 500; }
   .tracking { margin: 0 4px; padding: 10px 12px; border-radius: 10px; background: var(--tint); font-size: 12px; color: var(--faint); }
   .tracking b { display: block; color: var(--ink); font-size: 14px; font-weight: 700; margin-top: 2px; }
+  .tracking label { display: block; }
+  .tracking select { display: block; width: 100%; margin-top: 4px; border: 1px solid var(--line); border-radius: 8px;
+                     background: var(--surface); color: var(--ink); font: inherit; font-size: 14px; font-weight: 700;
+                     padding: 6px 8px; cursor: pointer; }
+  .tracking select[hidden], .tracking b[hidden] { display: none; }
+  .soon { padding: 28px 26px; margin-top: 24px; }
+  .soon h2 { font-size: 18px; margin: 0 0 6px; }
+  .soon p { margin: 0; color: var(--muted); font-size: 14px; line-height: 1.55; max-width: 640px; }
   .nav { display: flex; flex-direction: column; gap: 2px; }
   .nav a { display: flex; align-items: center; gap: 10px; padding: 8px 12px; border-radius: 8px; color: var(--muted);
            text-decoration: none; font-size: 14px; font-weight: 600; }
@@ -345,7 +353,8 @@
         <rect x="20" y="8" width="4" height="16" rx="1" fill="#3fbf7f"/></svg>
       <span><b>AEO Tracker</b><small data-i18n="tagline">AI visibility monitor</small></span>
     </a>
-    <div class="tracking"><span data-i18n="tracking">Tracking</span><b id="side-topic"></b></div>
+    <div class="tracking"><label for="cat" data-i18n="tracking">Tracking</label><b id="side-topic"></b>
+      <select id="cat" hidden aria-label="Category"></select></div>
     <nav class="nav" id="nav" aria-label="Sections">
       <a href="#overview" data-sec="overview"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg><span data-i18n="navOverview">Overview</span></a>
       <a href="#track-card" data-sec="track-card"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5"/></svg><span data-i18n="navTrack">Brand report</span></a>
@@ -534,6 +543,8 @@ const BRAND_COLORS = {
   "Hollys": "#8d3047", "Paul Bassett": "#7a5a3a", "Tom N Toms": "#c46a1a",
   "Pascucci": "#5a7d2a", "Fritz Coffee": "#3f8f9b", "Terarosa": "#9a4f2c",
   "Mammoth Coffee": "#6b6b6b", "Blue Bottle": "#3b8fd6", "Coffee Bean": "#5b2d7a",
+  "Baemin": "#2ac1bc", "Coupang Eats": "#00a5e5", "Yogiyo": "#fa0050", "Ddangyo": "#ff6d00",
+  "Shuttle Delivery": "#f5a623", "Baedal Teukgeup": "#6c3fd1", "Uber Eats": "#06c167", "Kakao Order": "#e3c000",
   "Angel-in-us": "#b0477d", "The Venti": "#2f9d8f", "Banapresso": "#e1629a",
 };
 const MODEL_COLORS = { gemini: "#3a6fe0", gpt: "#10a37f", claude: "#d97757", deepseek: "#4d6bfe" };
@@ -641,6 +652,8 @@ const I18N = {
     toneSub: "For the most-named {units}, the tone of each AI model's mentions. The number is the share that recommend or praise it.",
     toneCheck: (p, n) => ` Tone is labeled by an AI model; it matches hand labels ${p}% of the time (${n} checked).`,
     last7: "Last 7 days", negShare: (x) => `<b class="${x >= 10 ? "neg" : ""}">${x}%</b>criticized`,
+    soonTitle: "Data collection starts with the next daily run",
+    soonBody: "This category was just added. The AI models answer its questions every day from now on, and this page fills in after the first run.",
     trackAs: "Track as", allBrands: "All brands", navTrack: "Brand report",
     tkVis: "Visibility", tkVisH: "vs the first week", tkSov: "Share of voice", tkSovH: "of all brand mentions",
     tkRank: "Overall rank", tkRankH: "by visibility across AIs", tkPos: "Positive tone", tkPosH: "of its mentions recommend it",
@@ -723,6 +736,8 @@ const I18N = {
     toneSub: "가장 많이 언급된 {unit}에 대해 AI 모델별 언급의 어조를 보여줍니다. 숫자는 추천하거나 칭찬한 비율입니다.",
     toneCheck: (p, n) => ` 어조는 AI 모델이 분류하며, 직접 만든 라벨과 ${p}% 일치합니다 (${n}개 확인).`,
     last7: "최근 7일", negShare: (x) => `<b class="${x >= 10 ? "neg" : ""}">${x}%</b>비판`,
+    soonTitle: "다음 일일 실행부터 데이터 수집이 시작됩니다",
+    soonBody: "방금 추가된 카테고리입니다. 이제부터 매일 AI 모델이 질문에 답하며, 첫 실행 후 이 페이지가 채워집니다.",
     trackAs: "추적 브랜드", allBrands: "전체 브랜드", navTrack: "브랜드 리포트",
     tkVis: "노출도", tkVisH: "첫 주 대비", tkSov: "점유율 (SoV)", tkSovH: "전체 브랜드 언급 중", tkRank: "전체 순위",
     tkRankH: "AI 전체 노출도 기준", tkPos: "긍정 비율", tkPosH: "언급 중 추천·칭찬",
@@ -1801,6 +1816,7 @@ function buildChrome() {
   }
   sel.value = state.brand;
   buildTrackSelect();
+  if (state.cats) buildCatSelect();
   const seg = $("seg-top"); seg.innerHTML = "";
   for (const v of TOP_OPTIONS) {
     const b = document.createElement("button"); b.type = "button"; b.textContent = v === "All" ? t("all") : v; b.dataset.v = v;
@@ -1883,13 +1899,67 @@ function setup(data) {
   watchSections();
 }
 
+// ---------- categories (markets): ?cat=delivery ----------
+// metrics.json / answers.json hold the default category at the top level and the others under "others".
+const CAT = new URLSearchParams(location.search).get("cat");
+const pickCat = (x) => (x && CAT && x.others && x.others[CAT]) || x;
+
+// "Coffee chains" / "커피 체인": the short name of a category (its topic says "… in Korea" too)
+function shortName(d) {
+  const w = d[LANG] || d.en || {};
+  const items = w.items || (LANG === "en" && w.item ? `${w.item}s` : w.item);
+  return items ? cap(items) : w.topic;
+}
+
+function buildCatSelect() {
+  const cats = state.cats || [], sel = $("cat");
+  const multi = cats.length > 1;
+  sel.hidden = !multi; $("side-topic").hidden = multi;
+  if (!multi) return;
+  sel.innerHTML = "";
+  for (const c of cats) {
+    const d = c.display || {};
+    sel.appendChild(Object.assign(document.createElement("option"),
+      { value: c.id, textContent: shortName(d) || c.id }));
+  }
+  sel.value = state.data.category_id || cats[0].id;
+  sel.onchange = () => {                     // reload with the new category; brand tracking resets
+    const u = new URL(location.href);
+    u.searchParams.delete("track");
+    if (sel.value === cats[0].id) u.searchParams.delete("cat"); else u.searchParams.set("cat", sel.value);
+    location.href = u.toString();
+  };
+}
+
+// A category added recently has no answers until its first daily run
+function showNoDataYet() {
+  for (const el of document.querySelectorAll(".main > .card, #kpis, #insights, .main > .sec")) el.hidden = true;
+  const box = document.createElement("div"); box.className = "card soon"; box.id = "soon";
+  box.innerHTML = `<h2></h2><p></p>`;
+  box.querySelector("h2").textContent = t("soonTitle");
+  box.querySelector("p").textContent = t("soonBody");
+  $("overview").after(box);
+  $("track").closest(".track").hidden = true;
+  $("page-title").textContent = t("pageTitle");
+  $("page-sub").textContent = "";
+  syncNav();
+}
+
 fetch("data/metrics.json", { cache: "no-store" })
   .then((r) => r.json())
-  .then(setup)
+  .then((all) => {
+    state.cats = all.categories || [];
+    const d = pickCat(all);
+    if (!d.generated_at) d.generated_at = all.generated_at;
+    if (!d.models || !Object.keys(d.models).length) {
+      state.data = d; applyStatic(); buildCatSelect(); showNoDataYet(); return Promise.reject("no-data");
+    }
+    setup(d); buildCatSelect();
+  })
   .then(() => fetch("data/answers.json", { cache: "no-store" }))
   .then((r) => (r.ok ? r.json() : null))
-  .then((ans) => { setupAnswers(ans); render(); })
-  .catch(() => { if (!state.data) $("chart").innerHTML = '<div class="empty">Could not load data/metrics.json</div>'; });
+  .then((ans) => { setupAnswers(pickCat(ans)); render(); })
+  .catch((e) => { if (e === "no-data") return; if (!state.data) $("chart").innerHTML = '<div class="empty">Could not load data/metrics.json</div>'; });
 </script>
 </body>
 </html>

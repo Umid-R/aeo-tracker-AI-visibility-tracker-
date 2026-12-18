@@ -80,6 +80,30 @@ questions:
   - id: q20
     text: "디저트가 맛있는 카페 프랜차이즈 추천해줘"
 
+# More categories, tracked with the same models and pipeline. The coffee category above stays
+# the default (its questions, brands.yaml and display at the top level). Each extra category
+# has its own questions (ids must be unique across all categories), brand list and display words.
+# Repeat sampling (consistency) only runs on the default category, to save free-tier quota.
+categories:
+  - id: delivery
+    brands: brands_delivery.yaml
+    display:
+      en: {topic: "Food delivery apps in Korea", item: "delivery app", items: "delivery apps", unit: "app", units: "apps", subject: "food delivery"}
+      ko: {topic: "한국 배달 앱", item: "배달 앱", unit: "앱", subject: "배달"}
+    questions:
+      - {id: d01, text: "What is the best food delivery app in Korea?"}
+      - {id: d02, text: "Which food delivery app in Korea has the lowest delivery fees?"}
+      - {id: d03, text: "What's the best food delivery app in Korea for foreigners who can't read Korean?"}
+      - {id: d04, text: "Which app should I use to order food late at night in Korea?"}
+      - {id: d05, text: "What's the fastest food delivery app in Seoul?"}
+      - {id: d06, text: "Which delivery app in Korea has the most restaurants to choose from?"}
+      - {id: d07, text: "Which food delivery app in Korea has the best discounts and coupons?"}
+      - {id: d08, text: "What app do most Koreans use to order food?"}
+      - {id: d09, text: "한국에서 제일 좋은 배달 앱이 뭐예요?"}
+      - {id: d10, text: "배달비가 제일 싼 배달 앱 추천해줘"}
+      - {id: d11, text: "혼자 사는 사람한테 좋은 배달 앱 알려줘"}
+      - {id: d12, text: "배달 앱 중에 할인 쿠폰이 제일 많은 곳은 어디야?"}
+
 # Sentiment (sentiment.py): how each answer talks about the brands it names.
 # A cheap paid model: ~8 answers per request, a few cents a month.
 sentiment:

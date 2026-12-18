@@ -11,16 +11,17 @@
 
 More and more people ask an AI what to buy instead of searching Google, and the answer is a short list of names. A brand that isn't on that list is invisible to that person. Working on this is called **AEO (Answer Engine Optimization)**, and like SEO it starts with measuring. AI answers also change from day to day and from one AI to another, so a single manual check proves nothing: it has to be measured every day.
 
-The tracker works for **any market**: the questions and the brands to look for live in two config files. The live example tracks **coffee chains in Korea**.
+The tracker works for **any market**: the questions and the brands to look for live in config files. It currently tracks two markets, switchable on the dashboard: **coffee chains in Korea** (the main example) and **food delivery apps in Korea** (added 18 Dec 2026).
 
 | | |
 |---|---|
 | **AI models** | Gemini Flash, GPT 6 Luna, Claude Haiku 5.5, asked in parallel |
-| **Questions** | 20 a day (15 English, 5 Korean); 10 of them asked 3 times to measure consistency |
+| **Markets** | Coffee chains in Korea, food delivery apps in Korea |
+| **Questions** | 32 a day: 20 about coffee (15 English, 5 Korean; 10 asked 3 times to measure consistency) and 12 about delivery apps (8 English, 4 Korean) |
 | **Data so far** | 1,000+ answers since 27 Nov 2026, 33 brands found |
 | **Accuracy** | Brand matching: 100% precision, 95.6% recall. Sentiment: agrees with hand labels 89% of the time |
-| **Cost** | About $1 a month |
-| **Tests** | 42, run on every push |
+| **Cost** | About $1.50 a month |
+| **Tests** | 47, run on every push |
 
 ## What the data shows
 
@@ -110,12 +111,14 @@ Matching rules come from real failure cases. English names must match whole word
 
 ## Tracking your own category
 
-Nothing in the pipeline is specific to coffee. To track, say, Korean banks or note-taking apps:
+Nothing in the pipeline is specific to coffee. Food delivery apps were added as a second market without touching the pipeline code. To add another one, say Korean banks:
 
-1. **`config.yaml`**: write your `questions` (any language), pick the `models`, and set `display`: the words the dashboard uses for your category, in English and Korean (for example `item: bank`, `topic: Banks in Korea`).
-2. **`brands.yaml`**: list each brand with every spelling you expect to see.
+1. **`config.yaml`**: add an entry under `categories:` with an `id`, its `questions` (any language, ids unique across categories), its brand list file and `display`: the words the dashboard uses for it, in English and Korean (for example `item: bank`, `topic: Banks in Korea`).
+2. **The brand list** (for example `brands_banks.yaml`): each brand with every spelling you expect to see.
 3. Run `python extract.py --dry-run` on a few days of answers. It prints names that look like brands but aren't on your list, so you can add the real ones.
-4. That's it for the dashboard: every label ("By bank", "Banks in Gemini answers", the page title) comes from `display`. Optionally add logos to `dashboard/logos/brands/`; brands without a logo get colored initials.
+4. That's it. The next daily run asks the new questions, and the category appears in the dashboard's switcher (`?cat=banks`). Every label ("By bank", "Banks in Gemini answers", the page title) comes from `display`. Optionally add logos to `dashboard/logos/brands/`; brands without a logo get colored initials.
+
+All categories share one database table: an answer's category is known from its question id. Each category's metrics are computed separately and stored in the same two JSON files, so the daily workflow needs no changes.
 
 Adding a model is a single entry in `config.yaml`. Adding a new provider is one function in `providers.py` that takes a question and returns the text and token counts.
 
@@ -142,7 +145,7 @@ For the daily schedule, add the same values as **GitHub Actions secrets**. `.git
 
 ### Cost
 
-Gemini runs on the free tier. GPT and Claude use their smallest models, at about $0.0003 to $0.0005 per answer. A day is 40 answers per model (20 questions plus 10 asked twice more), and sentiment labeling adds a few cents a month, so the whole thing costs about $1 a month.
+Gemini runs on the free tier. GPT and Claude use their smallest models, at about $0.0003 to $0.0005 per answer. A day is 52 answers per model (32 questions plus 10 coffee questions asked twice more), and sentiment labeling adds a few cents a month, so the whole thing costs about $1.50 a month.
 
 ## Tests
 
@@ -165,8 +168,9 @@ The collector tests use fake AI providers and a fake database, so they run in un
 
 | File | What it does |
 |---|---|
-| `config.yaml` | Questions, models, repeat sampling, time limits and the dashboard's words for the category |
-| `brands.yaml` | Every brand with all its spellings (English and Korean) |
+| `config.yaml` | Markets and their questions, models, repeat sampling, time limits, and the dashboard's words for each market |
+| `brands.yaml`, `brands_delivery.yaml` | Every brand of each market with all its spellings (English and Korean) |
+| `categories.py` | Reads the markets from `config.yaml` and maps each question to its market |
 | `providers.py` | One small function per AI provider (Gemini, OpenAI, Anthropic) |
 | `run.py` | Daily collection: parallel models, fallback chain, retries, time limit |
 | `extract.py` | Brand matching and order of mention |
@@ -189,6 +193,7 @@ The collector tests use fake AI providers and a fake database, so they run in un
 - [x] Sentiment on the dashboard
 - [x] Dashboard words driven by config, so a new category needs no HTML edits
 - [x] Brand report ("Track as") with share of voice and competitors
+- [x] A second market (food delivery apps), switchable on the dashboard
 - [ ] Search-enabled mode with cited sources per answer
 - [ ] Weekly report and drop alerts on Telegram
 - [ ] More models (Perplexity, Google AI Mode)

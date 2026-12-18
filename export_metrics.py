@@ -30,6 +30,8 @@ import json
 import os
 from collections import defaultdict
 
+from categories import load_categories, load_config
+
 EXTRACTOR = "v1_string"
 OUT = os.path.join("dashboard", "data", "metrics.json")
 ANSWERS_OUT = os.path.join("dashboard", "data", "answers.json")   # latest day's full answers
@@ -72,7 +74,7 @@ GROUP BY r.id
 
 # Sentiment of each brand mention in the last 7 days (NULL = not labeled yet)
 SENTIMENT_SQL = """
-SELECT r.model, m.brand, s.sentiment
+SELECT r.model, m.brand, s.sentiment, r.question_id
 FROM raw_answers r
 JOIN mentions m ON m.answer_id = r.id AND m.extractor = %s
 LEFT JOIN sentiments s ON s.answer_id = r.id AND s.brand = m.brand
@@ -86,20 +88,23 @@ SELECT run_date::text, model,
        count(*) FILTER (WHERE error IS NULL AND sample = 1),
        count(*) FILTER (WHERE error IS NULL AND sample > 1),
        count(*) FILTER (WHERE error IS NOT NULL)
-FROM raw_answers WHERE run_date > CURRENT_DATE - 14
+FROM raw_answers WHERE run_date > CURRENT_DATE - 14 AND question_id = ANY(%s)
 GROUP BY 1, 2
 """
 
 
-def expected_per_day():
-    """(daily questions, repeat answers) a full day should have, from config.yaml."""
-    import yaml
-    with open("config.yaml", encoding="utf-8") as f:
-        cfg = yaml.safe_load(f)
-    rep = cfg.get("repeat") or {}
-    ids = {q["id"] for q in cfg["questions"]}
+def default_category():
+    return load_categories(load_config())[0]
+
+
+def expected_per_day(cat=None):
+    """(daily questions, repeat answers) a full day of this category should have, from config.yaml."""
+    cfg = load_config()
+    cat = cat or default_category()
+    rep = (cfg.get("repeat") or {}) if cat["default"] else {}     # repeats only run on the default category
+    ids = {q["id"] for q in cat["questions"]}
     repeats = len(ids & set(rep.get("questions", []))) * max(0, int(rep.get("times", 1)) - 1)
-    return len(cfg["questions"]), repeats
+    return len(cat["questions"]), repeats
 
 
 def compute_health(rows, expected, expected_repeats):
@@ -123,7 +128,7 @@ def compute_sentiment(rows):
     """rows: (model, brand, sentiment or None) -> per model, per brand: share of the labeled
     mentions that are positive / neutral / negative. Models with no labels yet are left out."""
     acc = {}
-    for m, b, s in rows:
+    for m, b, s, *_ in rows:
         c = acc.setdefault(m, {}).setdefault(b, {"positive": 0, "neutral": 0, "negative": 0, "mentions": 0})
         c["mentions"] += 1
         if s in ("positive", "neutral", "negative"):
@@ -154,11 +159,11 @@ def model_label(model: str) -> str:
     return " ".join(words)
 
 
-def brand_korean_names():
-    """{brand: Korean name} from brands.yaml (the first alias written in Hangul), for the Korean UI."""
+def brand_korean_names(brands_file="brands.yaml"):
+    """{brand: Korean name} from the brand list (the first alias written in Hangul), for the Korean UI."""
     import re
     import yaml
-    with open("brands.yaml", encoding="utf-8") as f:
+    with open(brands_file, encoding="utf-8") as f:
         brands = yaml.safe_load(f)
     out = {}
     for b, aliases in brands.items():
@@ -168,27 +173,24 @@ def brand_korean_names():
     return out
 
 
-def load_display():
+def load_display(cat=None):
     """Category words for the dashboard, from config.yaml `display:` (en/ko)."""
-    import yaml
-    with open("config.yaml", encoding="utf-8") as f:
-        cfg = yaml.safe_load(f)
-    return cfg.get("display") or {"en": {"topic": cfg.get("category", "Tracked brands")}}
+    cat = cat or default_category()
+    return cat["display"] or {"en": {"topic": cat["id"]}}
 
 
-def load_questions():
-    """Questions from config.yaml with their language ('ko' if the text has Hangul, else 'en')."""
+def load_questions(cat=None):
+    """A category's questions with their language ('ko' if the text has Hangul, else 'en')."""
     import re
-    import yaml
-    with open("config.yaml", encoding="utf-8") as f:
-        qs = yaml.safe_load(f)["questions"]
+    qs = (cat or default_category())["questions"]
     return [{"id": q["id"], "text": q["text"],
              "lang": "ko" if re.search(r"[\uac00-\ud7a3]", q["text"]) else "en"} for q in qs]
 
 
-def compute(rows):
-    """rows: [{'run_date', 'model', 'question_id', 'brands': [...]}] -> dashboard dict."""
-    questions = load_questions()
+def compute(rows, cat=None):
+    """rows: [{'run_date', 'model', 'question_id', 'brands': [...]}] of one category -> dashboard dict."""
+    cat = cat or default_category()
+    questions = load_questions(cat)
     lang_of = {q["id"]: q["lang"] for q in questions}
     by_model = defaultdict(list)
     for r in rows:
@@ -279,10 +281,11 @@ def compute(rows):
         "generated_at": datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds"),
         "metric": "mention_rate",
         "extractor": EXTRACTOR,
-        "category": load_display().get("en", {}).get("topic", ""),
-        "display": load_display(),
+        "category": load_display(cat).get("en", {}).get("topic", ""),
+        "category_id": cat["id"],
+        "display": load_display(cat),
         "questions": questions,
-        "brand_ko": brand_korean_names(),
+        "brand_ko": brand_korean_names(cat["brands"]),
         "models": models,
     }
 
@@ -296,13 +299,17 @@ def fetch_rows():
     return [{"run_date": d, "model": m, "question_id": q, "brands": b} for _, d, m, q, b in out]
 
 
-def fetch_answers():
-    """Latest day's answers with their brands, plus the aliases of those brands (for highlighting)."""
-    import psycopg
+def fetch_answers(cat=None, out=None):
+    """Latest day's answers of one category with their brands, plus the aliases of those brands."""
     import yaml
-    with psycopg.connect(os.environ["DATABASE_URL"]) as conn:
-        out = conn.execute(ANSWERS_SQL, (EXTRACTOR,)).fetchall()
-    with open("brands.yaml", encoding="utf-8") as f:
+    cat = cat or default_category()
+    if out is None:
+        import psycopg
+        with psycopg.connect(os.environ["DATABASE_URL"]) as conn:
+            out = conn.execute(ANSWERS_SQL, (EXTRACTOR,)).fetchall()
+    ids = {q["id"] for q in cat["questions"]}
+    out = [r for r in out if r[2] in ids]
+    with open(cat["brands"], encoding="utf-8") as f:
         aliases = yaml.safe_load(f)
     answers = [{"model": m, "label": model_label(m), "question_id": q, "question": question,
                 "served": served if served and served != m else None,   # version that answered (fallback)
@@ -345,40 +352,67 @@ def compute_stability(rows):
     return result
 
 
+def build_category(cat, rows, conn=None, answers_rows=None):
+    """metrics + answers for one category; conn=None means rows-only (no DB extras)."""
+    ids = {q["id"] for q in cat["questions"]}
+    data = compute([r for r in rows if r["question_id"] in ids], cat)
+    ans = None
+    if conn is not None:
+        stab = compute_stability([r for r in conn.execute(REPEATS_SQL, (EXTRACTOR,)).fetchall() if r[2] in ids])
+        sent = compute_sentiment([r for r in conn.execute(SENTIMENT_SQL, (EXTRACTOR,)).fetchall() if r[3] in ids])
+        agree, total = conn.execute(SENTIMENT_CHECK_SQL).fetchone()
+        data["sentiment_check"] = {"agree": agree, "total": total}
+        data["health"] = compute_health(conn.execute(HEALTH_SQL, (sorted(ids),)).fetchall(), *expected_per_day(cat))
+        for m, st in stab.items():
+            if m in data["models"]:
+                data["models"][m]["stability"] = st
+        for m, st in sent.items():
+            if m in data["models"]:
+                data["models"][m]["sentiment"] = st
+        ans = fetch_answers(cat, answers_rows)
+    return data, ans
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--rows", help="JSON file with rows instead of reading the DB")
     args = ap.parse_args()
     rows = json.load(open(args.rows, encoding="utf-8")) if args.rows else fetch_rows()
-    data = compute(rows)
-    if not args.rows:
+    cats = load_categories(load_config())
+
+    # Every category goes into the same two files: the default category at the top level (as
+    # before), the others under "others". The dashboard switches between them with ?cat=.
+    results = {}
+    if args.rows:
+        for c in cats:
+            results[c["id"]] = build_category(c, rows)
+    else:
         import psycopg
         with psycopg.connect(os.environ["DATABASE_URL"]) as conn:
-            stab = compute_stability(conn.execute(REPEATS_SQL, (EXTRACTOR,)).fetchall())
-            sent = compute_sentiment(conn.execute(SENTIMENT_SQL, (EXTRACTOR,)).fetchall())
-            agree, total = conn.execute(SENTIMENT_CHECK_SQL).fetchone()
-            data["sentiment_check"] = {"agree": agree, "total": total}
-            data["health"] = compute_health(conn.execute(HEALTH_SQL).fetchall(), *expected_per_day())
-        for m, s in stab.items():
-            if m in data["models"]:
-                data["models"][m]["stability"] = s
-        for m, s in sent.items():
-            if m in data["models"]:
-                data["models"][m]["sentiment"] = s
+            answers_rows = conn.execute(ANSWERS_SQL, (EXTRACTOR,)).fetchall()
+            for c in cats:
+                results[c["id"]] = build_category(c, rows, conn, answers_rows)
+
+    listing = [{"id": c["id"], "display": c["display"], "questions": len(c["questions"])} for c in cats]
+    main_id = cats[0]["id"]
+    data = dict(results[main_id][0], categories=listing,
+                others={c["id"]: results[c["id"]][0] for c in cats[1:]})
     os.makedirs(os.path.dirname(OUT), exist_ok=True)
     with open(OUT, "w", encoding="utf-8") as f:
         json.dump(data, f, ensure_ascii=False, indent=2)
-    for m, d in data["models"].items():
-        top = ", ".join(f"{b['brand']} {b['end']}%" for b in d["brands"][:5])
-        print(f"{d['label']}: {d['start']['from']} vs {d['end']['to']}, "
-              f"{d['questions_compared']} questions compared | top: {top}")
+    for c in cats:
+        for m, d in results[c["id"]][0]["models"].items():
+            top = ", ".join(f"{b['brand']} {b['end']}%" for b in d["brands"][:5])
+            print(f"[{c['id']}] {d['label']}: {d['start']['from']} vs {d['end']['to']}, "
+                  f"{d['questions_compared']} questions compared | top: {top}")
     print(f"wrote {OUT}")
 
     if not args.rows:   # full answer texts only come from the DB
-        ans = fetch_answers()
+        ans = dict(results[main_id][1], others={c["id"]: results[c["id"]][1] for c in cats[1:]})
         with open(ANSWERS_OUT, "w", encoding="utf-8") as f:
             json.dump(ans, f, ensure_ascii=False)
-        print(f"wrote {ANSWERS_OUT}: {len(ans['answers'])} answers from {ans['date']}")
+        print(f"wrote {ANSWERS_OUT}: " + ", ".join(f"{c['id']} {len(results[c['id']][1]['answers'])}" for c in cats)
+              + f" answers from {ans['date']}")
 
 
 if __name__ == "__main__":

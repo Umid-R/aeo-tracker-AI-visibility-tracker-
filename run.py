@@ -31,6 +31,8 @@ from concurrent.futures import ThreadPoolExecutor
 
 import psycopg
 import yaml
+
+from categories import all_questions
 from dotenv import load_dotenv
 
 from providers import API_KEY_ENV, PROVIDERS, api_keys
@@ -218,9 +220,9 @@ def main():
                 parts = ([f"key {n}"] if len(keys) > 1 and n else []) + ([v] if len(versions) > 1 and v else [])
                 return f" ({', '.join(parts)})" if parts else ""
 
-            # round 1 = every question (the daily data); rounds 2..N = the repeat questions again,
-            # used only to measure how stable the answers are. Round 1 always goes first.
-            tasks = [dict(q, sample=1) for q in cfg["questions"]]
+            # round 1 = every question of every category (the daily data); rounds 2..N = the repeat
+            # questions again, used only to measure how stable the answers are. Round 1 goes first.
+            tasks = [dict(q, sample=1) for q in all_questions(cfg)]
             if repeat_times > 1 and (not repeat_models or model["name"] in repeat_models):
                 for s in range(2, repeat_times + 1):
                     tasks += [dict(q, sample=s) for q in cfg["questions"] if q["id"] in repeat_ids]

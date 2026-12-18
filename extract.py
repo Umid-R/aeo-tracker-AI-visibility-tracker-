@@ -23,6 +23,8 @@ import psycopg
 import yaml
 from dotenv import load_dotenv
 
+from categories import category_of, load_categories, load_config
+
 EXTRACTOR = "v1_string"
 
 # First words of bold section labels that are never brand names
@@ -114,9 +116,14 @@ def main():
     args = ap.parse_args()
 
     load_dotenv()
-    with open("brands.yaml", encoding="utf-8") as f:
-        brands = yaml.safe_load(f)
-    patterns = compile_patterns(brands)
+    # each category has its own brand list; an answer's category comes from its question id
+    cfg = load_config()
+    cat_patterns = {}
+    for c in load_categories(cfg):
+        with open(c["brands"], encoding="utf-8") as f:
+            cat_patterns[c["id"]] = compile_patterns(yaml.safe_load(f))
+    cat_of = category_of(cfg)
+    default_patterns = cat_patterns[load_categories(cfg)[0]["id"]]
 
     with psycopg.connect(os.environ["DATABASE_URL"]) as conn:
         answers = conn.execute(
@@ -126,6 +133,7 @@ def main():
 
         rows, candidates, brand_counts = [], Counter(), Counter()
         for answer_id, run_date, model, qid, text in answers:
+            patterns = cat_patterns.get(cat_of.get(qid), default_patterns)
             found = extract_v1(text, patterns)
             for f in found:
                 rows.append((answer_id, f["brand"], f["position"], EXTRACTOR, f["alias"]))
@@ -152,7 +160,7 @@ def main():
         print(f"  {n:>3}  {brand}")
 
     if candidates:
-        print("\nPossible new brands (bold text not in brands.yaml) - add real ones:")
+        print("\nPossible new brands (bold text not in any brand list) - add real ones:")
         for term, n in candidates.most_common(25):
             print(f"  {n:>3}  {term}")
 

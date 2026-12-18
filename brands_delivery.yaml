@@ -1,0 +1,17 @@
+# Food delivery apps in Korea: canonical name -> every spelling seen in answers.
+# Same rules as brands.yaml: Latin aliases match whole words, Korean ones match inside words.
+# Avoid aliases that are normal words ("Shuttle" alone would match "shuttle bus").
+
+Baemin:           [Baemin, Baedal Minjok, Baedal-ui Minjok, Baedal Minjeok, Baemin1, 배달의민족, 배달의 민족, 배민, 배민1]
+Coupang Eats:     [Coupang Eats, CoupangEats, Coupang Eats Plus, 쿠팡이츠, 쿠팡 이츠]
+Yogiyo:           [Yogiyo, Yogiyo Express, 요기요]
+Ddangyo:          [Ddangyo, Ttaenggyeoyo, 땡겨요]
+Shuttle Delivery: [Shuttle Delivery, ShuttleDelivery, Shuttle app, 셔틀딜리버리, 셔틀 딜리버리]
+Baedal Teukgeup:  [Baedal Teukgeup, Baedal Tukgeup, 배달특급]
+Mukkebi:          [Mukkebi, 먹깨비]
+Kakao Order:      [Kakao Order, KakaoTalk Order, Kakao Talk Order, 카카오톡 주문하기, 카톡 주문하기]
+Naver Order:      [Naver Order, Naver Smart Order, 네이버 주문, 네이버 스마트주문]
+Foodfly:          [Foodfly, Food Fly, 푸드플라이]
+WeMakePrice O:    [WeMakePrice O, Wemakeprice O, WMPO, 위메프오]
+Uber Eats:        [Uber Eats, UberEats, 우버이츠]      # left Korea in 2019: tracked to catch outdated answers
+Foodpanda:        [Foodpanda, Food Panda, 푸드판다]

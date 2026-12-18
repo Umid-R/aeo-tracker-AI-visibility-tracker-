@@ -8,6 +8,7 @@ import pytest
 import yaml
 
 import run
+from categories import all_questions
 
 OVERLOAD = "ServerError: 503 UNAVAILABLE. This model is currently experiencing high demand"
 FORBIDDEN = "ClientError: 403 PERMISSION_DENIED"
@@ -68,7 +69,11 @@ def harness(monkeypatch):
     return run_with
 
 
-FIRST_Q = yaml.safe_load(open("config.yaml", encoding="utf-8"))["questions"][0]["text"]
+CFG = yaml.safe_load(open("config.yaml", encoding="utf-8"))
+FIRST_Q = CFG["questions"][0]["text"]
+DAILY = len(all_questions(CFG))                                   # every category, sample 1
+REPEATS = len(CFG["repeat"]["questions"]) * (CFG["repeat"]["times"] - 1)
+TOTAL = DAILY + REPEATS
 
 
 def answer(*_):
@@ -84,23 +89,25 @@ def raise_(msg):
 ALL_KEYS = {"GEMINI_API_KEY": "g1", "OPENAI_API_KEY": "o1", "ANTHROPIC_API_KEY": "a1"}
 
 
-def test_normal_day_collects_20_plus_repeats(harness):
+def test_normal_day_collects_every_category_plus_repeats(harness):
     db, _, _ = harness({"gemini": answer, "openai": answer, "claude": answer}, ALL_KEYS)
     for model in ["gemini-flash", "gpt-6-luna", "claude-haiku-5-5"]:
-        assert len(db.ok(model, sample=1)) == 20
+        assert len(db.ok(model, sample=1)) == DAILY
+        qids = {r["question_id"] for r in db.ok(model, sample=1)}
+        assert {"q01", "q20", "d01", "d12"} <= qids          # coffee and delivery questions
         assert len(db.ok(model, sample=2)) == 10 and len(db.ok(model, sample=3)) == 10
 
 
 def test_round_one_is_saved_before_any_repeat(harness):
     db, _, _ = harness({"openai": answer}, {"OPENAI_API_KEY": "o1"})
     samples = [r["sample"] for r in db.rows if r["model"] == "gpt-6-luna"]
-    assert samples[:20] == [1] * 20 and set(samples[20:]) == {2, 3}
+    assert samples[:DAILY] == [1] * DAILY and set(samples[DAILY:]) == {2, 3}
 
 
 def test_repeats_can_be_switched_off(harness):
     db, _, _ = harness({"openai": answer}, {"OPENAI_API_KEY": "o1"},
                        cfg_change=lambda c: c["repeat"].update(times=1))
-    assert len(db.rows) == 20
+    assert len(db.rows) == DAILY
 
 
 def test_model_without_key_is_skipped(harness):
@@ -125,7 +132,7 @@ def test_quota_out_on_one_version_moves_to_next_version(harness):
         return answer()
     db, _, log = harness({"gemini": fn}, {"GEMINI_API_KEY": "g1"})
     served = [r["served"] for r in db.ok("gemini-flash", sample=1)]
-    assert served.count("gemini-3.8-flash") == 5 and len(served) == 20
+    assert served.count("gemini-3.8-flash") == 5 and len(served) == DAILY
     assert "out of today's quota for gemini-3.8-flash" in log
 
 
@@ -135,7 +142,7 @@ def test_rejected_key_is_dropped_and_other_key_takes_over(harness):
             raise Exception(FORBIDDEN)
         return answer()
     db, calls, log = harness({"gemini": fn}, {"GEMINI_API_KEY": "good", "GEMINI_API_KEY_2": "bad"})
-    assert len(db.ok("gemini-flash", sample=1)) == 20
+    assert len(db.ok("gemini-flash", sample=1)) == DAILY
     assert sum(1 for c in calls if c[2] == "bad") == 1          # tried once, then skipped
     assert "key 2 was rejected" in log
 
@@ -156,7 +163,7 @@ def test_brake_when_provider_is_down(harness):
     db, calls, log = harness({"gemini": raise_(OVERLOAD)}, {"GEMINI_API_KEY": "g1"})
     assert len(calls) <= 12                         # 2 questions x 3 versions, twice
     assert not db.ok("gemini-flash")
-    assert len([r for r in db.rows if r["sample"] == 1]) == 20   # every daily question recorded as failed
+    assert len([r for r in db.rows if r["sample"] == 1]) == DAILY   # every daily question recorded as failed
     assert "[PAUSE]" in log
 
 
@@ -166,7 +173,7 @@ def test_per_minute_limit_is_retried_on_same_key(harness):
             raise Exception("429 RESOURCE_EXHAUSTED: requests per minute")
         return answer()
     db, calls, _ = harness({"openai": fn}, {"OPENAI_API_KEY": "o1"})
-    assert len(db.ok("gpt-6-luna")) == 40 and len(calls) == 41
+    assert len(db.ok("gpt-6-luna")) == TOTAL and len(calls) == TOTAL + 1
 
 
 def test_models_run_at_the_same_time(harness):
@@ -183,7 +190,7 @@ def test_models_run_at_the_same_time(harness):
         gpt_started.set()
         return answer()
     db, _, _ = harness({"gemini": gemini, "openai": gpt}, {"GEMINI_API_KEY": "g1", "OPENAI_API_KEY": "o1"})
-    assert len(db.ok("gemini-flash")) == 40 and len(db.ok("gpt-6-luna")) == 40
+    assert len(db.ok("gemini-flash")) == TOTAL and len(db.ok("gpt-6-luna")) == TOTAL
 
 
 def test_one_model_crashing_does_not_stop_the_others(harness, monkeypatch):
@@ -196,7 +203,7 @@ def test_one_model_crashing_does_not_stop_the_others(harness, monkeypatch):
     monkeypatch.setattr(run, "ask_with_fallback", crash_gemini)
     db, _, log = harness({"gemini": answer, "openai": answer}, {"GEMINI_API_KEY": "g1", "OPENAI_API_KEY": "o1"})
     assert "[CRASH] gemini-flash" in log
-    assert len(db.ok("gpt-6-luna")) == 40
+    assert len(db.ok("gpt-6-luna")) == TOTAL
 
 
 def test_slow_model_stops_at_its_time_limit(harness, monkeypatch):
@@ -214,12 +221,12 @@ def test_slow_model_stops_at_its_time_limit(harness, monkeypatch):
     gem = db.ok("gemini-flash")
     assert 12 <= len(gem) <= 13
     assert "[TIME] gemini-flash" in log
-    assert len(db.ok("gpt-6-luna")) == 40
+    assert len(db.ok("gpt-6-luna")) == TOTAL
 
 
 def test_no_retry_pass_when_the_wait_would_pass_the_limit(harness, monkeypatch):
-    # 1 "minute" per call. q01 is overloaded on all 3 versions (3 calls), the other 19 answer:
-    # pass 1 ends at minute 22. A 23-minute limit leaves no room for the 2-minute retry wait,
+    # 1 "minute" per call. q01 is overloaded on all 3 versions (3 calls), the others answer:
+    # pass 1 ends at minute DAILY + 2. A limit 1 minute later leaves no room for the 2-minute retry wait,
     # so q01 is recorded as failed right away instead of waiting.
     now = {"t": 0.0}
     monkeypatch.setattr(run, "clock", lambda: now["t"])
@@ -232,8 +239,8 @@ def test_no_retry_pass_when_the_wait_would_pass_the_limit(harness, monkeypatch):
             raise Exception(OVERLOAD)
         return answer()
     db, calls, log = harness({"gemini": gemini}, {"GEMINI_API_KEY": "g1"},
-                             cfg_change=lambda c: c.update(max_minutes_per_model=23, repeat={"times": 1, "questions": []}))
-    assert len(db.ok("gemini-flash")) == 19
+                             cfg_change=lambda c: c.update(max_minutes_per_model=DAILY + 3, repeat={"times": 1, "questions": []}))
+    assert len(db.ok("gemini-flash")) == DAILY - 1
     failed = [r for r in db.rows if r["error"]]
     assert len(failed) == 1 and "time limit" in failed[0]["error"]
     assert 120 not in waits                         # never sat through the retry wait
