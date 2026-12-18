@@ -548,9 +548,11 @@ const BRAND_COLORS = {
   "Angel-in-us": "#b0477d", "The Venti": "#2f9d8f", "Banapresso": "#e1629a",
 };
 const MODEL_COLORS = { gemini: "#3a6fe0", gpt: "#10a37f", claude: "#d97757", deepseek: "#4d6bfe" };
-// Cafe logos (round badges in dashboard/logos/brands). Brands without one get colored initials.
+// Brand logos (round badges in dashboard/logos/brands). Brands without one get colored initials.
 const BRAND_LOGOS = new Set(["A Twosome Place", "Starbucks", "Mega Coffee", "Compose Coffee", "Paik's Coffee",
-  "Hollys", "Paul Bassett", "Ediya", "Tom N Toms", "Pascucci"]);
+  "Hollys", "Paul Bassett", "Ediya", "Tom N Toms", "Pascucci",
+  // delivery apps (Uber Eats, Kakao, Naver, foodpanda from Simple Icons, simpleicons.org)
+  "Uber Eats", "Kakao Order", "Naver Order", "Foodpanda"]);
 const slug = (n) => n.toLowerCase().replace(/'/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 function brandLogo(b) { return BRAND_LOGOS.has(b) ? `logos/brands/${slug(b)}.png` : null; }
 
