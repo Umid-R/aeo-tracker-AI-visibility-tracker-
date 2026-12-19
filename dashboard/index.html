@@ -544,7 +544,7 @@ const BRAND_COLORS = {
   "Pascucci": "#5a7d2a", "Fritz Coffee": "#3f8f9b", "Terarosa": "#9a4f2c",
   "Mammoth Coffee": "#6b6b6b", "Blue Bottle": "#3b8fd6", "Coffee Bean": "#5b2d7a",
   "Baemin": "#2ac1bc", "Coupang Eats": "#00a5e5", "Yogiyo": "#fa0050", "Ddangyo": "#ff6d00",
-  "Shuttle Delivery": "#f5a623", "Baedal Teukgeup": "#6c3fd1", "Uber Eats": "#06c167", "Kakao Order": "#e3c000",
+  "Shuttle Delivery": "#f5a623", "Baedal Teukgeup": "#0b5cff", "Uber Eats": "#06c167", "Kakao Order": "#e3c000",
   "Angel-in-us": "#b0477d", "The Venti": "#2f9d8f", "Banapresso": "#e1629a",
 };
 const MODEL_COLORS = { gemini: "#3a6fe0", gpt: "#10a37f", claude: "#d97757", deepseek: "#4d6bfe" };
@@ -552,6 +552,7 @@ const MODEL_COLORS = { gemini: "#3a6fe0", gpt: "#10a37f", claude: "#d97757", dee
 const BRAND_LOGOS = new Set(["A Twosome Place", "Starbucks", "Mega Coffee", "Compose Coffee", "Paik's Coffee",
   "Hollys", "Paul Bassett", "Ediya", "Tom N Toms", "Pascucci",
   // delivery apps (Uber Eats, Kakao, Naver, foodpanda from Simple Icons, simpleicons.org)
+  "Baemin", "Coupang Eats", "Yogiyo", "Ddangyo", "Shuttle Delivery", "Baedal Teukgeup",
   "Uber Eats", "Kakao Order", "Naver Order", "Foodpanda"]);
 const slug = (n) => n.toLowerCase().replace(/'/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 function brandLogo(b) { return BRAND_LOGOS.has(b) ? `logos/brands/${slug(b)}.png` : null; }
