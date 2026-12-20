@@ -245,3 +245,15 @@ def test_no_retry_pass_when_the_wait_would_pass_the_limit(harness, monkeypatch):
     assert len(failed) == 1 and "time limit" in failed[0]["error"]
     assert 120 not in waits                         # never sat through the retry wait
     assert "no time left to retry" in log
+
+
+def test_short_quota_is_shared_between_categories(harness):
+    # Gemini can answer only 10 questions today: they must not all go to coffee.
+    def fn(v, q, key, calls):
+        if len(calls) > 10:
+            raise Exception(daily_quota(v))
+        return answer()
+    db, _, _ = harness({"gemini": fn}, {"GEMINI_API_KEY": "g1"})
+    got = [r["question_id"] for r in db.ok("gemini-flash")]
+    assert len(got) == 10
+    assert sum(q.startswith("d") for q in got) == 5 and sum(q.startswith("q") for q in got) == 5

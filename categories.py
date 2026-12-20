@@ -36,3 +36,12 @@ def all_questions(cfg):
 def category_of(cfg):
     """question_id -> category id"""
     return {q["id"]: c["id"] for c in load_categories(cfg) for q in c["questions"]}
+
+
+def interleaved_questions(cfg):
+    """All questions, alternating between categories (q01, d01, q02, d02, ...).
+    When a provider runs short (Gemini's free quota), every category still gets a fair share
+    instead of the first category taking all of it."""
+    from itertools import zip_longest
+    lists = [c["questions"] for c in load_categories(cfg)]
+    return [q for group in zip_longest(*lists) for q in group if q is not None]

@@ -53,3 +53,10 @@ def test_metrics_are_split_by_category():
     assert [b["brand"] for b in deliv["models"]["gpt"]["brands"] if b["end"]] == ["Baemin"]
     assert deliv["category_id"] == "delivery" and deliv["display"]["en"]["unit"] == "app"
     assert expected_per_day(cats[1]) == (12, 0)        # no repeat sampling outside the default category
+
+
+def test_questions_alternate_between_categories():
+    from categories import interleaved_questions
+    ids = [q["id"] for q in interleaved_questions(load_config())]
+    assert ids[:4] == ["q01", "d01", "q02", "d02"]
+    assert len(ids) == 32 and ids[-1] == "q20"        # coffee has more questions: its last ones come at the end

@@ -32,7 +32,7 @@ from concurrent.futures import ThreadPoolExecutor
 import psycopg
 import yaml
 
-from categories import all_questions
+from categories import interleaved_questions
 from dotenv import load_dotenv
 
 from providers import API_KEY_ENV, PROVIDERS, api_keys
@@ -222,7 +222,7 @@ def main():
 
             # round 1 = every question of every category (the daily data); rounds 2..N = the repeat
             # questions again, used only to measure how stable the answers are. Round 1 goes first.
-            tasks = [dict(q, sample=1) for q in all_questions(cfg)]
+            tasks = [dict(q, sample=1) for q in interleaved_questions(cfg)]   # q01, d01, q02, d02, ...
             if repeat_times > 1 and (not repeat_models or model["name"] in repeat_models):
                 for s in range(2, repeat_times + 1):
                     tasks += [dict(q, sample=s) for q in cfg["questions"] if q["id"] in repeat_ids]
