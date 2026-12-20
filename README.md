@@ -21,7 +21,7 @@ The tracker works for **any market**: the questions and the brands to look for l
 | **Data so far** | 1,000+ answers since 27 Nov 2026, 33 brands found |
 | **Accuracy** | Brand matching: 100% precision, 95.6% recall. Sentiment: agrees with hand labels 89% of the time |
 | **Cost** | About $1.50 a month |
-| **Tests** | 47, run on every push |
+| **Tests** | 49, run on every push |
 
 ## What the data shows
 
@@ -33,6 +33,17 @@ From the coffee example (snapshot of 16 Dec 2026, latest 7 days):
 - **Each brand has blind spots.** Mega Coffee is the most visible chain overall (67.5%), yet it is never named for "best cafe for desserts", where A Twosome Place gets 95%.
 
 ![How each AI talks about each brand](docs/sentiment.png)
+
+### Food delivery apps (early results)
+
+The delivery market was added on 18 Dec 2026, so these are first results from 3 days of GPT and Claude answers (Gemini only answered on the first day; see [the quota fix](#reliable-on-a-free-tier)):
+
+- **Two leaders, tied.** Baemin and Coupang Eats are named in 100% of answers from all three AIs. Claude tends to name Baemin first (average position 1.4 vs 2.1).
+- **Language decides who comes third.** GPT names Yogiyo in 92% of Korean answers but 54% of English ones, and Ddangyo (the low-fee app) in 50% of Korean answers but only 4% of English ones.
+- **English answers point foreigners elsewhere.** Shuttle Delivery, an English-language app, shows up only in English answers (29% in GPT, 67% in Gemini) and never in Korean ones.
+- **No outdated advice so far.** No AI has recommended Uber Eats, which left Korea in 2019; the tracker watches for it.
+
+![Delivery apps ranking](docs/delivery-ranking.png)
 
 ## What it measures
 
@@ -96,6 +107,7 @@ Free API tiers fail often: daily quotas, per-minute limits, "model overloaded" e
 - **Error-aware retries:** per-minute limits are retried after a short wait. Overload errors are not retried on the spot (that only burns quota); those questions are moved to the end of the run and tried again later.
 - **Overload brake:** if two questions in a row fail on every version and key, the provider is treated as down. It pauses, tries again once, and otherwise leaves the rest for the next run instead of spending calls on failures.
 - **Timeouts** on every API call, so a hanging request can't eat the job's time limit.
+- **Fair share across markets:** questions alternate between markets (coffee 1, delivery 1, coffee 2, …), so when a provider's daily quota runs short, every market still gets answers instead of the first one taking all of them.
 - **Time limit per model:** each model stops after 25 minutes and leaves the rest for the next run, so one slow provider can't get the whole job cancelled before it saves.
 - **Safe to re-run:** if the job runs twice in a day, questions already answered are skipped, and a failed answer is replaced as soon as a later attempt succeeds.
 
