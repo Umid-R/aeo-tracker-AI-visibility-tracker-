@@ -194,7 +194,7 @@
   .rank .chg { font-weight: 700; white-space: nowrap; }
   .rank .chg.up { color: var(--up); } .rank .chg.down { color: var(--down); } .rank .chg.flat { color: var(--flat); }
   .rank .dim { color: var(--faint); font-weight: 500; }
-  .rank.no-sent .sent { display: none; }
+  .rank.no-sent .sent, .rank.no-stab .stab { display: none; }
   table.health { border-collapse: separate; border-spacing: 3px; font-size: 12px; width: 100%; min-width: 560px; }
   .health th { font-weight: 600; color: var(--faint); padding: 2px 0 6px; text-align: center; white-space: nowrap; }
   .health th.m, .health td.m { text-align: left; color: var(--ink); font-weight: 700; font-size: 13px; padding-right: 10px;
@@ -463,7 +463,7 @@
         <th data-i18n="rank">Rank</th><th id="rank-col">Brand</th>
         <th class="num" data-i18n="visibility">Visibility</th>
         <th class="num" data-i18n="avgOrder" data-i18n-title="avgOrderTip">Avg. order ⓘ</th>
-        <th class="num" data-i18n="consistency" data-i18n-title="consistencyTip">Consistency ⓘ</th>
+        <th class="num stab" data-i18n="consistency" data-i18n-title="consistencyTip">Consistency ⓘ</th>
         <th class="num sent" data-i18n="sentiment" data-i18n-title="sentimentTip">Positive ⓘ</th>
         <th class="num" data-i18n="change">Change</th>
       </tr></thead>
@@ -1125,6 +1125,7 @@ function renderTable(rows, opts) {
   const limit = 10, showAll = state.rankAll || rows.length <= limit;
   const body = $("rank-body"); body.innerHTML = "";
   body.closest("table").classList.toggle("no-sent", !rows.some((r) => r.sent));   // no labels yet: hide the column
+  body.closest("table").classList.toggle("no-stab", !rows.some((r) => r.stability != null));   // no repeat questions in this category
   let rank = 0, prev = null;
   rows.forEach((r, i) => {
     if (r.end !== prev) { rank = i + 1; prev = r.end; }       // ties share a rank (1, 1, 3)
@@ -1141,7 +1142,7 @@ function renderTable(rows, opts) {
       `<td><div class="who">${badge}<span class="nm"></span></div></td>` +
       `<td class="num"><div class="vis"><span class="bar"><i style="width:${r.end}%;background:${r.color}"></i></span>${pct(r.end)}</div></td>` +
       `<td class="num">${r.order == null ? '<span class="dim">–</span>' : r.order.toFixed(1)}</td>` +
-      `<td class="num">${r.stability == null ? '<span class="dim">–</span>' : `${Math.round(r.stability)}%`}</td>` +
+      `<td class="num stab">${r.stability == null ? '<span class="dim">–</span>' : `${Math.round(r.stability)}%`}</td>` +
       `<td class="num sent">${r.sent ? `<span class="snt"><i class="p" style="width:${r.sent.pos}%"></i><i class="u" style="width:${r.sent.neu}%"></i><i class="n" style="width:${r.sent.neg}%"></i></span>${Math.round(r.sent.pos)}%` : '<span class="dim">–</span>'}</td>` +
       `<td class="num"><span class="chg ${cls}">${opts.noChange || r.days < 2 ? '<span class="dim">–</span>' : chText}</span></td>`;
     tr.querySelector(".nm").textContent = r.disp || r.name;     // names as text, never as HTML
