@@ -21,7 +21,7 @@ The tracker works for **any market**: the questions and the brands to look for l
 | **Data so far** | 1,000+ answers since 27 Nov 2026, 33 brands found |
 | **Accuracy** | Brand matching: 100% precision, 95.6% recall. Sentiment: agrees with hand labels 89% of the time |
 | **Cost** | About $1.50 a month |
-| **Tests** | 49, run on every push |
+| **Tests** | 50, run on every push |
 
 ## What the data shows
 
@@ -76,6 +76,7 @@ A static page (HTML, JavaScript and SVG, no framework) on Vercel, redeployed aft
 - **Per-question heatmap** and **English vs Korean** comparison
 - **Answer browser:** the full AI answers behind every number, with the brand highlighted
 - **Data health:** answers collected per AI per day, so gaps are visible instead of hidden
+- **Running cost:** what collection costs per model, per day and per answer, from the costs saved with every answer
 - **English / 한국어**, light and dark mode, works on phones
 
 ## How it works

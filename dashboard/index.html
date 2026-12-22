@@ -218,6 +218,14 @@
   .tk.p, .tone .p { background: var(--up); } .tk.u, .tone .u { background: var(--faint); } .tk.n, .tone .n { background: var(--down); }
   .dg-bar .t.tone { display: flex; } .dg-bar .t.tone i { border-radius: 0; }
   .dg-gap .neg { color: var(--down); }
+  .cost-tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin: 14px 0 6px; }
+  .cost-tiles div { background: var(--tint); border-radius: 10px; padding: 12px 14px; }
+  .cost-tiles b { display: block; font-size: 24px; font-weight: 800; letter-spacing: -.01em; font-variant-numeric: tabular-nums; }
+  .cost-tiles span { font-size: 12.5px; color: var(--muted); }
+  .cost-tbl td:last-child, .cost-tbl th:last-child { padding-left: 12px; }
+  .cost-tbl .free { color: var(--up); font-weight: 700; }
+  :root[data-theme="dark"] .tr-tbl .who img { background: #fff; border-radius: 50%; padding: 2px; }
+  @media (max-width: 640px) { .cost-tiles { grid-template-columns: 1fr; } }
   .health-key { display: flex; gap: 16px; flex-wrap: wrap; margin-top: 10px; font-size: 12px; color: var(--muted); }
   .health-key i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; }
   .snt { display: inline-flex; width: 56px; height: 6px; border-radius: 3px; overflow: hidden; background: var(--grid-soft);
@@ -376,6 +384,7 @@
       <a href="#lang-card" data-sec="lang-card"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h12M9 3v2c0 4.4-2.7 8-6 9"/><path d="M5 9c1 2.5 3.5 4.5 7 5"/><path d="M13 21l4-9 4 9M14.5 18h5"/></svg><span data-i18n="navLang">Languages</span></a>
       <a href="#ans-card" data-sec="ans-card"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><path d="M8 9h8M8 13h5"/></svg><span data-i18n="navAnswers">Answers</span></a>
       <a href="#health-card" data-sec="health-card"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg><span data-i18n="navHealth">Data health</span></a>
+      <a href="#cost-card" data-sec="cost-card"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M15 9.5c-.5-1-1.6-1.5-3-1.5-1.7 0-3 .9-3 2s1.3 1.7 3 2 3 .9 3 2-1.3 2-3 2c-1.4 0-2.5-.5-3-1.5M12 6.5v1.5M12 16v1.5"/></svg><span data-i18n="navCost">Cost</span></a>
     </nav>
     <div class="side-foot">
     <div class="side-tools">
@@ -539,6 +548,13 @@
       <span><i class="none"></i><span data-i18n="hNone">No answers</span></span>
     </div>
   </div>
+
+  <div class="card" id="cost-card" hidden>
+    <div class="rank-head"><h2 data-i18n="cTitle">Running cost</h2><span class="period" id="cost-period"></span></div>
+    <p class="rank-sub" data-i18n="cSub">What collecting the answers costs, per AI model. Gemini runs on its free tier; GPT and Claude use their smallest models. Sentiment labeling adds a few cents a month.</p>
+    <div class="cost-tiles" id="cost-tiles"></div>
+    <div class="table-wrap"><table class="tr-tbl cost-tbl" id="cost-tbl"></table></div>
+  </div>
   </main>
 </div>
 
@@ -682,6 +698,10 @@ const I18N = {
     updatedShort: (x) => `Updated ${x} KST`,
     kAnswers: "Answers analyzed", kModels: "AI models", kQuestions: "Questions a day", kBrands: "{Items} named",
     hSince: (d) => `since ${d}`, hLangs: (en, ko) => `${en} in English · ${ko} in Korean`, hBrands: "at least once by any AI",
+    cTitle: "Running cost", navCost: "Cost",
+    cSub: "What collecting the answers costs, per AI model. Gemini runs on its free tier; GPT and Claude use their smallest models. Sentiment labeling adds a few cents a month.",
+    cMonth: "per month (estimate)", cDay: "per day", cAnswer: "per answer (paid models)",
+    cAnswers: "Answers", cTokens: "Tokens", cPerAnswer: "Per answer", cTotal: "Total", cFree: "Free tier: $0",
     hTitle: "Data health", hFull: "Full day", hPart: "Partial (limits or timeouts)", hNone: "No answers",
     hSub: (n, r) => `Answers each AI model returned per day, out of ${n} questions${r ? ` (+${r} repeat answers for consistency)` : ""}. Free-tier limits and timeouts leave gaps; they are shown here, not hidden. Numbers are the daily answers.`,
     hTip: (d, c, n, r) => `${d}: ${c.ok}/${n} daily answers` + (r ? ` · ${c.rep}/${r} repeats` : "") + (c.failed ? ` · ${c.failed} failed` : ""),
@@ -766,6 +786,10 @@ const I18N = {
     updatedShort: (x) => `업데이트 ${x} KST`,
     kAnswers: "분석한 답변", kModels: "AI 모델", kQuestions: "하루 질문 수", kBrands: "언급된 {item}",
     hSince: (d) => `${d}부터`, hLangs: (en, ko) => `영어 ${en}개 · 한국어 ${ko}개`, hBrands: "AI가 한 번 이상 언급",
+    cTitle: "운영 비용", navCost: "비용",
+    cSub: "답변 수집에 드는 AI 모델별 비용입니다. Gemini는 무료 티어로, GPT와 Claude는 가장 작은 모델로 실행합니다. 감성 분석은 한 달에 몇 센트가 추가됩니다.",
+    cMonth: "월 예상 비용", cDay: "일일 비용", cAnswer: "답변당 비용 (유료 모델)",
+    cAnswers: "답변", cTokens: "토큰", cPerAnswer: "답변당", cTotal: "합계", cFree: "무료 티어: $0",
     hTitle: "데이터 상태", hFull: "전체 수집", hPart: "일부 수집 (한도 또는 시간 초과)", hNone: "답변 없음",
     hSub: (n, r) => `AI 모델별로 하루에 받은 답변 수입니다 (질문 ${n}개${r ? `, 일관성 측정용 반복 답변 +${r}개` : ""}). 무료 한도와 시간 초과로 생긴 빈칸도 숨기지 않고 보여줍니다. 숫자는 일일 답변 수입니다.`,
     hTip: (d, c, n, r) => `${d}: 일일 답변 ${c.ok}/${n}` + (r ? ` · 반복 ${c.rep}/${r}` : "") + (c.failed ? ` · 실패 ${c.failed}` : ""),
@@ -1465,6 +1489,35 @@ function heatColor(v) {     // 0..100 -> light grey to deep green; dark text on 
   return { bg: `rgb(${mix(a[0], b[0])}, ${mix(a[1], b[1])}, ${mix(a[2], b[2])})`, fg: t > 0.55 ? "#fff" : "var(--ink)" };
 }
 
+// What collecting the answers costs (top level of metrics.json, all categories together)
+function renderCost() {
+  const c = state.cost, card = $("cost-card");
+  if (!c || !c.days) { card.hidden = true; return; }
+  card.hidden = false;
+  $("cost-period").textContent = t("lastDays", c.days);
+  const usd = (x, d = 2) => `$${x.toFixed(d)}`;
+  const paid = Object.values(c.models).filter((m) => m.usd > 0);
+  const perAns = paid.length ? paid.reduce((s, m) => s + m.usd, 0) / paid.reduce((s, m) => s + m.answers, 0) : 0;
+  $("cost-tiles").innerHTML = "";
+  for (const [v, l] of [[usd(c.per_month), t("cMonth")], [usd(c.per_day, 3), t("cDay")], [usd(perAns, 5), t("cAnswer")]]) {
+    const el = document.createElement("div");
+    el.append(Object.assign(document.createElement("b"), { textContent: v }), Object.assign(document.createElement("span"), { textContent: l }));
+    $("cost-tiles").appendChild(el);
+  }
+  const tbl = $("cost-tbl");
+  tbl.innerHTML = `<tr><th></th><th>${t("cAnswers")}</th><th>${t("cTokens")}</th><th>${t("cPerAnswer")}</th><th>${t("cTotal")}</th></tr>`;
+  const nf = (n) => n.toLocaleString(locale());
+  const order = Object.keys(state.data.models);
+  for (const [k, m] of Object.entries(c.models).sort((a, b) => (order.indexOf(a[0]) + 1 || 99) - (order.indexOf(b[0]) + 1 || 99))) {
+    const tr = tbl.insertRow(), logo = modelLogo(k);
+    const label = state.data.models[k] ? state.data.models[k].label : modelLabel(k);
+    tr.innerHTML = `<td><div class="who">${logo ? `<img src="${logo}" alt="">` : ""}<span></span></div></td>` +
+      `<td>${nf(m.answers)}</td><td>${nf(m.tokens_in + m.tokens_out)}</td>` +
+      (m.usd > 0 ? `<td>${usd(m.per_answer, 5)}</td><td>${usd(m.usd)}</td>` : `<td class="free" colspan="2">${t("cFree")}</td>`);
+    tr.querySelector(".who span").textContent = label;
+  }
+}
+
 // Answers collected per model per day: shows the free-tier gaps instead of hiding them
 function renderHealth() {
   const h = state.data.health, card = $("health-card");
@@ -1861,7 +1914,7 @@ function setLang(lang) {
   const u = new URL(location.href); u.searchParams.set("lang", lang); history.replaceState(null, "", u);
   applyStatic();
   if (!state.data) return;
-  buildChrome(); renderInsights(); renderOverview(); renderDisagree(); renderTone(); renderHealth(); syncNav();
+  buildChrome(); renderInsights(); renderOverview(); renderDisagree(); renderTone(); renderHealth(); renderCost(); syncNav();
   if (state.answers) setupAnswers(state.answers);
   render();
 }
@@ -1869,7 +1922,7 @@ for (const b of document.querySelectorAll("#seg-lang button")) b.onclick = () =>
 
 function rerender() {
   if (!state.data) return;
-  buildChrome(); renderInsights(); renderOverview(); renderDisagree(); renderTone(); renderHealth(); syncNav();
+  buildChrome(); renderInsights(); renderOverview(); renderDisagree(); renderTone(); renderHealth(); renderCost(); syncNav();
   if (state.answers) setupAnswers(state.answers);
   render();
 }
@@ -1908,7 +1961,7 @@ function setup(data) {
   buildChrome();
   if (state.track) { state.brand = state.track; state.ansBrand = state.track; state.view = "brand"; $("sel-brand").value = state.track;
                      $("track").closest(".track").classList.add("on"); }
-  renderInsights(); renderOverview(); renderDisagree(); renderTone(); renderHealth(); syncNav();
+  renderInsights(); renderOverview(); renderDisagree(); renderTone(); renderHealth(); renderCost(); syncNav();
   render();
   watchSections();
 }
@@ -1963,6 +2016,7 @@ fetch("data/metrics.json", { cache: "no-store" })
   .then((r) => r.json())
   .then((all) => {
     state.cats = all.categories || [];
+    state.cost = all.cost || null;                  // shared by every category
     const d = pickCat(all);
     if (!d.generated_at) d.generated_at = all.generated_at;
     if (!d.models || !Object.keys(d.models).length) {

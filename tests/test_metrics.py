@@ -122,3 +122,15 @@ def test_health_has_one_cell_per_model_per_day():
     assert h["models"]["claude"] == [{"ok": 15, "rep": 0, "failed": 0}, None]   # no Claude run on Dec 10
     assert h["models"]["gpt"][1] == {"ok": 20, "rep": 0, "failed": 1}
     assert expected_per_day() == (20, 20)        # 20 questions; 10 repeat questions x 2 extra samples
+
+
+def test_cost_totals_per_model_and_per_day():
+    from export_metrics import compute_cost
+    rows = [("2026-12-20", "gpt", 0.010, 1000, 2000, 40), ("2026-12-21", "gpt", 0.012, 1100, 2100, 40),
+            ("2026-12-20", "gemini", 0.0, 900, 1800, 20), ("2026-12-21", "gemini", 0.0, 900, 1700, 18)]
+    c = compute_cost(rows)
+    assert c["days"] == 2 and c["usd"] == 0.022 and c["per_day"] == 0.011 and c["per_month"] == 0.33
+    gpt = c["models"]["gpt"]
+    assert gpt["answers"] == 80 and gpt["per_answer"] == round(0.022 / 80, 6) and gpt["days"]["2026-12-21"] == 0.012
+    assert c["models"]["gemini"]["usd"] == 0 and c["models"]["gemini"]["tokens_out"] == 3500
+    assert compute_cost([])["usd"] == 0

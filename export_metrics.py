@@ -117,6 +117,34 @@ def compute_health(rows, expected, expected_repeats):
 
 
 # How often the AI sentiment labels agree with the hand labels (label.py), shown on the dashboard
+# What collecting the answers costs: per model per day, last 30 days (all categories together)
+COST_SQL = """
+SELECT run_date::text, model, COALESCE(sum(cost_usd), 0)::float, COALESCE(sum(input_tokens), 0)::bigint,
+       COALESCE(sum(output_tokens), 0)::bigint, count(*) FILTER (WHERE error IS NULL)
+FROM raw_answers WHERE run_date > CURRENT_DATE - 30
+GROUP BY 1, 2
+"""
+
+
+def compute_cost(rows):
+    """rows: (date, model, usd, input tokens, output tokens, answers) -> totals per model and per day.
+    Days are the dates that have any row; per-answer cost is over successful answers."""
+    dates = sorted({r[0] for r in rows})
+    out = {}
+    for d, m, usd, tin, tout, n in rows:
+        c = out.setdefault(m, {"usd": 0.0, "tokens_in": 0, "tokens_out": 0, "answers": 0, "days": {}})
+        c["usd"] += usd; c["tokens_in"] += tin; c["tokens_out"] += tout; c["answers"] += n
+        c["days"][d] = round(c["days"].get(d, 0) + usd, 6)
+    for c in out.values():
+        c["usd"] = round(c["usd"], 4)
+        c["per_answer"] = round(c["usd"] / c["answers"], 6) if c["answers"] else 0
+        c["per_day"] = round(c["usd"] / len(dates), 4) if dates else 0
+    total = round(sum(c["usd"] for c in out.values()), 4)
+    return {"from": dates[0] if dates else None, "to": dates[-1] if dates else None, "days": len(dates),
+            "usd": total, "per_day": round(total / len(dates), 4) if dates else 0,
+            "per_month": round(30 * total / len(dates), 2) if dates else 0, "models": out}
+
+
 SENTIMENT_CHECK_SQL = """
 SELECT count(*) FILTER (WHERE l.sentiment = s.sentiment), count(*)
 FROM labels l JOIN sentiments s ON s.answer_id = l.answer_id AND s.brand = l.brand
@@ -390,12 +418,13 @@ def main():
         import psycopg
         with psycopg.connect(os.environ["DATABASE_URL"]) as conn:
             answers_rows = conn.execute(ANSWERS_SQL, (EXTRACTOR,)).fetchall()
+            cost = compute_cost(conn.execute(COST_SQL).fetchall())
             for c in cats:
                 results[c["id"]] = build_category(c, rows, conn, answers_rows)
 
     listing = [{"id": c["id"], "display": c["display"], "questions": len(c["questions"])} for c in cats]
     main_id = cats[0]["id"]
-    data = dict(results[main_id][0], categories=listing,
+    data = dict(results[main_id][0], categories=listing, cost=None if args.rows else cost,
                 others={c["id"]: results[c["id"]][0] for c in cats[1:]})
     os.makedirs(os.path.dirname(OUT), exist_ok=True)
     with open(OUT, "w", encoding="utf-8") as f:
