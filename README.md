@@ -20,7 +20,7 @@ The tracker works for **any market**: the questions and the brands to look for l
 | **Questions** | 32 a day: 20 about coffee (15 English, 5 Korean; 10 asked 3 times to measure consistency) and 12 about delivery apps (8 English, 4 Korean) |
 | **Data so far** | 1,000+ answers since 27 Nov 2026, 33 brands found |
 | **Accuracy** | Brand matching: 100% precision, 95.6% recall. Sentiment: agrees with hand labels 89% of the time |
-| **Cost** | About $1.50 a month |
+| **Cost** | About $1.10 a month (measured; live on the dashboard's cost card) |
 | **Tests** | 50, run on every push |
 
 ## What the data shows
@@ -158,7 +158,7 @@ For the daily schedule, add the same values as **GitHub Actions secrets**. `.git
 
 ### Cost
 
-Gemini runs on the free tier. GPT and Claude use their smallest models, at about $0.0003 to $0.0005 per answer. A day is 52 answers per model (32 questions plus 10 coffee questions asked twice more), and sentiment labeling adds a few cents a month, so the whole thing costs about $1.50 a month.
+Gemini runs on the free tier. GPT and Claude use their smallest models, at about $0.00025 (GPT) and $0.0005 (Claude) per answer. A day is 52 answers per model (32 questions plus 10 coffee questions asked twice more), which has measured about $0.037 a day since the delivery market was added. With sentiment labeling adding a few cents, the whole thing costs about $1.10 a month. The dashboard's **Running cost** card shows the live figures per model, per day and per answer.
 
 ## Tests
 
