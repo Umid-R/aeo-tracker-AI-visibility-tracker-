@@ -58,3 +58,10 @@ def test_korean_24_hour_cafe_is_not_cafe_24(patterns):
 def test_cafe_24_brand_still_matches(patterns):
     assert found("카페24는 저렴해요", patterns) == [("Cafe 24", 1)]
     assert found("카페24에서 만나요", patterns) == [("Cafe 24", 1)]
+
+
+def test_caffe_bene_spellings(patterns):
+    # AI answers spell it several ways; all are one brand, and the Korean name counts once with them
+    for text in ("**Cafe Bene (카페베네):** dessert menu", "Caffè Bene is older.", "Caffe Bene franchise",
+                 "카페베네에서 빙수"):
+        assert found(text, patterns) == [("Caffe Bene", 1)], text
