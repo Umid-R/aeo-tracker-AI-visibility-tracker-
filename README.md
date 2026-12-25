@@ -21,7 +21,7 @@ The tracker works for **any market**: the questions and the brands to look for l
 | **Data so far** | 1,000+ answers since 27 Nov 2026, 33 brands found |
 | **Accuracy** | Brand matching: 100% precision, 95.6% recall. Sentiment: agrees with hand labels 89% of the time |
 | **Cost** | About $1.10 a month (measured; live on the dashboard's cost card) |
-| **Tests** | 50, run on every push |
+| **Tests** | 51, run on every push |
 
 ## What the data shows
 
