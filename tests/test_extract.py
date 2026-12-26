@@ -65,3 +65,9 @@ def test_caffe_bene_spellings(patterns):
     for text in ("**Cafe Bene (카페베네):** dessert menu", "Caffè Bene is older.", "Caffe Bene franchise",
                  "카페베네에서 빙수"):
         assert found(text, patterns) == [("Caffe Bene", 1)], text
+
+
+def test_paul_bassett_spaced_korean_spelling(patterns):
+    # Korean answers write it with or without a space; both count once, also next to the English name
+    for text in ("**커피 맛:** 폴 바셋", "폴바셋에서 라떼", "**1. 폴 바셋 (Paul Bassett)**"):
+        assert found(text, patterns) == [("Paul Bassett", 1)], text
