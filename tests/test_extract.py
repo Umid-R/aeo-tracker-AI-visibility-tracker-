@@ -71,3 +71,9 @@ def test_paul_bassett_spaced_korean_spelling(patterns):
     # Korean answers write it with or without a space; both count once, also next to the English name
     for text in ("**커피 맛:** 폴 바셋", "폴바셋에서 라떼", "**1. 폴 바셋 (Paul Bassett)**"):
         assert found(text, patterns) == [("Paul Bassett", 1)], text
+
+
+def test_mammoth_express_unspaced_korean_spelling(patterns):
+    # Claude writes 매머드익스프레스 without a space; it must count as Mammoth Coffee, once
+    for text in ("**저가 커피:** 매머드익스프레스", "매머드 익스프레스에서 아메리카노", "**매머드익스프레스 (Mammoth Express)**"):
+        assert found(text, patterns) == [("Mammoth Coffee", 1)], text
