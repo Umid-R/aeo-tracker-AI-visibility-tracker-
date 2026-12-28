@@ -53,3 +53,6 @@ Cafe 24:          [카페24]   # not "Cafe 24" in English: it would match "cafe 
 
 # Found in fresh answers (2026-12-24): named by Claude for desserts, popular chains and franchising
 Caffe Bene:       [Caffe Bene, Caffè Bene, Cafe Bene, Café Bene, Caffebene, 카페베네]
+
+# Found in fresh answers (2026-12-28): GPT named it twice for specialty coffee (Yeonnam roastery)
+Coffee Libre:     [Coffee Libre, 커피리브레, 커피 리브레]   # not bare "Libre": common word (e.g. "FreeStyle Libre")

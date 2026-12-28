@@ -77,3 +77,12 @@ def test_mammoth_express_unspaced_korean_spelling(patterns):
     # Claude writes 매머드익스프레스 without a space; it must count as Mammoth Coffee, once
     for text in ("**저가 커피:** 매머드익스프레스", "매머드 익스프레스에서 아메리카노", "**매머드익스프레스 (Mammoth Express)**"):
         assert found(text, patterns) == [("Mammoth Coffee", 1)], text
+
+
+def test_coffee_libre_spellings(patterns):
+    # GPT names Coffee Libre for specialty coffee; English and Korean (spaced or not) count once together
+    for text in ("- **Coffee Libre** — a strong choice for serious coffee", "커피리브레 연남점",
+                 "**커피 리브레 (Coffee Libre)**"):
+        assert found(text, patterns) == [("Coffee Libre", 1)], text
+    # bare "Libre" is not an alias
+    assert found("Libre means free in Spanish.", patterns) == []
