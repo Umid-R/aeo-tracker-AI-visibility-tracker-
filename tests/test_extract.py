@@ -86,3 +86,12 @@ def test_coffee_libre_spellings(patterns):
         assert found(text, patterns) == [("Coffee Libre", 1)], text
     # bare "Libre" is not an alias
     assert found("Libre means free in Spanish.", patterns) == []
+
+
+def test_hollys_apostrophe_spelling(patterns):
+    # Gemini sometimes writes Holly's (curly or straight apostrophe); it is the same chain as Hollys
+    for text in ("Premium chains: *Holly’s, Angel-in-us.*", "**Holly's Coffee** has many outlets",
+                 "**Hollys Coffee (할리스커피)**"):
+        assert found(text, patterns)[0] == ("Hollys", 1), text
+    assert found("*A Twosome Place, Paul Bassett, Holly’s, Angel-in-us.*", patterns) == [
+        ("A Twosome Place", 1), ("Paul Bassett", 2), ("Hollys", 3), ("Angel-in-us", 4)]

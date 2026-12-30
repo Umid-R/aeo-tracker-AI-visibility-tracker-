@@ -15,7 +15,7 @@ Paik's Coffee:    [Paik's Coffee, Paiks Coffee, Paik's Dabang, Paik's, 빽다방
 Ediya:            [Ediya Coffee, Ediya, EDIYA, 이디야커피, 이디야]
 Mammoth Coffee:   [Mammoth Coffee, Mammoth Express, 매머드커피, 매머드 익스프레스, 매머드익스프레스]   # not bare "Mammoth": normal English word; unspaced 매머드익스프레스 seen in Claude answers (2026-12-27)
 The Venti:        [The Venti, 더벤티]
-Hollys:           [Hollys Coffee, Hollys, 할리스커피, 할리스]
+Hollys:           [Hollys Coffee, Hollys, Holly's Coffee, Holly's, 할리스커피, 할리스]   # apostrophe spelling (Holly’s) seen in Gemini answers (2026-12-30)
 Tom N Toms:       [Tom N Toms, Tom n Toms, Tom & Toms, TOM N TOMS, 탐앤탐스]
 Pascucci:         [Caffe Pascucci, Caffè Pascucci, Pascucci, 파스쿠찌]
 Angel-in-us:      [Angel-in-us, Angelinus, Angel in us, 엔제리너스]
