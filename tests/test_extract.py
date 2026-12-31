@@ -95,3 +95,12 @@ def test_hollys_apostrophe_spelling(patterns):
         assert found(text, patterns)[0] == ("Hollys", 1), text
     assert found("*A Twosome Place, Paul Bassett, Holly’s, Angel-in-us.*", patterns) == [
         ("A Twosome Place", 1), ("Paul Bassett", 2), ("Hollys", 3), ("Angel-in-us", 4)]
+
+
+def test_dalkomm_spellings(patterns):
+    # Claude writes "Dal.komm Coffee (달콤커피)"; older answers also had "Dal.komma"
+    for text in ("**Dal.komm Coffee (달콤커피):** A dessert-focused cafe",
+                 "Dal.komm are good.", "Try **Dal.komma** for a nice view", "달콤커피에서 케이크"):
+        assert found(text, patterns) == [("Dal.komm Coffee", 1)], text
+    # bare 달콤 means "sweet" and is not an alias
+    assert found("커피와 함께 먹기 좋은 달콤쌉싸름한 맛", patterns) == []
