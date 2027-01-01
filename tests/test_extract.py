@@ -104,3 +104,12 @@ def test_dalkomm_spellings(patterns):
         assert found(text, patterns) == [("Dal.komm Coffee", 1)], text
     # bare 달콤 means "sweet" and is not an alias
     assert found("커피와 함께 먹기 좋은 달콤쌉싸름한 맛", patterns) == []
+
+
+def test_cafe_onion_spellings(patterns):
+    # all three models named it on 2027-01-01, as "Cafe Onion (Anguk Branch)" or "Onion Anguk"
+    for text in ("- **Cafe Onion:** Well-known Seongsu-dong cafe", "*   **Cafe Onion (Anguk Branch)**",
+                 "**Onion Anguk** for the overall café experience", "카페 어니언 안국점", "어니언 성수에서 빵"):
+        assert found(text, patterns) == [("Cafe Onion", 1)], text
+    # bare "onion" and 어니언 are ordinary words, not aliases
+    assert found("Try the onion bagel, or 어니언링 with a latte.", patterns) == []
