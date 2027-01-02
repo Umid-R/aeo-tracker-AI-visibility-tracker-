@@ -18,30 +18,30 @@ The tracker works for **any market**: the questions and the brands to look for l
 | **AI models** | Gemini Flash, GPT 6 Luna, Claude Haiku 5.5, asked in parallel |
 | **Markets** | Coffee chains in Korea, food delivery apps in Korea |
 | **Questions** | 32 a day: 20 about coffee (15 English, 5 Korean; 10 asked 3 times to measure consistency) and 12 about delivery apps (8 English, 4 Korean) |
-| **Data so far** | 1,000+ answers since 27 Nov 2026, 33 brands found |
+| **Data so far** | 2,400+ answers since 27 Nov 2026 (1,896 coffee, 504 delivery); 38 coffee chains and 9 delivery apps named |
 | **Accuracy** | Brand matching: 100% precision, 95.6% recall. Sentiment: agrees with hand labels 89% of the time |
-| **Cost** | About $1.10 a month (measured; live on the dashboard's cost card) |
-| **Tests** | 56, run on every push |
+| **Cost** | About $0.93 a month (measured over 31 days; live on the dashboard's cost card) |
+| **Tests** | 57 Python tests + dashboard tests, with ruff lint, run on every push |
 
 ## What the data shows
 
-From the coffee example (snapshot of 16 Dec 2026, latest 7 days):
+From the coffee example (snapshot of 2 Jan 2027, last 7 days):
 
-- **The AIs disagree a lot.** Ediya is named in 78% of Claude's answers but only 21% of GPT's: same questions, same days. "How visible are we in AI?" has no single answer; it depends on which AI you ask.
-- **Language changes the answer.** Claude names Hollys in 55% of English answers but under 6% of Korean ones.
-- **Gemini is the most critical.** GPT and Claude mostly recommend the brands they name; Gemini criticizes some of them in about 40% of its mentions.
-- **Each brand has blind spots.** Mega Coffee is the most visible chain overall (67.5%), yet it is never named for "best cafe for desserts", where A Twosome Place gets 95%.
+- **The AIs disagree a lot.** Ediya is named in 79% of Claude's answers but only 19% of GPT's: same questions, same days. "How visible are we in AI?" has no single answer; it depends on which AI you ask.
+- **Language changes the answer.** Claude names Hollys in 51% of English answers but under 6% of Korean ones.
+- **Gemini is the most critical.** GPT and Claude mostly recommend the brands they name; Gemini criticizes Starbucks in 39% of its mentions and Ediya in 46%.
+- **Each brand has blind spots.** Mega Coffee is the most visible chain overall (68%), yet it is never named for "best cafe for desserts", where the dessert cafe Sulbing gets 90%.
 
 ![How each AI talks about each brand](docs/sentiment.png)
 
-### Food delivery apps (early results)
+### Food delivery apps
 
-The delivery market was added on 18 Dec 2026, so these are first results from 3 days of GPT and Claude answers (Gemini only answered on the first day; see [the quota fix](#reliable-on-a-free-tier)):
+Tracked since 18 Dec 2026 (snapshot of 2 Jan 2027, last 7 days):
 
-- **Two leaders, tied.** Baemin and Coupang Eats are named in 100% of answers from all three AIs. Claude tends to name Baemin first (average position 1.4 vs 2.1).
-- **Language decides who comes third.** GPT names Yogiyo in 92% of Korean answers but 54% of English ones, and Ddangyo (the low-fee app) in 50% of Korean answers but only 4% of English ones.
-- **English answers point foreigners elsewhere.** Shuttle Delivery, an English-language app, shows up only in English answers (29% in GPT, 67% in Gemini) and never in Korean ones.
-- **No outdated advice so far.** No AI has recommended Uber Eats, which left Korea in 2019; the tracker watches for it.
+- **Two leaders.** Baemin and Coupang Eats are named in 96–100% of answers from all three AIs. Claude and GPT usually name Baemin first; Gemini puts Coupang Eats first.
+- **Language decides who comes third.** GPT names Yogiyo in 93% of Korean answers but 50% of English ones. Claude names Ddangyo (the low-fee app) in 68% of Korean answers but 20% of English ones.
+- **English answers point foreigners elsewhere.** Shuttle Delivery, an English-language app, shows up only in English answers (30% in GPT, 74% in Gemini) and never in Korean ones.
+- **Outdated advice shows up.** Gemini names Uber Eats, which left Korea in 2019, in 5% of its answers. The tracker lists it on purpose to catch this.
 
 ![Delivery apps ranking](docs/delivery-ranking.png)
 
@@ -158,16 +158,17 @@ For the daily schedule, add the same values as **GitHub Actions secrets**. `.git
 
 ### Cost
 
-Gemini runs on the free tier. GPT and Claude use their smallest models, at about $0.00025 (GPT) and $0.0005 (Claude) per answer. A day is 52 answers per model (32 questions plus 10 coffee questions asked twice more), which has measured about $0.037 a day since the delivery market was added. With sentiment labeling adding a few cents, the whole thing costs about $1.10 a month. The dashboard's **Running cost** card shows the live figures per model, per day and per answer.
+Gemini runs on the free tier. GPT and Claude use their smallest models, at about $0.00025 (GPT) and $0.0005 (Claude) per answer. A day is 52 answers per model (32 questions plus 10 coffee questions asked twice more). Including sentiment labeling, the measured cost over the last 31 days is about **$0.93 a month**. The dashboard's **Running cost** card shows the live figures per model, per day and per answer.
 
 ## Tests
 
 ```bash
+ruff check .                            # lint
 pytest -q                               # Python: no API keys or database needed
 node --test tests/test_dashboard.mjs    # dashboard math
 ```
 
-The tests run on every push (`.github/workflows/tests.yml`). They cover:
+Lint and tests run on every push (`.github/workflows/tests.yml`). They cover:
 
 - brand matching edge cases in English and Korean
 - the metric math, checked against hand-computed values
@@ -194,10 +195,17 @@ The collector tests use fake AI providers and a fake database, so they run in un
 | `tests/` | pytest suite and the dashboard tests |
 | `schema.sql` | Database tables |
 
+## What I learned
+
+- **Free tiers fail in many small ways, so plan for failure first.** The first version assumed every call would work. Real days brought daily quotas, per-minute limits, overloaded models and requests that hung until the job was killed. Each fix above (version fallback, key rotation, the overload brake, timeouts, the per-model time limit) came from a specific bad day in the logs. One bug only showed up after adding the second market: coffee questions ran first and used up Gemini's whole free quota, so Gemini never answered a delivery question. Alternating the markets fixed it, and the next day Gemini answered both.
+- **Matching brand names in Korean is different from English.** English needs whole-word matching ("Fritz" must not match "Fritzy"). Korean can't use it, because particles attach straight to the name (스타벅스는, 스타벅스에서), so Korean names must match inside words. That rule broke on 카페24시: it was on the list as a spelling of a real chain, but it is also just a phrase meaning "24-hour cafe", so it counted every answer about late-night cafes as a mention. Fixing it meant removing the name and re-running extraction over all past answers, which only works because extraction is free and repeatable.
+- **An AI labeler needs a human check.** Tone is labeled by a small model, which is cheap but not ground truth. I hand-labeled 100 mentions and scored the model against them: it agrees 89% of the time. That number is now part of the README, and `sentiment.py --score` re-runs the check whenever the prompt changes.
+- **Measure the cost, don't guess it.** Storing token counts for every answer made the real monthly cost ($0.93) a simple query, and it showed that adding a market or a repeat question is a cost decision. It is also why the tracker uses the plain APIs: search-enabled answers would be closer to what app users see, but cost many times more.
+
 ## Limitations
 
 - **API, not the app.** Answers come from the plain APIs **without web search**. The ChatGPT and Gemini apps often search the web and cite sources, so what app users see can differ. The natural next step is a search-enabled mode that also records **which websites each AI cited**; for AEO that is the part a brand can act on.
-- **A sample, not a census.** 20 fixed questions are a sample of what people ask. Results describe these questions, not every possible prompt.
+- **A sample, not a census.** 32 fixed questions are a sample of what people ask. Results describe these questions, not every possible prompt.
 - **Mentions vs endorsement.** Visibility counts a brand whether it is recommended or criticized; the separate Positive column shows the tone. Tone is judged by an AI model, so it is checked against hand labels rather than taken as ground truth.
 - **Free tier gaps.** On days when Gemini's free quota or capacity runs out, it can have fewer answers. The dashboard marks those days as partial instead of hiding them.
 
