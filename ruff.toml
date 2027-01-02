@@ -1,0 +1,10 @@
+# Lint settings (checked in CI on every push)
+line-length = 130
+target-version = "py312"
+
+[lint]
+# pyflakes (F), pycodestyle errors/warnings (E, W), bugbear (B): real mistakes, not taste
+select = ["E", "F", "W", "B"]
+ignore = [
+  "E731",   # small lambdas assigned to names are fine in tests
+]

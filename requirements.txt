@@ -1,6 +1,7 @@
-google-genai
-psycopg[binary]
-pyyaml
-python-dotenv
-openai
-anthropic
+# Compatible-release pins (~=): patch/minor updates are fine, a new major version is not picked up silently
+google-genai~=3.12
+openai~=3.74
+anthropic~=2.23
+psycopg[binary]~=3.3
+pyyaml~=6.0
+python-dotenv~=1.2

@@ -133,7 +133,10 @@ def compute_cost(rows):
     out = {}
     for d, m, usd, tin, tout, n in rows:
         c = out.setdefault(m, {"usd": 0.0, "tokens_in": 0, "tokens_out": 0, "answers": 0, "days": {}})
-        c["usd"] += usd; c["tokens_in"] += tin; c["tokens_out"] += tout; c["answers"] += n
+        c["usd"] += usd
+        c["tokens_in"] += tin
+        c["tokens_out"] += tout
+        c["answers"] += n
         c["days"][d] = round(c["days"].get(d, 0) + usd, 6)
     for c in out.values():
         c["usd"] = round(c["usd"], 4)
@@ -271,10 +274,10 @@ def compute(rows, cat=None):
         for a in answers:
             per_day[a["run_date"]].append(a)
         day_counts = [len(per_day[d]) for d in dates]
-        daily_rates = defaultdict(lambda: [0.0] * len(dates))
+        daily_rates = {}
         for i, d in enumerate(dates):
             for b, r in rates(per_day[d])[0].items():
-                daily_rates[b][i] = round(r, 1)
+                daily_rates.setdefault(b, [0.0] * len(dates))[i] = round(r, 1)
 
         # last 7 days, for the question heatmap and the English vs Korean split
         recent_dates = dates[-7:]
@@ -430,7 +433,7 @@ def main():
     with open(OUT, "w", encoding="utf-8") as f:
         json.dump(data, f, ensure_ascii=False, indent=2)
     for c in cats:
-        for m, d in results[c["id"]][0]["models"].items():
+        for d in results[c["id"]][0]["models"].values():
             top = ", ".join(f"{b['brand']} {b['end']}%" for b in d["brands"][:5])
             print(f"[{c['id']}] {d['label']}: {d['start']['from']} vs {d['end']['to']}, "
                   f"{d['questions_compared']} questions compared | top: {top}")

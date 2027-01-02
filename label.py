@@ -86,7 +86,7 @@ def edit_loop(items, brands, patterns):
                     if len(letters) != len(items):
                         print(f"  ? {len(letters)} letters for {len(items)} brands - give one letter per brand")
                         continue
-                    for it, ch in zip(items, letters):
+                    for it, ch in zip(items, letters, strict=True):
                         it["sentiment"] = SENTIMENT[ch]
                 else:
                     raise ValueError
