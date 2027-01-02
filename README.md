@@ -7,7 +7,7 @@
 
 **[Live dashboard](https://aeo-tracker-ai-visibility-tracker-d.vercel.app/)** · **[Example brand report](https://aeo-tracker-ai-visibility-tracker-d.vercel.app/?track=Mega%20Coffee)** · [한국어](https://aeo-tracker-ai-visibility-tracker-d.vercel.app/?lang=ko) · [Blog post](https://umid-blog.vercel.app/blog/building-an-ai-visibility-tracker/)
 
-![The live dashboard](docs/dashboard.png)
+![Demo: switching markets, opening a brand report and reading the AI answers behind it](docs/demo.gif)
 
 More and more people ask an AI what to buy instead of searching Google, and the answer is a short list of names. A brand that isn't on that list is invisible to that person. Working on this is called **AEO (Answer Engine Optimization)**, and like SEO it starts with measuring. AI answers also change from day to day and from one AI to another, so a single manual check proves nothing: it has to be measured every day.
 
@@ -66,6 +66,8 @@ Pick a brand in **Track as** and the whole page becomes that brand's report: its
 ![Brand report for Mega Coffee](docs/brand-report.png)
 
 ## Dashboard
+
+![The live dashboard](docs/dashboard.png)
 
 A static page (HTML, JavaScript and SVG, no framework) on Vercel, redeployed after every daily run.
 
